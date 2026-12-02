@@ -196,7 +196,7 @@
     "fixed": "Đã sửa"
   },
   "rules": {
-    "about": "Quy tắc được kiểm tra từ trên xuống. Quy tắc đầu tiên khớp sẽ quyết định xem hành động có được chạy, chờ phê duyệt hay bị từ chối. Nếu không có quy tắc nào khớp, người dùng và tự động hóa sẽ tuân theo quyền hạn của họ, và trợ lý cùng MCP không thể thay đổi bất kỳ điều gì.",
+    "about": "Các quy tắc được kiểm tra từ trên xuống. Quy tắc đầu tiên khớp sẽ quyết định xem hành động được thực thi, chờ phê duyệt hay bị từ chối. Nếu không có quy tắc nào khớp, người dùng và tự động hóa sẽ tuân theo quyền hạn của họ, và trợ lý cùng các công cụ AI không thể thay đổi bất kỳ điều gì.",
     "new": "Quy tắc mới",
     "failed": "Không thể lưu quy tắc",
     "name": "Tên",
@@ -306,6 +306,12 @@
       "opsOverviewLayout": {
         "label": "Ô tổng quan hoạt động"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Kết nối công cụ AI",
+        "description": "Cho phép các công cụ AI bên ngoài như Claude Code, Codex hoặc Cursor làm việc trên các host của bạn thông qua máy chủ MCP. Bật tính năng này để hiển thị trang Kết nối AI."
+      }
     }
   },
   "tiles": {
@@ -347,5 +353,57 @@
     "none": "Không có máy chủ",
     "noTiles": "Chưa có trạng thái",
     "allGood": "Tất cả {{count}} kiểm tra OK"
+  },
+  "connect": {
+    "title": "Kết nối AI",
+    "intro": "Cho phép một công cụ AI bạn đang sử dụng, như Claude Code, Codex hoặc Cursor, làm việc trên các host của bạn thông qua Termix. Nó sẽ nhận một khóa, và mọi hành động của nó sẽ hiển thị ở đây.",
+    "stepAccess": "1. Phạm vi hoạt động",
+    "stepSetup": "2. Dán đoạn này vào công cụ AI của bạn",
+    "access": "Quyền truy cập",
+    "accessOptions": {
+      "read": "Chỉ xem",
+      "run": "Xem và thay đổi"
+    },
+    "hosts": "Host",
+    "allHosts": "Mọi host tôi có thể truy cập",
+    "hostCount_other": "{{count}} host",
+    "approval": "Phê duyệt",
+    "autoApprove": "Thực thi thay đổi mà không cần hỏi tôi",
+    "autoApproveOff": "Các thay đổi sẽ chờ trong mục Phê duyệt cho đến khi có người xác nhận.",
+    "autoApproveOn": "Khóa này sẽ bỏ qua bước chờ trên các host này. Các quy tắc từ chối hành động vẫn sẽ từ chối.",
+    "create": "Tạo khóa",
+    "adminOnly": "Yêu cầu quản trị viên tạo cho bạn một khóa giới hạn ở các hành động, sau đó dán nó vào phần thiết lập bên dưới.",
+    "needsNewer": "Việc tạo khóa ở đây yêu cầu Termix phiên bản 26.12.0 trở lên",
+    "createFailed": "Không thể tạo khóa",
+    "keyName": "{{client}} (Kết nối AI)",
+    "keyPlaceholder": "YOUR_KEY",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Khác"
+    },
+    "where": {
+      "claude": "Chạy lệnh này trong terminal trên máy tính nơi Claude Code đang chạy.",
+      "codex": "Thêm đoạn này vào ~/.codex/config.toml.",
+      "cursor": "Lưu đoạn này thành .cursor/mcp.json trong dự án của bạn, hoặc ~/.cursor/mcp.json để áp dụng cho mọi dự án.",
+      "other": "Bất kỳ công cụ nào hỗ trợ MCP qua HTTP đều hoạt động. Cung cấp cho nó địa chỉ và tiêu đề này."
+    },
+    "address": "Địa chỉ Termix",
+    "addressHint": "Thay đổi nếu công cụ AI truy cập Termix bằng một địa chỉ khác với trình duyệt hiện tại.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không thể sao chép",
+    "shownOnce": "Khóa chỉ được hiển thị một lần duy nhất. Hãy sao chép phần thiết lập ngay bây giờ.",
+    "keys": "Các khóa đang sử dụng",
+    "noKeys": "Chưa có công cụ AI nào có khóa",
+    "noApproval": "Không cần phê duyệt",
+    "lastUsed": "Sử dụng lần cuối {{time}}",
+    "neverUsed": "Chưa từng sử dụng",
+    "revoke": "Thu hồi",
+    "revokeFailed": "Không thể thu hồi khóa",
+    "activity": "Hoạt động của công cụ AI",
+    "noActivity": "Chưa có hoạt động nào",
+    "waiting_other": "{{count}} đang chờ phê duyệt"
   }
 }

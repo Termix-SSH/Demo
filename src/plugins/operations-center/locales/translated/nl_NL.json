@@ -197,7 +197,7 @@
     "fixed": "Hersteld"
   },
   "rules": {
-    "about": "Regels worden van boven naar beneden gecontroleerd. De eerste regel die overeenkomt, bepaalt of een actie wordt uitgevoerd, wacht op goedkeuring of wordt geweigerd. Bij geen overeenkomst gelden de rechten van gebruikers en hun automatiseringen, en kunnen de assistent en MCP niets wijzigen.",
+    "about": "Regels worden van boven naar beneden gecontroleerd. De eerste regel die overeenkomt, bepaalt of een actie wordt uitgevoerd, wacht op goedkeuring of wordt geweigerd. Bij geen overeenkomst gelden de rechten van gebruikers en hun automatiseringen, en kunnen de assistent en AI-tools niets wijzigen.",
     "new": "Nieuwe regel",
     "failed": "De regel kon niet worden opgeslagen",
     "name": "Naam",
@@ -260,6 +260,7 @@
     "recent": "Recente wijzigingen",
     "noRuns": "Er is hier nog niets uitgevoerd",
     "openFor": "Hostpagina voor {{name}}",
+    "actionCount": "{{count}} acties",
     "plugin": "Plugin",
     "allPlugins": "Alle plugins ({{count}})"
   },
@@ -310,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Kaarten in operations-overzicht"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "AI-tools verbinden",
+        "description": "Laat externe AI-tools zoals Claude Code, Codex of Cursor via een MCP-server op je hosts werken. Zet dit aan om de pagina 'AI verbinden' te tonen."
+      }
     }
   },
   "tiles": {
@@ -351,5 +358,59 @@
     "none": "Geen hosts",
     "noTiles": "Nog geen status",
     "allGood": "Alle {{count}} controles OK"
+  },
+  "connect": {
+    "title": "AI verbinden",
+    "intro": "Laat een AI-tool die je al gebruikt, zoals Claude Code, Codex of Cursor, via Termix op je hosts werken. De tool krijgt een sleutel en alles wat hij doet, verschijnt hier.",
+    "stepAccess": "1. Wat de tool mag doen",
+    "stepSetup": "2. Plak dit in je AI-tool",
+    "access": "Toegang",
+    "accessOptions": {
+      "read": "Alleen bekijken",
+      "run": "Bekijken en wijzigen"
+    },
+    "hosts": "Hosts",
+    "allHosts": "Alle hosts die ik kan bereiken",
+    "hostCount_one": "{{count}} host",
+    "hostCount_other": "{{count}} hosts",
+    "approval": "Goedkeuring",
+    "autoApprove": "Wijzigingen uitvoeren zonder mijn toestemming",
+    "autoApproveOff": "Wijzigingen wachten in Goedkeuringen tot een persoon toestemming geeft.",
+    "autoApproveOn": "Deze sleutel slaat de wachttijd over op deze hosts. Regels die een actie weigeren, blijven dat doen.",
+    "create": "Sleutel aanmaken",
+    "adminOnly": "Vraag een beheerder om een sleutel voor je aan te maken die beperkt is tot acties, en plak die hieronder in de instellingen.",
+    "needsNewer": "Sleutels hier aanmaken vereist Termix 26.12.0 of nieuwer",
+    "createFailed": "Kon de sleutel niet aanmaken",
+    "keyName": "{{client}} (AI verbinden)",
+    "keyPlaceholder": "JOUW_SLEUTEL",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Anders"
+    },
+    "where": {
+      "claude": "Voer dit uit in een terminal op de computer waar Claude Code draait.",
+      "codex": "Voeg dit toe aan ~/.codex/config.toml.",
+      "cursor": "Sla dit op als .cursor/mcp.json in je project, of ~/.cursor/mcp.json voor alle projecten.",
+      "other": "Elke tool die MCP via HTTP ondersteunt, werkt. Geef deze tool dit adres en deze header."
+    },
+    "address": "Termix-adres",
+    "addressHint": "Wijzig dit als de AI-tool Termix bereikt via een ander adres dan deze browser.",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Kon niet kopiëren",
+    "shownOnce": "De sleutel wordt slechts één keer getoond. Kopieer de instellingen nu.",
+    "keys": "Actieve sleutels",
+    "noKeys": "Nog geen AI-tool heeft een sleutel",
+    "noApproval": "Geen goedkeuring",
+    "lastUsed": "Laatst gebruikt {{time}}",
+    "neverUsed": "Nooit gebruikt",
+    "revoke": "Intrekken",
+    "revokeFailed": "Kon de sleutel niet intrekken",
+    "activity": "Wat AI-tools hebben gedaan",
+    "noActivity": "Nog niets",
+    "waiting_one": "{{count}} wacht op goedkeuring",
+    "waiting_other": "{{count}} wachten op goedkeuring"
   }
 }

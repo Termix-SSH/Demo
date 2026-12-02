@@ -199,7 +199,7 @@
     "fixed": "Naprawiono"
   },
   "rules": {
-    "about": "Zasady są sprawdzane od góry. Pierwsza pasująca decyduje, czy akcja zostanie uruchomiona, czeka na zatwierdzenie, czy zostanie odrzucona. Jeśli żadna nie pasuje, osoby i ich automatyzacje działają zgodnie z uprawnieniami, a asystent i MCP nie mogą nic zmieniać.",
+    "about": "Zasady są sprawdzane od góry. Pierwsza pasująca decyduje, czy działanie zostanie wykonane, wstrzymane do zatwierdzenia, czy odrzucone. Jeśli żadna nie pasuje, osoby i ich automatyzacje działają zgodnie z uprawnieniami, a asystent i narzędzia AI nie mogą nic zmieniać.",
     "new": "Nowa zasada",
     "failed": "Nie udało się zapisać zasady",
     "name": "Nazwa",
@@ -321,6 +321,12 @@
       "opsOverviewLayout": {
         "label": "Kafelki przeglądu operacji"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Połącz narzędzia AI",
+        "description": "Pozwól zewnętrznym narzędziom AI, takim jak Claude Code, Codex czy Cursor, działać na Twoich hostach przez serwer MCP. Włącz, aby wyświetlić stronę Połącz AI."
+      }
     }
   },
   "tiles": {
@@ -362,5 +368,63 @@
     "none": "Brak hostów",
     "noTiles": "Brak statusu",
     "allGood": "Wszystkie {{count}} kontroli OK"
+  },
+  "connect": {
+    "title": "Połącz AI",
+    "intro": "Pozwól narzędziu AI, którego już używasz, np. Claude Code, Codex czy Cursor, działać na Twoich hostach przez Termix. Otrzymuje klucz, a wszystko, co robi, pojawia się tutaj.",
+    "stepAccess": "1. Co może robić",
+    "stepSetup": "2. Wklej to do swojego narzędzia AI",
+    "access": "Dostęp",
+    "accessOptions": {
+      "read": "Tylko do odczytu",
+      "run": "Odczyt i wprowadzanie zmian"
+    },
+    "hosts": "Hosty",
+    "allHosts": "Wszystkie hosty, do których mam dostęp",
+    "hostCount_one": "{{count}} host",
+    "hostCount_few": "{{count}} hosty",
+    "hostCount_many": "{{count}} hostów",
+    "hostCount_other": "{{count}} hostów",
+    "approval": "Zatwierdzenie",
+    "autoApprove": "Wykonuj zmiany bez pytania",
+    "autoApproveOff": "Zmiany czekają w Zatwierdzeniach, aż ktoś je zatwierdzi.",
+    "autoApproveOn": "Ten klucz pomija oczekiwanie na tych hostach. Zasady odrzucające działanie nadal je odrzucają.",
+    "create": "Utwórz klucz",
+    "adminOnly": "Poproś administratora o utworzenie klucza ograniczonego do działań, a następnie wklej go w konfiguracji poniżej.",
+    "needsNewer": "Tworzenie kluczy wymaga Termix 26.12.0 lub nowszego",
+    "createFailed": "Nie udało się utworzyć klucza",
+    "keyName": "{{client}} (Połącz AI)",
+    "keyPlaceholder": "TWÓJ_KLUCZ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Inne"
+    },
+    "where": {
+      "claude": "Uruchom to w terminalu na komputerze, na którym działa Claude Code.",
+      "codex": "Dodaj to do ~/.codex/config.toml.",
+      "cursor": "Zapisz to jako .cursor/mcp.json w swoim projekcie lub ~/.cursor/mcp.json dla wszystkich projektów.",
+      "other": "Każde narzędzie obsługujące MCP przez HTTP zadziała. Podaj mu ten adres i nagłówek."
+    },
+    "address": "Adres Termix",
+    "addressHint": "Zmień go, jeśli narzędzie AI łączy się z Termix pod innym adresem niż ta przeglądarka.",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "copyFailed": "Nie udało się skopiować",
+    "shownOnce": "Klucz jest wyświetlany tylko raz. Skopiuj konfigurację teraz.",
+    "keys": "Używane klucze",
+    "noKeys": "Żadne narzędzie AI nie ma jeszcze klucza",
+    "noApproval": "Bez zatwierdzenia",
+    "lastUsed": "Ostatnio użyty {{time}}",
+    "neverUsed": "Nigdy nie używany",
+    "revoke": "Unieważnij",
+    "revokeFailed": "Nie udało się unieważnić klucza",
+    "activity": "Co zrobiły narzędzia AI",
+    "noActivity": "Nic jeszcze",
+    "waiting_one": "{{count}} oczekuje na zatwierdzenie",
+    "waiting_few": "{{count}} oczekują na zatwierdzenie",
+    "waiting_many": "{{count}} oczekuje na zatwierdzenie",
+    "waiting_other": "{{count}} oczekuje na zatwierdzenie"
   }
 }

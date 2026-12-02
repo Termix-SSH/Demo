@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import {
   Keyboard,
   KeyRound,
@@ -20,13 +20,13 @@ import {
   PopoverTrigger,
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { sessionsSnapshot, subscribeSessions } from "../../session-registry";
 import { fillPasswordsWithToast, SEND_KEYS } from "../ToolsMenu";
 import {
   sendToBroadcastGroup,
   setBroadcastPaused,
   stopBroadcast,
   useBroadcast,
+  useBroadcastSessions,
 } from "./broadcast-store";
 import { BroadcastCompose } from "./BroadcastCompose";
 import { BroadcastTargets } from "./BroadcastTargets";
@@ -44,7 +44,7 @@ export function BroadcastBar({
 }) {
   const { t } = useTranslation();
   const { members, paused, atPrompt } = useBroadcast();
-  const sessions = useSyncExternalStore(subscribeSessions, sessionsSnapshot);
+  const sessions = useBroadcastSessions();
   const [composing, setComposing] = useState(false);
   // A group of one has nobody to reach, so ask who else right away.
   const [targetsOpen, setTargetsOpen] = useState(members.length < 2);
@@ -58,8 +58,8 @@ export function BroadcastBar({
       ? t("terminalTools.broadcast.pausedForPassword")
       : t("terminalTools.broadcast.on");
 
-  function sendKey(data: string) {
-    const { skipped } = sendToBroadcastGroup(data, { raw: true });
+  async function sendKey(data: string) {
+    const { skipped } = await sendToBroadcastGroup(data, { raw: true });
     if (skipped > 0) {
       toast.warning(t("terminalTools.broadcast.skipped", { count: skipped }));
     }

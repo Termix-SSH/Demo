@@ -188,12 +188,14 @@ export function NewApiKeyDialog({
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
+  const [scope, setScope] = useState("read");
   const [expiry, setExpiry] = useState("");
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   const close = () => {
     setName("");
+    setScope("read");
     setExpiry("");
     setCreatedToken(null);
     onOpenChange(false);
@@ -211,6 +213,7 @@ export function NewApiKeyDialog({
         name.trim(),
         userId,
         expiry ? new Date(expiry).toISOString() : undefined,
+        [scope || "read"],
       );
       onAdd(created);
       setCreatedToken(created.token);
@@ -286,6 +289,35 @@ export function NewApiKeyDialog({
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               className="rounded-none bg-muted/50 border-border text-sm h-9"
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="account-api-key-scope"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+            >
+              {t("admin.apiKeyScope")}
+            </label>
+            <Select2
+              id="account-api-key-scope"
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+              className="rounded-none bg-muted/50 border-border text-sm h-9"
+            >
+              <option value="read">{t("admin.apiKeyScopeReadAll")}</option>
+              <option value="operations:read">
+                {t("admin.apiKeyScopeRead")}
+              </option>
+              <option value="operations:run">
+                {t("admin.apiKeyScopeRun")}
+              </option>
+              <option value="full">{t("admin.apiKeyScopeFull")}</option>
+            </Select2>
+            {scope.startsWith("operations:") && (
+              <p className="text-[11px] text-muted-foreground">
+                {t("admin.apiKeyScopeHint")}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">

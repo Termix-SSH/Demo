@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+### Fixed
+
+- Keep the Customize controls visible above widget content
+
 ## 1.2.2
 
 ### Fixed

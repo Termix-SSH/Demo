@@ -198,7 +198,7 @@
     "fixed": "Corregido"
   },
   "rules": {
-    "about": "Las reglas se comprueban de arriba abajo. La primera que coincida decide si una acción se ejecuta, espera aprobación o se rechaza. Si no hay coincidencia, las personas y sus automatizaciones siguen sus permisos, y el asistente y MCP no pueden cambiar nada.",
+    "about": "Las reglas se comprueban de arriba abajo. La primera que coincida decide si una acción se ejecuta, espera aprobación o se rechaza. Si no hay coincidencia, las personas y sus automatizaciones siguen sus permisos, y el asistente y las herramientas de IA no pueden cambiar nada.",
     "new": "Nueva regla",
     "failed": "No se pudo guardar la regla",
     "name": "Nombre",
@@ -316,6 +316,12 @@
       "opsOverviewLayout": {
         "label": "Cuadros del resumen de operaciones"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Conectar herramientas de IA",
+        "description": "Permite que herramientas de IA externas como Claude Code, Codex o Cursor trabajen en tus hosts a través de un servidor MCP. Actívalo para mostrar la página Conectar IA."
+      }
     }
   },
   "tiles": {
@@ -357,5 +363,61 @@
     "none": "Sin hosts",
     "noTiles": "Sin estado aún",
     "allGood": "Las {{count}} comprobaciones son correctas"
+  },
+  "connect": {
+    "title": "Conectar IA",
+    "intro": "Permite que una herramienta de IA que ya uses, como Claude Code, Codex o Cursor, trabaje en tus hosts a través de Termix. Obtendrá una clave y todo lo que haga aparecerá aquí.",
+    "stepAccess": "1. Qué puede hacer",
+    "stepSetup": "2. Pega esto en tu herramienta de IA",
+    "access": "Acceso",
+    "accessOptions": {
+      "read": "Solo lectura",
+      "run": "Leer y hacer cambios"
+    },
+    "hosts": "Hosts",
+    "allHosts": "Todos los hosts a los que puedo acceder",
+    "hostCount_one": "{{count}} host",
+    "hostCount_many": "{{count}} hosts",
+    "hostCount_other": "{{count}} hosts",
+    "approval": "Aprobación",
+    "autoApprove": "Ejecutar cambios sin preguntarme",
+    "autoApproveOff": "Los cambios esperan en Aprobaciones hasta que una persona diga que sí.",
+    "autoApproveOn": "Esta clave omite la espera en estos hosts. Las reglas que rechazan una acción siguen rechazándola.",
+    "create": "Crear una clave",
+    "adminOnly": "Pide a un administrador que te cree una clave limitada a acciones y luego pégala en la configuración de abajo.",
+    "needsNewer": "Crear claves aquí requiere Termix 26.12.0 o superior",
+    "createFailed": "No se pudo crear la clave",
+    "keyName": "{{client}} (Conectar IA)",
+    "keyPlaceholder": "TU_CLAVE",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Otro"
+    },
+    "where": {
+      "claude": "Ejecuta esto en una terminal en el ordenador donde se ejecuta Claude Code.",
+      "codex": "Añade esto a ~/.codex/config.toml.",
+      "cursor": "Guarda esto como .cursor/mcp.json en tu proyecto, o ~/.cursor/mcp.json para todos los proyectos.",
+      "other": "Cualquier herramienta que hable MCP por HTTP funciona. Dále esta dirección y encabezado."
+    },
+    "address": "Dirección de Termix",
+    "addressHint": "Cámbiala cuando la herramienta de IA acceda a Termix por otra dirección que no sea la de este navegador.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar",
+    "shownOnce": "La clave se muestra solo esta vez. Copia la configuración ahora.",
+    "keys": "Claves en uso",
+    "noKeys": "Ninguna herramienta de IA tiene una clave aún",
+    "noApproval": "Sin aprobación",
+    "lastUsed": "Último uso {{time}}",
+    "neverUsed": "Nunca usado",
+    "revoke": "Revocar",
+    "revokeFailed": "No se pudo revocar la clave",
+    "activity": "Lo que hicieron las herramientas de IA",
+    "noActivity": "Nada aún",
+    "waiting_one": "{{count}} esperando aprobación",
+    "waiting_many": "{{count}} esperando aprobación",
+    "waiting_other": "{{count}} esperando aprobación"
   }
 }

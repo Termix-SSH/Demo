@@ -197,7 +197,7 @@
     "fixed": "Korjattu"
   },
   "rules": {
-    "about": "Sääntöjä tarkistetaan ylhäältä alas. Ensimmäinen osuva sääntö päättää, suoritetaanko toiminto, vaatiiko se hyväksynnän vai hylätäänkö se. Jos mikään sääntö ei osu, toiminnat noudattavat käyttäjien ja automaatioiden oikeuksia, eikä avustaja tai MCP voi tehdä muutoksia.",
+    "about": "Sääntöjä tarkistetaan ylhäältä alaspäin. Ensimmäinen osuva sääntö päättää, suoritetaanko toiminto, odotetaanko hyväksyntää vai hylätäänkö se. Jos mikään sääntö ei osu, toiminta perustuu käyttäjien ja automaatioiden oikeuksiin, ja avustaja sekä tekoälytyökalut eivät voi tehdä muutoksia.",
     "new": "Uusi sääntö",
     "failed": "Sääntöä ei voitu tallentaa",
     "name": "Nimi",
@@ -260,6 +260,7 @@
     "recent": "Viimeaikaiset muutokset",
     "noRuns": "Täällä ei ole vielä suoritettu mitään",
     "openFor": "Isäntäpalvelin {{name}} -sivu",
+    "actionCount": "{{count}} toimintoa",
     "plugin": "Liitännäinen",
     "allPlugins": "Kaikki liitännäiset ({{count}})"
   },
@@ -310,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Toimintojen yleiskatsauksen palkit"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Yhdistä tekoälytyökalut",
+        "description": "Salli ulkoisten tekoälytyökalujen, kuten Claude Code, Codex tai Cursor, toimia isäntiäsi kohtaan MCP-palvelimen kautta. Ota käyttöön näyttääksesi \"Yhdistä tekoäly\" -sivun."
+      }
     }
   },
   "tiles": {
@@ -351,5 +358,59 @@
     "none": "Ei isäntiä",
     "noTiles": "Ei vielä tilaa",
     "allGood": "Kaikki {{count}} tarkistusta OK"
+  },
+  "connect": {
+    "title": "Yhdistä tekoäly",
+    "intro": "Salli jo käyttämäsi tekoälytyökalun, kuten Claude Code, Codex tai Cursor, toimia isäntiäsi kohtaan Termixin kautta. Se saa avaimen, ja kaikki sen tekemät toimet näkyvät tässä.",
+    "stepAccess": "1. Mitä se saa tehdä",
+    "stepSetup": "2. Liitä tämä tekoälytyökaluusi",
+    "access": "Pääsy",
+    "accessOptions": {
+      "read": "Vain katselu",
+      "run": "Katselu ja muutosten tekeminen"
+    },
+    "hosts": "Isännät",
+    "allHosts": "Kaikki isännät, joihin pääsen",
+    "hostCount_one": "{{count}} isäntä",
+    "hostCount_other": "{{count}} isäntää",
+    "approval": "Hyväksyntä",
+    "autoApprove": "Suorita muutokset kysymättä minulta",
+    "autoApproveOff": "Muutokset odottavat Hyväksynnät-osiota, kunnes ihminen hyväksyy ne.",
+    "autoApproveOn": "Tämä avain ohittaa odotuksen näillä isännillä. Säännöt, jotka hylkäävät toiminnon, hylkäävät sen edelleen.",
+    "create": "Luo avain",
+    "adminOnly": "Pyydä ylläpitäjää luomaan sinulle toimintoihin rajoitettu avain ja lisää se alla olevaan asetukseen.",
+    "needsNewer": "Avainten luominen tässä vaatii Termix-version 26.12.0 tai uudemman",
+    "createFailed": "Avainta ei voitu luoda",
+    "keyName": "{{client}} (Yhdistä tekoäly)",
+    "keyPlaceholder": "AVAIN",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Muu"
+    },
+    "where": {
+      "claude": "Suorita tämä päätellessä tietokoneella, jossa Claude Code toimii.",
+      "codex": "Lisää tämä tiedostoon ~/.codex/config.toml.",
+      "cursor": "Tallenna tämä projektisi .cursor/mcp.json-tiedostoksi tai ~/.cursor/mcp.json-tiedostoksi kaikille projekteille.",
+      "other": "Mikä tahansa HTTP:n kautta MCP:tä puhuva työkalu toimii. Anna sille tämä osoite ja otsake."
+    },
+    "address": "Termix-osoite",
+    "addressHint": "Muuta tätä, jos tekoälytyökalu tavoittaa Termixin toisella osoitteella kuin tämä selain.",
+    "copy": "Kopioi",
+    "copied": "Kopioitu",
+    "copyFailed": "Kopiointi epäonnistui",
+    "shownOnce": "Avain näytetään vain tällä kertaa. Kopioi asetukset nyt.",
+    "keys": "Käytössä olevat avaimet",
+    "noKeys": "Mikään tekoälytyökalu ei vielä omaa avainta",
+    "noApproval": "Ei hyväksyntää",
+    "lastUsed": "Viimeksi käytetty {{time}}",
+    "neverUsed": "Ei koskaan käytetty",
+    "revoke": "Peruuta",
+    "revokeFailed": "Avainta ei voitu peruuttaa",
+    "activity": "Mitä tekoälytyökalut tekivät",
+    "noActivity": "Ei vielä mitään",
+    "waiting_one": "{{count}} odottaa hyväksyntää",
+    "waiting_other": "{{count}} odottaa hyväksyntää"
   }
 }

@@ -15,9 +15,9 @@ export function BroadcastCompose() {
   const [run, setRun] = useState(true);
   const position = useRef(-1);
 
-  function send() {
+  async function send() {
     if (!text.trim()) return;
-    const { sent, skipped } = sendToBroadcastGroup(text, { run });
+    const { sent, skipped } = await sendToBroadcastGroup(text, { run });
     if (skipped > 0) {
       toast.warning(t("terminalTools.broadcast.skipped", { count: skipped }));
     }
@@ -39,7 +39,7 @@ export function BroadcastCompose() {
     e.stopPropagation();
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      send();
+      void send();
     } else if (e.key === "ArrowUp" && e.currentTarget.selectionStart === 0) {
       e.preventDefault();
       recall(1);
@@ -67,7 +67,7 @@ export function BroadcastCompose() {
         onKeyDown={handleKeyDown}
       />
       <div className="flex shrink-0 flex-col gap-1.5">
-        <Button size="xs" disabled={!text.trim()} onClick={send}>
+        <Button size="xs" disabled={!text.trim()} onClick={() => void send()}>
           <Send className="size-3" />
           {t("terminalTools.broadcast.send")}
         </Button>

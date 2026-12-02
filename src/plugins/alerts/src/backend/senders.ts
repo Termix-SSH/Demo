@@ -487,15 +487,20 @@ export async function sendToChannel(
       );
     }
     case "discord": {
+      const title = alert.title.trim() || "Termix";
       const embed: Record<string, unknown> = {
-        title: alert.title || "Termix",
-        description: alert.body || undefined,
+        title: title.slice(0, 256),
+        description: alert.body?.slice(0, 4096) || undefined,
         color: DISCORD_COLORS[alert.severity],
         timestamp: new Date().toISOString(),
       };
       const click = linkUrl(alert);
       if (click) embed.url = click;
-      const payload: Record<string, unknown> = { embeds: [embed] };
+      const payload: Record<string, unknown> = {
+        content: title.slice(0, 2000),
+        allowed_mentions: { parse: [] },
+        embeds: [embed],
+      };
       if (str(config.username)) payload.username = str(config.username);
       if (str(config.avatar_url)) payload.avatar_url = str(config.avatar_url);
       return post(url, {

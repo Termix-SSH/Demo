@@ -878,7 +878,7 @@ export function HostEditorGeneralTab({
             {isElectron() && connectionOriginAppliesTo(protocols) && (
               <HostOnly>
                 <SettingRow
-                  label={t("hosts.connectionOrigin")}
+                  label={t("hostTools.connectFromDesktop")}
                   description={[
                     t("hosts.connectionOriginDesc"),
                     ...new Set(

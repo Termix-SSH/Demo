@@ -197,7 +197,7 @@
     "fixed": "Rettet"
   },
   "rules": {
-    "about": "Reglerne tjekkes fra toppen. Den første regel, der matcher, afgør, om en handling udføres, venter på godkendelse eller afvises. Hvis ingen matcher, følger personer og deres automatiseringer deres tilladelser, og assistenten og MCP kan ikke ændre noget.",
+    "about": "Regler tjekkes fra toppen. Den første, der matcher, afgør, om en handling udføres, venter på godkendelse eller afvises. Hvis ingen matcher, følger personer og deres automatiseringer deres tilladelser, og assistenten samt AI-værktøjer kan ikke ændre noget.",
     "new": "Ny regel",
     "failed": "Kunne ikke gemme reglen",
     "name": "Navn",
@@ -260,6 +260,7 @@
     "recent": "Seneste ændringer",
     "noRuns": "Intet er blevet kørt her endnu",
     "openFor": "Værtside for {{name}}",
+    "actionCount": "{{count}} handlinger",
     "plugin": "Plugin",
     "allPlugins": "Alle plugins ({{count}})"
   },
@@ -310,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Fliser i operationsoversigt"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Forbind AI-værktøjer",
+        "description": "Lad eksterne AI-værktøjer som Claude Code, Codex eller Cursor arbejde på dine værter via en MCP-server. Slå det til for at vise siden Forbind AI."
+      }
     }
   },
   "tiles": {
@@ -351,5 +358,59 @@
     "none": "Ingen værter",
     "noTiles": "Ingen status endnu",
     "allGood": "Alle {{count}} kontroller OK"
+  },
+  "connect": {
+    "title": "Forbind AI",
+    "intro": "Lad et AI-værktøj, du allerede bruger, som Claude Code, Codex eller Cursor, arbejde på dine værter gennem Termix. Det får en nøgle, og alt, hvad det gør, vises her.",
+    "stepAccess": "1. Hvad det må gøre",
+    "stepSetup": "2. Indsæt dette i dit AI-værktøj",
+    "access": "Adgang",
+    "accessOptions": {
+      "read": "Kun læse",
+      "run": "Se og foretage ændringer"
+    },
+    "hosts": "Værter",
+    "allHosts": "Alle værter, jeg kan nå",
+    "hostCount_one": "{{count}} vært",
+    "hostCount_other": "{{count}} værter",
+    "approval": "Godkendelse",
+    "autoApprove": "Udfør ændringer uden at spørge mig",
+    "autoApproveOff": "Ændringer venter i Godkendelser, indtil en person siger ja.",
+    "autoApproveOn": "Denne nøgle springer ventetiden over på disse værter. Regler, der afviser en handling, afviser den stadig.",
+    "create": "Opret en nøgle",
+    "adminOnly": "Bed en administrator om at oprette en nøgle for dig, der er begrænset til handlinger, og indsæt den derefter i opsætningen nedenfor.",
+    "needsNewer": "Oprettelse af nøgler her kræver Termix 26.12.0 eller nyere",
+    "createFailed": "Kunne ikke oprette nøglen",
+    "keyName": "{{client}} (Forbind AI)",
+    "keyPlaceholder": "DIN_NØGLE",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Andet"
+    },
+    "where": {
+      "claude": "Kør dette i en terminal på den computer, hvor Claude Code kører.",
+      "codex": "Tilføj dette til ~/.codex/config.toml.",
+      "cursor": "Gem dette som .cursor/mcp.json i dit projekt, eller ~/.cursor/mcp.json for alle projekter.",
+      "other": "Ethvert værktøj, der taler MCP over HTTP, virker. Giv det denne adresse og header."
+    },
+    "address": "Termix-adresse",
+    "addressHint": "Ændr den, når AI-værktøjet når Termix via en anden adresse end denne browser.",
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "copyFailed": "Kunne ikke kopiere",
+    "shownOnce": "Nøglen vises kun denne ene gang. Kopiér opsætningen nu.",
+    "keys": "Nøgler i brug",
+    "noKeys": "Ingen AI-værktøj har en nøgle endnu",
+    "noApproval": "Ingen godkendelse",
+    "lastUsed": "Sidst brugt {{time}}",
+    "neverUsed": "Aldrig brugt",
+    "revoke": "Ophæv",
+    "revokeFailed": "Kunne ikke ophæve nøglen",
+    "activity": "Hvad AI-værktøjer gjorde",
+    "noActivity": "Intet endnu",
+    "waiting_one": "{{count}} venter på godkendelse",
+    "waiting_other": "{{count}} venter på godkendelse"
   }
 }

@@ -196,7 +196,7 @@
     "fixed": "已修復"
   },
   "rules": {
-    "about": "規則由上而下檢查。第一個符合的規則決定動作是否執行、等待核准或被拒絕。若無符合規則，則依使用者及其自動化的權限處理，助手與 MCP 無法進行任何變更。",
+    "about": "規則由上而下檢查。第一個符合的規則決定動作是否執行、等待核准或被拒絕。若無符合的規則，則依使用者及其自動化的權限處理，助理與 AI 工具無法進行任何變更。",
     "new": "新增規則",
     "failed": "無法儲存規則",
     "name": "名稱",
@@ -306,6 +306,12 @@
       "opsOverviewLayout": {
         "label": "作業總覽磁磚"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "連接 AI 工具",
+        "description": "允許外部 AI 工具（如 Claude Code、Codex 或 Cursor）透過 MCP 伺服器操作您的主機。開啟後將顯示「連接 AI」頁面。"
+      }
     }
   },
   "tiles": {
@@ -347,5 +353,57 @@
     "none": "沒有主機",
     "noTiles": "尚無狀態",
     "allGood": "所有 {{count}} 項檢查均正常"
+  },
+  "connect": {
+    "title": "連接 AI",
+    "intro": "讓您已使用的 AI 工具（如 Claude Code、Codex 或 Cursor）透過 Termix 操作您的主機。它會取得一把金鑰，其所有操作都會顯示在此處。",
+    "stepAccess": "1. 允許執行的動作",
+    "stepSetup": "2. 將此內容貼入您的 AI 工具",
+    "access": "存取權限",
+    "accessOptions": {
+      "read": "僅檢視",
+      "run": "檢視並進行變更"
+    },
+    "hosts": "主機",
+    "allHosts": "所有我能存取的主機",
+    "hostCount_other": "{{count}} 台主機",
+    "approval": "核准",
+    "autoApprove": "無需詢問即可執行變更",
+    "autoApproveOff": "變更將等待於「核准」中，直到有人同意為止。",
+    "autoApproveOn": "此金鑰在這些主機上會跳過等待。但拒絕動作的規則仍會生效。",
+    "create": "建立金鑰",
+    "adminOnly": "請管理員為您建立僅限執行動作的金鑰，然後將其填入下方的設定中。",
+    "needsNewer": "在此建立金鑰需要 Termix 26.12.0 或更新版本",
+    "createFailed": "無法建立金鑰",
+    "keyName": "{{client}} (連接 AI)",
+    "keyPlaceholder": "YOUR_KEY",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "其他"
+    },
+    "where": {
+      "claude": "在執行 Claude Code 的電腦終端機中執行此命令。",
+      "codex": "將此內容加入 ~/.codex/config.toml。",
+      "cursor": "將此內容儲存為專案中的 .cursor/mcp.json，或儲存為 ~/.cursor/mcp.json 以適用於所有專案。",
+      "other": "任何支援透過 HTTP 使用 MCP 的工具皆可。請提供此網址與標頭。"
+    },
+    "address": "Termix 網址",
+    "addressHint": "若 AI 工具透過與此瀏覽器不同的網址存取 Termix，請修改此處。",
+    "copy": "複製",
+    "copied": "已複製",
+    "copyFailed": "無法複製",
+    "shownOnce": "金鑰僅顯示一次。請立即複製設定。",
+    "keys": "使用中金鑰",
+    "noKeys": "尚無 AI 工具擁有金鑰",
+    "noApproval": "無需核准",
+    "lastUsed": "上次使用時間：{{time}}",
+    "neverUsed": "從未使用",
+    "revoke": "撤銷",
+    "revokeFailed": "無法撤銷金鑰",
+    "activity": "AI 工具的操作記錄",
+    "noActivity": "尚無記錄",
+    "waiting_other": "{{count}} 項等待核准"
   }
 }

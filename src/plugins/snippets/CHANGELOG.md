@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+### Fixed
+
+- Leave closed terminal tabs out of the Run in picker
+
 ## 1.4.1
 
 ### Added

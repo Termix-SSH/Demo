@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Terminal } from "lucide-react";
-import { invokeAction, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import {
+  invokeAction,
+  useShell,
+  useTranslation,
+} from "@termix-ssh/plugin-sdk/frontend";
 import type { RunTarget } from "./use-snippet-runner";
 
 export interface OpenTerminal {
@@ -17,6 +21,7 @@ const POLL_MS = 1500;
 
 /** The open terminal sessions, refreshed while the panel is on screen. */
 export function useOpenTerminals(): OpenTerminal[] {
+  const tabs = useShell()?.tabs.list;
   const [terminals, setTerminals] = useState<OpenTerminal[]>([]);
   useEffect(() => {
     let cancelled = false;
@@ -46,7 +51,9 @@ export function useOpenTerminals(): OpenTerminal[] {
       clearInterval(timer);
     };
   }, []);
-  return terminals;
+  if (!tabs) return terminals;
+  const open = new Set(tabs.map((tab) => tab.id));
+  return terminals.filter((terminal) => open.has(terminal.id));
 }
 
 export function toRunTargets(

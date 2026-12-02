@@ -50,6 +50,7 @@ import { resetTouchInputSettingsCache } from "./terminal/touch-input-settings-st
 import { hostSetting } from "./terminal-api";
 import { readPanelSettings } from "./terminal/panel-settings";
 import {
+  connectBroadcast,
   resetBroadcastStore,
   toggleBroadcast,
 } from "./terminal-tools/broadcast/broadcast-store";
@@ -143,6 +144,7 @@ export function activate(app: TermixApp): void {
   app.onDispose(installTerminalGlobalStyles());
   // Tabs, actions and panels each run in their own frame: share the sessions.
   connectSessionHub(app);
+  connectBroadcast(app);
   // Guest pages only draw shared sessions, through session sharing's slot.
   app.registerSlotContribution(GUEST_TERMINAL_SLOT, {
     actionId: "ssh-terminal.guestView",

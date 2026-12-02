@@ -163,6 +163,7 @@ export function AdminUserManagePanel({
   const [resetLoading, setResetLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
+  const [newKeyScope, setNewKeyScope] = useState("read");
   const [newKeyLoading, setNewKeyLoading] = useState(false);
   const [createdKeyToken, setCreatedKeyToken] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -364,10 +365,13 @@ export function AdminUserManagePanel({
       const created: CreatedApiKey = await createApiKey(
         newKeyName.trim(),
         user.id,
+        undefined,
+        [newKeyScope || "read"],
       );
       setApiKeys((prev) => [{ ...created, isActive: true }, ...prev]);
       setCreatedKeyToken(created.token);
       setNewKeyName("");
+      setNewKeyScope("read");
       toast.success(t("admin.apiKeyCreatedSuccess", { name: created.name }));
     } catch (e) {
       toast.error(apiErrorMessage(e, t("admin.apiKeyCreateFailed")));
@@ -712,6 +716,21 @@ export function AdminUserManagePanel({
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
                 />
+                <Select2
+                  aria-label={t("admin.apiKeyScope")}
+                  className="h-8 text-xs shrink-0"
+                  value={newKeyScope}
+                  onChange={(e) => setNewKeyScope(e.target.value)}
+                >
+                  <option value="read">{t("admin.apiKeyScopeReadAll")}</option>
+                  <option value="operations:read">
+                    {t("admin.apiKeyScopeRead")}
+                  </option>
+                  <option value="operations:run">
+                    {t("admin.apiKeyScopeRun")}
+                  </option>
+                  <option value="full">{t("admin.apiKeyScopeFull")}</option>
+                </Select2>
                 <Button
                   variant="outline"
                   className="h-8 text-xs border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand shrink-0"
@@ -722,6 +741,11 @@ export function AdminUserManagePanel({
                   {t("admin.createKey")}
                 </Button>
               </div>
+              {newKeyScope.startsWith("operations:") && (
+                <p className="text-[10px] text-muted-foreground">
+                  {t("admin.apiKeyScopeHint")}
+                </p>
+              )}
               {createdKeyToken && (
                 <div className="flex flex-col gap-1 p-2 border border-accent-brand/30 bg-accent-brand/5">
                   <span className="text-[10px] text-muted-foreground">

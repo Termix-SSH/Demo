@@ -22,7 +22,7 @@ function project(dir: string): string {
   return `${PRELUDE}P=${q(dir)}
 case "$P" in
   "~") P="$HOME" ;;
-  "~/"*) P="$HOME/\${P:2}" ;;
+  "~/"*) P="$HOME/\${P#??}" ;;
 esac
 `;
 }
@@ -73,16 +73,26 @@ true
 
 /** Resolves $F and refuses anything outside the project folder. */
 function resolveFile(rel: string, mustExist: boolean): string {
-  return `R=$(realpath -m -- "$P")
-F=$(realpath -m -- "$P"/${q(rel)})
-case "$F" in "$R"/*) ;; *) fail "That path is outside the project folder" ;; esac
+  return `case "$P" in /*|[A-Za-z]:/*) ;; *) P="./$P" ;; esac
+R=$(realpath "$P") || fail "That project folder does not exist"
+A="\${R%/}"/${q(rel)}
+S=
+while [ ! -e "$A" ] && [ ! -L "$A" ]; do
+  S="/\${A##*/}$S"
+  A=\${A%/*}
+  [ -n "$A" ] || A=/
+done
+F=$(realpath "$A") || fail "That path is outside the project folder"
+F="\${F%/}$S"
+case "$F" in "\${R%/}"/*) ;; *) fail "That path is outside the project folder" ;; esac
 ${mustExist ? `[ -f "$F" ] || fail "That file does not exist"` : ""}
 `;
 }
 
 export function readFileScript(dir: string, rel: string): string {
   return `${project(dir)}${FAIL_FN}${resolveFile(rel, true)}
-[ "$(stat -c %s "$F")" -le 524288 ] || fail "That file is too large to edit here"
+size=$(stat -c %s "$F" 2>/dev/null || stat -f %z "$F") || fail "Could not read the file size"
+[ "$size" -le 524288 ] || fail "That file is too large to edit here"
 cat -- "$F"
 `;
 }

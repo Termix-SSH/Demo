@@ -48,6 +48,11 @@ import {
 } from "./tmux-attach-plan.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 import { tmuxScrollCommand } from "./tmux-scroll.js";
+import {
+  TMUX_CAPTURE_MAX_BYTES,
+  tidyCapture,
+  tmuxCaptureScript,
+} from "./tmux-capture.js";
 import { SHELL_CWD_COMMAND } from "./shell-cwd.js";
 import {
   createCloudflareTunnelStream,
@@ -373,6 +378,28 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       return;
     }
     const userId = connection.userId;
+    const asSessionOwner = async (run: () => Promise<void>) => {
+      let entered = false;
+      try {
+        await ctx.asUser(userId, () => {
+          entered = true;
+          return run();
+        });
+      } catch (error) {
+        // Older cores require the impersonation grant even for the same user.
+        if (
+          entered ||
+          !error ||
+          typeof error !== "object" ||
+          !("code" in error) ||
+          error.code !== "EPLUGINCAP" ||
+          (await ctx.currentActor()) !== userId
+        ) {
+          throw error;
+        }
+        await run();
+      }
+    };
 
     if (!connection.isDataUnlocked()) {
       ws.send(
@@ -1018,6 +1045,50 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               break;
             }
 
+            case "tmux_capture": {
+              const request = asObject(data);
+              const requestId = Number(request.requestId) || 0;
+              const session = currentSessionId
+                ? sessionManager.getSession(currentSessionId)
+                : null;
+              const conn = session?.sshConn ?? sshConn;
+              const reply = (text: string | null) => {
+                if (ws.readyState === ws.OPEN)
+                  ws.send(
+                    JSON.stringify({ type: "tmux_capture", requestId, text }),
+                  );
+              };
+              if (!conn) {
+                reply(null);
+                break;
+              }
+              conn.exec("sh -s", (err, execStream) => {
+                if (err) return reply(null);
+                const chunks: Buffer[] = [];
+                let size = 0;
+                execStream.on("data", (chunk: Buffer) => {
+                  if (size >= TMUX_CAPTURE_MAX_BYTES) return;
+                  chunks.push(chunk);
+                  size += chunk.length;
+                });
+                execStream.stderr.on("data", () => {});
+                execStream.on("close", () => {
+                  const text = tidyCapture(
+                    Buffer.concat(chunks)
+                      .subarray(0, TMUX_CAPTURE_MAX_BYTES)
+                      .toString("utf8"),
+                  );
+                  reply(text || null);
+                });
+                execStream.end(
+                  tmuxCaptureScript(
+                    asString(request.sessionName) || session?.tmuxSessionName,
+                  ),
+                );
+              });
+              break;
+            }
+
             case "totp_response": {
               const totpData = data as TOTPResponseData;
               if (keyboardInteractiveFinish && totpData?.code) {
@@ -1294,6 +1365,10 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
               }
               break;
             }
+
+            // Answered by core's host key check, which listens on this socket.
+            case "host_key_verification_response":
+              break;
 
             default:
               if (await handleSignInMessage(type, data)) break;
@@ -2104,12 +2179,21 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
             ip,
           });
 
-          void ctx.audit.record({
-            action: "ssh_connect",
-            resourceType: "host",
-            resourceId: String(id),
-            resourceName: `${username}@${ip}:${port}`,
-            success: true,
+          // SSH callbacks use the session owner for deferred audit work.
+          void asSessionOwner(async () => {
+            await ctx.audit.record({
+              action: "ssh_connect",
+              resourceType: "host",
+              resourceId: String(id),
+              resourceName: `${username}@${ip}:${port}`,
+              success: true,
+            });
+          }).catch((error) => {
+            sshLogger.warn("Failed to record the SSH connect audit entry", {
+              operation: "audit_record_error",
+              hostId: id,
+              error: getErrorMessage(error),
+            });
           });
           if (totpPromptSent) {
             authLogger.success("TOTP verification successful for SSH session", {
@@ -2716,38 +2800,37 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
                 }),
               );
 
-              if (id && hostConfig.userId) {
-                try {
-                  ctx.events.emit("host.login", {
-                    hostId: id,
-                    userId: hostConfig.userId,
-                    sshUser: username,
-                    fromIp: connection.clientIp,
-                  });
-                } catch (error) {
-                  sshLogger.warn("Failed to dispatch login event", {
-                    operation: "login_event_dispatch_error",
-                    hostId: id,
-                    error: getErrorMessage(error),
-                  });
-                }
-
+              if (id && userId) {
                 const hostName =
-                  resolvedHostData?.userId === hostConfig.userId &&
+                  resolvedHostData?.userId === userId &&
                   typeof resolvedHostData?.name === "string" &&
                   resolvedHostData.name
                     ? resolvedHostData.name
                     : `${username}@${ip}:${port}`;
-                ctx.hosts
-                  .recordActivity(id, "terminal", hostName)
-                  .catch((error) => {
-                    sshLogger.warn("Failed to log terminal activity", {
-                      operation: "activity_log_error",
-                      userId: hostConfig.userId,
+                void asSessionOwner(async () => {
+                  try {
+                    await ctx.events.emit("host.login", {
+                      hostId: id,
+                      userId,
+                      sshUser: username,
+                      fromIp: connection.clientIp,
+                    });
+                  } catch (error) {
+                    sshLogger.warn("Failed to dispatch login event", {
+                      operation: "login_event_dispatch_error",
                       hostId: id,
                       error: getErrorMessage(error),
                     });
+                  }
+                  await ctx.hosts.recordActivity(id, "terminal", hostName);
+                }).catch((error) => {
+                  sshLogger.warn("Failed to log terminal activity", {
+                    operation: "activity_log_error",
+                    userId,
+                    hostId: id,
+                    error: getErrorMessage(error),
                   });
+                });
               }
             }),
           );
@@ -3218,6 +3301,24 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
           );
           return;
         }
+        // A host set to password or key with nothing saved: ask for it.
+        if (
+          outcome.status === "error" &&
+          outcome.code === "missing-secret" &&
+          (effectiveAuthType === "password" || effectiveAuthType === "key")
+        ) {
+          sendLog("auth", "error", outcome.message);
+          isAwaitingAuthCredentials = true;
+          cleanupAuthState(connectionTimeout);
+          ws.send(
+            JSON.stringify({
+              type: "auth_method_not_available",
+              reason: "missing_secret",
+              message: outcome.message,
+            }),
+          );
+          return;
+        }
         // Termix 26.11.1+ connect policy. Cast since older SDK types lack it.
         const access = outcome as {
           code?: string;
@@ -3392,8 +3493,22 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         cleanupAuthState(connectionTimeout);
         return;
       }
+      // Core may have opened a stream that ssh2 never gets. Close it and
+      // ignore its late error, or the error would crash the process.
+      const dropTransport = () => {
+        const sock = connectConfig.sock as
+          | {
+              on?: (event: "error", listener: () => void) => unknown;
+              destroy?: () => void;
+            }
+          | undefined;
+        sock?.on?.("error", () => {});
+        sock?.destroy?.();
+        (transport.jumpClient as SSHClientType | null)?.end();
+      };
       if (dnsFailure && transport.via === "direct") {
         const error = dnsFailure;
+        dropTransport();
         sshLogger.error("SSH hostname resolution failed", error, {
           operation: "terminal_dns_resolve",
           hostId: id,
@@ -3422,10 +3537,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         return;
       }
       if (ws.readyState !== WebSocket.OPEN) {
-        (transport.jumpClient as SSHClientType | null)?.end();
-        (
-          connectConfig.sock as { destroy?: () => void } | undefined
-        )?.destroy?.();
+        dropTransport();
         clearTimeout(connectionTimeout);
         return;
       }

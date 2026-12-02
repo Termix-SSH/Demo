@@ -198,7 +198,7 @@
     "fixed": "Corregit"
   },
   "rules": {
-    "about": "Les regles es comproven de dalt a baix. La primera que coincideix decideix si s'executa una acció, s'espera l'aprovació o es rebutja. Si no hi ha coincidència, les persones i les seves automatitzacions segueixen els seus permisos, i l'assistent i MCP no poden canviar res.",
+    "about": "Les regles es verifiquen de dalt a baix. La primera que coincideix decideix si s'executa una acció, espera aprovació o es rebutja. Si no hi ha coincidència, les persones i les seves automatitzacions segueixen els seus permisos, i l'assistent i les eines d'IA no poden fer cap canvi.",
     "new": "Nova regla",
     "failed": "No s'ha pogut desar la regla",
     "name": "Nom",
@@ -316,6 +316,12 @@
       "opsOverviewLayout": {
         "label": "Targetes de la vista general d'operacions"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Connecta eines d'IA",
+        "description": "Permet que eines d'IA externes com Claude Code, Codex o Cursor treballin als teus amfitrions a través d'un servidor MCP. Activa-ho per mostrar la pàgina Connecta IA."
+      }
     }
   },
   "tiles": {
@@ -357,5 +363,61 @@
     "none": "Cap amfitrió",
     "noTiles": "Encara no hi ha estat",
     "allGood": "Totes les {{count}} comprovacions correctes"
+  },
+  "connect": {
+    "title": "Connecta IA",
+    "intro": "Permet que una eina d'IA que ja utilitzis, com Claude Code, Codex o Cursor, treballi als teus amfitrions a través de Termix. Rep una clau i tot el que faci apareix aquí.",
+    "stepAccess": "1. Què pot fer",
+    "stepSetup": "2. Enganxa això a la teva eina d'IA",
+    "access": "Accés",
+    "accessOptions": {
+      "read": "Només lectura",
+      "run": "Lectura i modificacions"
+    },
+    "hosts": "Amfitrions",
+    "allHosts": "Tots els amfitrions als quals puc accedir",
+    "hostCount_one": "{{count}} amfitrió",
+    "hostCount_many": "{{count}} amfitrions",
+    "hostCount_other": "{{count}} amfitrions",
+    "approval": "Aprovació",
+    "autoApprove": "Executa canvis sense preguntar-m'ho",
+    "autoApproveOff": "Els canvis queden en espera a Aprovacions fins que una persona ho aprovi.",
+    "autoApproveOn": "Aquesta clau salta l'espera en aquests amfitrions. Les regles que rebutgen una acció continuen rebutjant-la.",
+    "create": "Crea una clau",
+    "adminOnly": "Demana a un administrador que et creï una clau limitada a accions i després enganxa-la a la configuració de sota.",
+    "needsNewer": "Crear claus aquí requereix Termix 26.12.0 o superior",
+    "createFailed": "No s'ha pogut crear la clau",
+    "keyName": "{{client}} (Connecta IA)",
+    "keyPlaceholder": "LA_TEVA_CLAU",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Altres"
+    },
+    "where": {
+      "claude": "Executa això en un terminal de l'ordinador on s'executa Claude Code.",
+      "codex": "Afegeix això a ~/.codex/config.toml.",
+      "cursor": "Desa això com .cursor/mcp.json al teu projecte, o ~/.cursor/mcp.json per a tots els projectes.",
+      "other": "Qualsevol eina que utilitzi MCP a través d'HTTP funciona. Proporciona-li aquesta adreça i capçalera."
+    },
+    "address": "Adreça de Termix",
+    "addressHint": "Canvia-la quan l'eina d'IA accedeixi a Termix per una adreça diferent de la d'aquest navegador.",
+    "copy": "Copia",
+    "copied": "Copiat",
+    "copyFailed": "No s'ha pogut copiar",
+    "shownOnce": "La clau es mostra només aquesta vegada. Copia la configuració ara.",
+    "keys": "Claus en ús",
+    "noKeys": "Encara cap eina d'IA té una clau",
+    "noApproval": "Sense aprovació",
+    "lastUsed": "Últim ús {{time}}",
+    "neverUsed": "Mai utilitzat",
+    "revoke": "Revoca",
+    "revokeFailed": "No s'ha pogut revocar la clau",
+    "activity": "Què han fet les eines d'IA",
+    "noActivity": "Encara res",
+    "waiting_one": "{{count}} en espera d'aprovació",
+    "waiting_many": "{{count}} en espera d'aprovació",
+    "waiting_other": "{{count}} en espera d'aprovació"
   }
 }

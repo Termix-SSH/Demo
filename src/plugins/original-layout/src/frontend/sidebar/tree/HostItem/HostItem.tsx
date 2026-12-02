@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { LeadingIcon } from "../../leading-icon";
 import {
   actionOrder,
   rem,
@@ -109,6 +110,7 @@ import {
 } from "../../host-permissions";
 import { HostAuthOverrideModal } from "../../HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
+import { useStatusChecksOff } from "../../../status-checks-off";
 
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
@@ -118,8 +120,11 @@ export function buildStatusTooltip(
   host: Host,
   status: "online" | "offline" | "unknown",
   t: (key: string) => string = (k) => k,
+  checksOff = false,
 ): string {
-  if (!statusCheckEnabled(host)) return t("hosts.status.monitoringDisabled");
+  if (checksOff || !statusCheckEnabled(host)) {
+    return t("hosts.status.monitoringDisabled");
+  }
   const statusLabel =
     status === "online"
       ? t("hosts.status.online")
@@ -318,7 +323,8 @@ export function HostItem({
   const pluginMenuItems = hostMenuItemsFor(useHostContextMenuItems(), host);
   const splitTargets = useSplitTargets();
   const statusScheme = useStatusColorScheme();
-  const statusCheckOn = statusCheckEnabled(host);
+  const checksOff = useStatusChecksOff();
+  const statusCheckOn = statusCheckEnabled(host) && !checksOff;
   // Per-host subscription, so a poll only re-renders rows that flipped.
   const availability =
     useHostStatus(Number(host.id), statusCheckOn) ?? "offline";
@@ -1415,6 +1421,9 @@ export function HostItem({
         </div>
       )}
 
+      {!isCompact && (
+        <LeadingIcon host={host} size="large" className="ml-2 self-center" />
+      )}
       <div
         className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-[3.5px]"}`}
       >
@@ -1449,6 +1458,7 @@ export function HostItem({
               {selected && <Check className="size-2 text-background" />}
             </div>
           )}
+          {isCompact && <LeadingIcon host={host} />}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
             <Tooltip open={isMenuOpen ? false : undefined}>
@@ -1473,11 +1483,11 @@ export function HostItem({
                         showPort: true,
                       }),
                       host.tags?.join(", "),
-                      buildStatusTooltip(host, availability, t),
+                      buildStatusTooltip(host, availability, t, checksOff),
                     ]
                       .filter(Boolean)
                       .join("\n")
-                  : buildStatusTooltip(host, availability, t)}
+                  : buildStatusTooltip(host, availability, t, checksOff)}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

@@ -199,7 +199,7 @@
     "fixed": "Opravené"
   },
   "rules": {
-    "about": "Pravidlá sa kontrolujú odhora. Prvé, ktoré sedí, rozhodne, či sa akcia spustí, čaká na schválenie alebo sa odmietne. Ak nič nesedí, ľudia a ich automatizácie idú podľa svojich oprávnení, a asistent ani MCP nemôžu nič zmeniť.",
+    "about": "Pravidlá sa kontrolujú odhora nadol. Prvé pravidlo, ktoré sa zhoduje, rozhoduje, či sa akcia vykoná, čaká na schválenie alebo je odmietnutá. Ak sa nič neshoduje, platia oprávnenia používateľov a automatizácií, asistent a AI nástroje nemôžu nič zmeniť.",
     "new": "Nové pravidlo",
     "failed": "Nepodarilo sa uložiť pravidlo",
     "name": "Názov",
@@ -321,6 +321,12 @@
       "opsOverviewLayout": {
         "label": "Dlaždice prehľadu operácií"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Pripojiť AI nástroje",
+        "description": "Umožnite externým AI nástrojom, ako sú Claude Code, Codex alebo Cursor, pracovať s vašimi hostiteľmi prostredníctvom MCP servera. Zapnutím sa zobrazí stránka Pripojiť AI."
+      }
     }
   },
   "tiles": {
@@ -362,5 +368,63 @@
     "none": "Žiadni hostitelia",
     "noTiles": "Zatiaľ žiadny stav",
     "allGood": "Všetky {{count}} kontroly v poriadku"
+  },
+  "connect": {
+    "title": "Pripojiť AI",
+    "intro": "Umožnite AI nástroju, ktorý už používate (napr. Claude Code, Codex alebo Cursor), pracovať s vašimi hostiteľmi prostredníctvom Termixu. Získa kľúč a všetko, čo urobí, sa zobrazí tu.",
+    "stepAccess": "1. Čo môže robiť",
+    "stepSetup": "2. Vložte toto do vášho AI nástroja",
+    "access": "Prístup",
+    "accessOptions": {
+      "read": "Len na čítanie",
+      "run": "Čítať a meniť"
+    },
+    "hosts": "Hostitelia",
+    "allHosts": "Všetky hostiteľov, ku ktorým mám prístup",
+    "hostCount_one": "{{count}} hostiteľ",
+    "hostCount_few": "{{count}} hostitelia",
+    "hostCount_many": "{{count}} hostiteľov",
+    "hostCount_other": "{{count}} hostiteľov",
+    "approval": "Schválenie",
+    "autoApprove": "Vykonávať zmeny bez otázky",
+    "autoApproveOff": "Zmeny čakajú v Schváleniach, kým ich človek nepotvrdí.",
+    "autoApproveOn": "Tento kľúč preskočí čakanie na týchto hostiteľoch. Pravidlá, ktoré akciu odmietajú, ju stále odmietnu.",
+    "create": "Vytvoriť kľúč",
+    "adminOnly": "Požiadajte administrátora, aby vám vytvoril kľúč obmedzený na akcie, a potom ho vložte do nastavenia nižšie.",
+    "needsNewer": "Vytváranie kľúčov tu vyžaduje Termix 26.12.0 alebo novší",
+    "createFailed": "Nepodarilo sa vytvoriť kľúč",
+    "keyName": "{{client}} (Pripojiť AI)",
+    "keyPlaceholder": "VAŠE_KĽÚČ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Iné"
+    },
+    "where": {
+      "claude": "Spustite toto v termináli na počítači, kde beží Claude Code.",
+      "codex": "Pridajte toto do ~/.codex/config.toml.",
+      "cursor": "Uložte toto ako .cursor/mcp.json vo vašom projekte, alebo ~/.cursor/mcp.json pre všetky projekty.",
+      "other": "Funguje s akýmkoľvek nástrojom, ktorý komunikuje cez MCP prostredníctvom HTTP. Poskytnite mu túto adresu a hlavičku."
+    },
+    "address": "Adresa Termixu",
+    "addressHint": "Zmeňte ju, ak AI nástroj pristupuje k Termixu inou adresou ako tento prehliadač.",
+    "copy": "Kopírovať",
+    "copied": "Skopírované",
+    "copyFailed": "Nepodarilo sa skopírovať",
+    "shownOnce": "Kľúč sa zobrazí len teraz. Skopírujte si nastavenie hneď.",
+    "keys": "Používané kľúče",
+    "noKeys": "Zatiaľ žiadny AI nástroj nemá kľúč",
+    "noApproval": "Bez schválenia",
+    "lastUsed": "Naposledy použité {{time}}",
+    "neverUsed": "Nikdy nepoužité",
+    "revoke": "Zrušiť",
+    "revokeFailed": "Nepodarilo sa zrušiť kľúč",
+    "activity": "Čo AI nástroje urobili",
+    "noActivity": "Zatiaľ nič",
+    "waiting_one": "{{count}} čaká na schválenie",
+    "waiting_few": "{{count}} čakajú na schválenie",
+    "waiting_many": "{{count}} čaká na schválenie",
+    "waiting_other": "{{count}} čaká na schválenie"
   }
 }

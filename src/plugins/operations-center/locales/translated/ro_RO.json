@@ -198,7 +198,7 @@
     "fixed": "Reparat"
   },
   "rules": {
-    "about": "Regulile sunt verificate de sus în jos. Prima care se potrivește decide dacă o acțiune se execută, așteaptă aprobare sau este refuzată. Fără potrivire, utilizatorii și automatizările lor urmează permisiunile lor, iar asistentul și MCP nu pot modifica nimic.",
+    "about": "Regulile sunt verificate de sus în jos. Prima regulă care se potrivește decide dacă o acțiune se execută, așteaptă aprobare sau este refuzată. Dacă nu există nicio potrivire, utilizatorii și automatizările lor urmează permisiunile lor, iar asistentul și instrumentele AI nu pot modifica nimic.",
     "new": "Regulă nouă",
     "failed": "Nu s-a putut salva regula",
     "name": "Nume",
@@ -316,6 +316,12 @@
       "opsOverviewLayout": {
         "label": "Tile-uri prezentare generală operațiuni"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Conectare instrumente AI",
+        "description": "Permiteți instrumentelor AI externe, precum Claude Code, Codex sau Cursor, să lucreze pe gazdele dvs. printr-un server MCP. Activați această opțiune pentru a afișa pagina Conectare AI."
+      }
     }
   },
   "tiles": {
@@ -357,5 +363,61 @@
     "none": "Nicio gazdă",
     "noTiles": "Nicio stare încă",
     "allGood": "Toate cele {{count}} verificări sunt OK"
+  },
+  "connect": {
+    "title": "Conectare AI",
+    "intro": "Permiteți unui instrument AI pe care îl utilizați deja, precum Claude Code, Codex sau Cursor, să lucreze pe gazdele dvs. prin Termix. Acesta primește o cheie, iar tot ce face apare aici.",
+    "stepAccess": "1. Ce poate face",
+    "stepSetup": "2. Lipiți acest lucru în instrumentul dvs. AI",
+    "access": "Acces",
+    "accessOptions": {
+      "read": "Doar vizualizare",
+      "run": "Vizualizare și modificări"
+    },
+    "hosts": "Gazde",
+    "allHosts": "Orice gazdă la care pot accesa",
+    "hostCount_one": "{{count}} gazdă",
+    "hostCount_few": "{{count}} gazde",
+    "hostCount_other": "{{count}} gazde",
+    "approval": "Aprobare",
+    "autoApprove": "Execută modificările fără să mă întrebe",
+    "autoApproveOff": "Modificările așteaptă în Aprobări până când o persoană spune da.",
+    "autoApproveOn": "Această cheie ocolește așteptarea pe aceste gazde. Regulile care refuză o acțiune o vor refuza în continuare.",
+    "create": "Generează o cheie",
+    "adminOnly": "Cereți unui administrator să vă genereze o cheie limitată la acțiuni, apoi introduceți-o în configurația de mai jos.",
+    "needsNewer": "Generarea cheilor aici necesită Termix 26.12.0 sau o versiune mai nouă",
+    "createFailed": "Nu s-a putut genera cheia",
+    "keyName": "{{client}} (Conectare AI)",
+    "keyPlaceholder": "CHEIA_TA",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Altele"
+    },
+    "where": {
+      "claude": "Executați acest lucru într-un terminal pe calculatorul unde rulează Claude Code.",
+      "codex": "Adăugați acest lucru în ~/.codex/config.toml.",
+      "cursor": "Salvați acest lucru ca .cursor/mcp.json în proiectul dvs., sau ~/.cursor/mcp.json pentru toate proiectele.",
+      "other": "Orice instrument care comunică MCP prin HTTP funcționează. Furnizați-i această adresă și antet."
+    },
+    "address": "Adresa Termix",
+    "addressHint": "Modificați-o atunci când instrumentul AI ajunge la Termix printr-o altă adresă decât cea a acestui browser.",
+    "copy": "Copiază",
+    "copied": "Copiat",
+    "copyFailed": "Nu s-a putut copia",
+    "shownOnce": "Cheia este afișată doar o singură dată. Copiați configurația acum.",
+    "keys": "Chei în uz",
+    "noKeys": "Niciun instrument AI nu are încă o cheie",
+    "noApproval": "Fără aprobare",
+    "lastUsed": "Ultima utilizare {{time}}",
+    "neverUsed": "Niciodată utilizată",
+    "revoke": "Revocă",
+    "revokeFailed": "Nu s-a putut revoca cheia",
+    "activity": "Ce au făcut instrumentele AI",
+    "noActivity": "Încă nimic",
+    "waiting_one": "{{count}} în așteptare pentru aprobare",
+    "waiting_few": "{{count}} în așteptare pentru aprobare",
+    "waiting_other": "{{count}} în așteptare pentru aprobare"
   }
 }

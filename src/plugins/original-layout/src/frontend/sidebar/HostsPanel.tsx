@@ -422,6 +422,18 @@ export function HostsPanel({
                   <ListChecks className="size-3.5" />
                 </button>
               )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={`size-7 ${arrangeLocked ? "text-muted-foreground" : "text-accent-brand"}`}
+                title={t("hosts.arrangeUnlocked")}
+                aria-label={t("hosts.arrangeUnlocked")}
+                aria-pressed={!arrangeLocked}
+                onClick={handleArrangeLockToggle}
+              >
+                <GripVertical className="size-3.5" />
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -511,13 +523,6 @@ export function HostsPanel({
                     )}
                     {t("hosts.sortManual")}
                   </DropdownMenuItem>
-                  <DropdownMenuCheckboxItem
-                    checked={!arrangeLocked}
-                    onCheckedChange={handleArrangeLockToggle}
-                    onSelect={(event) => event.preventDefault()}
-                  >
-                    {t("hosts.arrangeUnlocked")}
-                  </DropdownMenuCheckboxItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuCheckboxItem
                     checked={pinnedFirst}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+### Added
+
+- Pick where the desktop connects from in the host editor
+- Saving a host keeps the IPv4 or IPv6 choice made in another layout
+- Host cards show the icon a plugin gives a host
+
 ## 1.2.0
 
 ### Added

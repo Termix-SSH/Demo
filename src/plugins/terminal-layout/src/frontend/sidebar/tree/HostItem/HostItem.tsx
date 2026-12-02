@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { LeadingIcon } from "../../leading-icon";
 import {
   actionOrder,
   rem,
@@ -1415,6 +1416,9 @@ export function HostItem({
         </div>
       )}
 
+      {!isCompact && (
+        <LeadingIcon host={host} size="large" className="ml-2 self-center" />
+      )}
       <div
         className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-[3.5px]"}`}
       >
@@ -1449,6 +1453,7 @@ export function HostItem({
               {selected && <Check className="size-2 text-background" />}
             </div>
           )}
+          {isCompact && <LeadingIcon host={host} />}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
             <Tooltip open={isMenuOpen ? false : undefined}>

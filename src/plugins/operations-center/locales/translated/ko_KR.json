@@ -196,7 +196,7 @@
     "fixed": "수정됨"
   },
   "rules": {
-    "about": "규칙은 위에서 아래로 확인됩니다. 첫 번째 일치하는 규칙이 작업을 실행할지, 승인을 기다릴지, 아니면 거부할지 결정합니다. 일치하는 규칙이 없으면 사용자와 자동화는 권한에 따라 동작하며, 어시스턴트와 MCP는 아무것도 변경할 수 없습니다.",
+    "about": "규칙은 위에서 아래로 확인됩니다. 첫 번째로 일치하는 규칙이 작업이 실행될지, 승인을 기다릴지, 아니면 거부될지를 결정합니다. 일치하는 규칙이 없으면 사용자와 자동화는 권한에 따라 동작하며, 어시스턴트와 AI 도구는 아무것도 변경할 수 없습니다.",
     "new": "새 규칙",
     "failed": "규칙을 저장할 수 없습니다",
     "name": "이름",
@@ -306,6 +306,12 @@
       "opsOverviewLayout": {
         "label": "운영 개요 타일"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "AI 도구 연결",
+        "description": "Claude Code, Codex, Cursor와 같은 외부 AI 도구가 MCP 서버를 통해 호스트에서 작업하도록 허용합니다. 이 기능을 켜면 AI 연결 페이지가 표시됩니다."
+      }
     }
   },
   "tiles": {
@@ -347,5 +353,57 @@
     "none": "호스트 없음",
     "noTiles": "상태 정보 없음",
     "allGood": "모든 {{count}}개 검사 정상"
+  },
+  "connect": {
+    "title": "AI 연결",
+    "intro": "Claude Code, Codex, Cursor와 같이 이미 사용하고 있는 AI 도구가 Termix를 통해 호스트에서 작업하도록 허용합니다. AI 도구는 키를 받게 되며, 수행한 모든 작업이 여기에 표시됩니다.",
+    "stepAccess": "1. 허용할 작업",
+    "stepSetup": "2. AI 도구에 붙여넣기",
+    "access": "접근 권한",
+    "accessOptions": {
+      "read": "읽기 전용",
+      "run": "읽기 및 변경"
+    },
+    "hosts": "호스트",
+    "allHosts": "접근 가능한 모든 호스트",
+    "hostCount_other": "{{count}}개 호스트",
+    "approval": "승인",
+    "autoApprove": "확인 없이 변경 실행",
+    "autoApproveOff": "변경 사항은 사용자가 승인할 때까지 승인 대기열에서 기다립니다.",
+    "autoApproveOn": "이 키는 해당 호스트에서 대기 단계를 건너뜁니다. 작업을 거부하는 규칙은 여전히 거부됩니다.",
+    "create": "키 생성",
+    "adminOnly": "관리자에게 작업에 제한된 키를 생성해 달라고 요청한 후, 아래 설정에 입력하세요.",
+    "needsNewer": "여기서 키를 생성하려면 Termix 26.12.0 이상이 필요합니다",
+    "createFailed": "키를 생성할 수 없습니다",
+    "keyName": "{{client}} (AI 연결)",
+    "keyPlaceholder": "YOUR_KEY",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "기타"
+    },
+    "where": {
+      "claude": "Claude Code가 실행되는 컴퓨터의 터미널에서 다음을 실행하세요.",
+      "codex": "~/.codex/config.toml에 추가하세요.",
+      "cursor": "프로젝트 폴더에 .cursor/mcp.json으로 저장하거나, 모든 프로젝트에 적용하려면 ~/.cursor/mcp.json으로 저장하세요.",
+      "other": "HTTP를 통해 MCP를 지원하는 모든 도구에서 작동합니다. 이 주소와 헤더를 제공하세요."
+    },
+    "address": "Termix 주소",
+    "addressHint": "AI 도구가 이 브라우저와 다른 주소로 Termix에 접근할 때 변경하세요.",
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyFailed": "복사할 수 없습니다",
+    "shownOnce": "키는 한 번만 표시됩니다. 지금 설정을 복사하세요.",
+    "keys": "사용 중인 키",
+    "noKeys": "아직 AI 도구가 키를 가지고 있지 않습니다",
+    "noApproval": "승인 없음",
+    "lastUsed": "{{time}}에 마지막으로 사용됨",
+    "neverUsed": "사용 기록 없음",
+    "revoke": "취소",
+    "revokeFailed": "키를 취소할 수 없습니다",
+    "activity": "AI 도구 활동",
+    "noActivity": "아직 없습니다",
+    "waiting_other": "{{count}}개 승인 대기 중"
   }
 }

@@ -199,7 +199,7 @@
     "fixed": "Popravljeno"
   },
   "rules": {
-    "about": "Pravila se preverjajo od zgoraj. Prvo, ki se ujema, odloči, ali dejanje teče, čaka na odobritev ali je zavrnjeno. Če se nič ne ujema, veljajo dovoljenja uporabnikov in njihovih avtomatizacij, pomočnik in MCP pa ne moreta ničesar spremeniti.",
+    "about": "Pravila se preverjajo od zgoraj navzdol. Prvo ujemajoče pravilo odloča, ali se dejanje izvede, čaka na odobritev ali je zavrnjeno. Če ni ujemanja, veljajo dovoljenja uporabnikov in avtomatizacij, pomočnik in orodja AI pa ne morejo ničesar spremeniti.",
     "new": "Novo pravilo",
     "failed": "Pravila ni bilo mogoče shraniti",
     "name": "Ime",
@@ -321,6 +321,12 @@
       "opsOverviewLayout": {
         "label": "Polja pregleda operacij"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Poveži orodja AI",
+        "description": "Dovoli zunanjim orodjem AI, kot so Claude Code, Codex ali Cursor, delo na vaših gostiteljih prek strežnika MCP. Vklopite, da prikažete stran Poveži AI."
+      }
     }
   },
   "tiles": {
@@ -362,5 +368,63 @@
     "none": "Ni gostiteljev",
     "noTiles": "Še ni statusa",
     "allGood": "Vsi {{count}} pregledi v redu"
+  },
+  "connect": {
+    "title": "Poveži AI",
+    "intro": "Dovelite orodju AI, ki ga že uporabljate (npr. Claude Code, Codex ali Cursor), delo na vaših gostiteljih prek Termixa. Dobi ključ, vse, kar stori, se prikaže tukaj.",
+    "stepAccess": "1. Kaj sme storiti",
+    "stepSetup": "2. Prilepite to v svoje orodje AI",
+    "access": "Dostop",
+    "accessOptions": {
+      "read": "Samo ogled",
+      "run": "Ogled in spreminjanje"
+    },
+    "hosts": "Gostitelji",
+    "allHosts": "Vsi gostitelji, do katerih lahko dostopam",
+    "hostCount_one": "{{count}} gostitelj",
+    "hostCount_two": "{{count}} gostitelja",
+    "hostCount_few": "{{count}} gostitelji",
+    "hostCount_other": "{{count}} gostiteljev",
+    "approval": "Odobritev",
+    "autoApprove": "Izvedi spremembe brez mojega vprašanja",
+    "autoApproveOff": "Spremembe čakajo v Odobritvah, dokler oseba ne reče da.",
+    "autoApproveOn": "Ta ključ preskoči čakanje na teh gostiteljih. Pravila, ki zavrnejo dejanje, ga še vedno zavrnejo.",
+    "create": "Ustvari ključ",
+    "adminOnly": "Prosite administratorja, da vam ustvari ključ, omejen na dejanja, nato ga vstavite v nastavitev spodaj.",
+    "needsNewer": "Ustvarjanje ključev tukaj zahteva Termix 26.12.0 ali novejšo različico",
+    "createFailed": "Ključa ni bilo mogoče ustvariti",
+    "keyName": "{{client}} (Poveži AI)",
+    "keyPlaceholder": "VAŠ_KLJUČ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Drugo"
+    },
+    "where": {
+      "claude": "To izvedite v terminalu na računalniku, kjer teče Claude Code.",
+      "codex": "To dodajte v ~/.codex/config.toml.",
+      "cursor": "To shranite kot .cursor/mcp.json v svojem projektu ali ~/.cursor/mcp.json za vse projekte.",
+      "other": "Deluje vsako orodje, ki govori MCP prek HTTP. Podajte mu ta naslov in glavo."
+    },
+    "address": "Naslov Termixa",
+    "addressHint": "Spremenite ga, če orodje AI doseže Termix po drugem naslovu kot ta brskalnik.",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "copyFailed": "Kopiranje ni uspelo",
+    "shownOnce": "Ključ je prikazan samo enkrat. Takoj kopirajte nastavitev.",
+    "keys": "Ključ v uporabi",
+    "noKeys": "Še nobeno orodje AI nima ključa",
+    "noApproval": "Brez odobritve",
+    "lastUsed": "Zadnjič uporabljeno {{time}}",
+    "neverUsed": "Nikoli uporabljeno",
+    "revoke": "Prekliči",
+    "revokeFailed": "Ključa ni bilo mogoče preklicati",
+    "activity": "Kaj so storila orodja AI",
+    "noActivity": "Še ničesar",
+    "waiting_one": "{{count}} čaka na odobritev",
+    "waiting_two": "{{count}} čakata na odobritev",
+    "waiting_few": "{{count}} čakajo na odobritev",
+    "waiting_other": "{{count}} čaka na odobritev"
   }
 }

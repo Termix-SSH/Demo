@@ -25,6 +25,11 @@ import { useXTerm } from "react-xtermjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { selectedTextToCopy } from "./terminal-clipboard-actions";
+import {
+  isWholeAltScreenSelected,
+  textForCopy,
+  type FullCopy,
+} from "./tmux-full-copy";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { SearchAddon } from "@xterm/addon-search";
@@ -41,7 +46,10 @@ import {
   resolveTerminalFontFamily,
 } from "../look/terminal-themes";
 import { resolveTermixThemeColors } from "../look/terminal-theme";
-import { ensureTerminalFontsLoaded } from "../look/terminal-global-styles";
+import {
+  ensureTerminalFontsLoaded,
+  repaintTerminal,
+} from "../look/terminal-global-styles";
 import {
   getNextTerminalFontSize,
   getTerminalFontZoomDirection,
@@ -63,6 +71,7 @@ import {
   suTargetUser,
 } from "../../shared/password-prompt";
 import {
+  createRedrawGuard,
   highlightTerminalOutput,
   updateControlStringMode,
 } from "../lib/terminal-syntax-highlighter";
@@ -544,6 +553,11 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
     tmuxSessionPropRef.current = tmuxSession;
     const [isTmuxAttached, setIsTmuxAttached] = useState(false);
     const tmuxCopyModeHintShownRef = useRef(false);
+    // tmux's whole pane history, standing in for a select all of its screen.
+    const fullCopyRef = useRef<FullCopy | null>(null);
+    const captureRequestRef = useRef<{ id: number; selection: string } | null>(
+      null,
+    );
 
     const isVisibleRef = useRef<boolean>(false);
     const isFittingRef = useRef(false);
@@ -1060,6 +1074,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
     const passwordPromptShownRef = useRef(false);
     const passwordPromptBufferRef = useRef("");
     const controlStringModeRef = useRef(false);
+    const redrawGuardRef = useRef(createRedrawGuard());
 
     const lastSentSizeRef = useRef<{ cols: number; rows: number } | null>(null);
     const pendingSizeRef = useRef<{ cols: number; rows: number } | null>(null);
@@ -1457,6 +1472,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
         controlStringModeRef.current,
       );
       controlStringModeRef.current = controlString.isActive;
+      const redrawing = redrawGuardRef.current(output);
 
       const syntaxHighlightingEnabled =
         termSettingsRef.current.syntaxHighlighting !== false;
@@ -1465,7 +1481,8 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
         alternateScreen.sawSequence ||
         alternateScreen.isActive ||
         controlString.wasActive ||
-        controlString.isActive
+        controlString.isActive ||
+        redrawing
       ) {
         return output;
       }
@@ -2686,7 +2703,12 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
               connectionTimeoutRef.current = null;
             }
           } else if (msg.type === "auth_method_not_available") {
-            setAuthDialogReason("no_keyboard");
+            // Any other reason shows the plain "authentication required" text.
+            setAuthDialogReason(
+              msg.reason === "missing_secret"
+                ? ("required" as "no_keyboard")
+                : "no_keyboard",
+            );
             setShowAuthDialog(true);
             setIsConnecting(false);
             if (connectionTimeoutRef.current) {
@@ -2799,6 +2821,15 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
               message: t("terminal.sessionTakenOver"),
             });
             webSocketRef.current?.close();
+          } else if (msg.type === "tmux_capture") {
+            const pending = captureRequestRef.current;
+            if (pending && pending.id === msg.requestId) {
+              captureRequestRef.current = null;
+              fullCopyRef.current =
+                typeof msg.text === "string" && msg.text
+                  ? { selection: pending.selection, text: msg.text }
+                  : null;
+            }
           } else if (msg.type === "tmux_sessions_available") {
             setTmuxSessionPicker({
               sessions: msg.sessions,
@@ -3090,7 +3121,9 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       );
 
       const fontFamily = resolveTerminalFontFamily(config.fontFamily);
-      ensureTerminalFontsLoaded(config.fontFamily || TERMINAL_FONTS[0].value);
+      void ensureTerminalFontsLoaded(
+        config.fontFamily || TERMINAL_FONTS[0].value,
+      ).then(() => repaintTerminal(terminal));
 
       // Resolve the effective font size: a persisted zoom override wins, but if
       // the configured font size itself changed (e.g. user edited it in
@@ -3154,7 +3187,9 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       const config = termSettingsRef.current;
 
       const fontFamily = resolveTerminalFontFamily(config.fontFamily);
-      ensureTerminalFontsLoaded(config.fontFamily || TERMINAL_FONTS[0].value);
+      const fontsLoaded = ensureTerminalFontsLoaded(
+        config.fontFamily || TERMINAL_FONTS[0].value,
+      );
 
       const activeTheme = previewTheme || config.theme;
       const themeColors = resolveTermixThemeColors(
@@ -3267,8 +3302,8 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       terminal.onTitleChange((title) => {
         if (title) onTitleChange?.(title);
       });
-      document.fonts.ready.then(() => {
-        terminal.refresh(0, terminal.rows - 1);
+      void fontsLoaded.then(() => {
+        repaintTerminal(terminal);
         fitTerminal();
       });
 
@@ -3369,11 +3404,51 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       );
       element?.addEventListener("contextmenu", handleContextMenu);
 
+      // Select all inside tmux only reaches the screen; ask tmux for the rest.
+      const selectionWatch = terminal.onSelectionChange(() => {
+        const selection = terminal.getSelection();
+        if (fullCopyRef.current?.selection !== selection)
+          fullCopyRef.current = null;
+        if (
+          !selection ||
+          captureRequestRef.current?.selection === selection ||
+          fullCopyRef.current ||
+          !isWholeAltScreenSelected(
+            terminal.buffer.active.type,
+            terminal.getSelectionPosition(),
+            terminal.buffer.active.length,
+          ) ||
+          webSocketRef.current?.readyState !== WebSocket.OPEN
+        )
+          return;
+        const id = (captureRequestRef.current?.id ?? 0) + 1;
+        captureRequestRef.current = { id, selection };
+        webSocketRef.current.send(
+          JSON.stringify({
+            type: "tmux_capture",
+            data: {
+              requestId: id,
+              sessionName:
+                tmuxSessionNameRef.current ?? tmuxSessionPropRef.current,
+            },
+          }),
+        );
+      });
+      const handleCopy = (e: ClipboardEvent) => {
+        const selection = terminal.getSelection();
+        const text = textForCopy(fullCopyRef.current, selection);
+        if (text === selection || !e.clipboardData) return;
+        e.clipboardData.setData("text/plain", text);
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      };
+      element?.addEventListener("copy", handleCopy, true);
+
       const handleSelectionMouseUp = (e: MouseEvent) => {
         const text = selectedTextToCopy({
           copyOnSelect: getCopyOnSelect(),
           button: e.button,
-          selection: terminal.getSelection(),
+          selection: textForCopy(fullCopyRef.current, terminal.getSelection()),
         });
         if (text) void writeTextToClipboard(text);
       };
@@ -3469,6 +3544,8 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
         clipboardProvider.dispose();
         element?.removeEventListener("contextmenu", handleContextMenu);
         element?.removeEventListener("mouseup", handleSelectionMouseUp);
+        element?.removeEventListener("copy", handleCopy, true);
+        selectionWatch.dispose();
         element?.removeEventListener("auxclick", handleMiddleClick);
         element?.removeEventListener("paste", handlePaste, true);
         element?.removeEventListener("mousedown", handleTmuxDragStart);
@@ -4178,8 +4255,8 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
           // Preserve native PNG clipboard bytes. Some browser/platform
           // clipboard implementations decode transparent PNGs incorrectly
           // through canvas, producing an all-black/transparent re-encode.
-          // Only rasterize formats that need conversion; Sharp validates the
-          // resulting image server-side.
+          // Only rasterize formats that need conversion; the backend checks
+          // the resulting image.
           if (
             imageType !== "image/png" &&
             typeof createImageBitmap === "function"
@@ -4231,7 +4308,9 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       hasSelection: terminal?.hasSelection() ?? false,
       onCopy: () => {
         if (!terminal) return;
-        void writeTextToClipboard(terminal.getSelection());
+        void writeTextToClipboard(
+          textForCopy(fullCopyRef.current, terminal.getSelection()),
+        );
       },
       onPaste: () => {
         void readTextFromClipboard().then((text) => {
@@ -4260,7 +4339,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       const code = customKey.toLowerCase().charCodeAt(0) - 96;
       if (!(code >= 1 && code <= 26)) return;
       if (inBroadcast) {
-        sendToBroadcastGroup(String.fromCharCode(code), { raw: true });
+        void sendToBroadcastGroup(String.fromCharCode(code), { raw: true });
       } else {
         sendUserInput(String.fromCharCode(code));
       }
@@ -4723,6 +4802,9 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
 
           <PanePrompt
             open={askingUsername}
+            // Above the connection screen, like the other sign in prompts.
+            layer="connection"
+            backgroundColor={backgroundColor}
             title={t("terminal.askUsername.title")}
             description={t("terminal.askUsername.description", {
               host: hostConfig.name || hostConfig.ip,

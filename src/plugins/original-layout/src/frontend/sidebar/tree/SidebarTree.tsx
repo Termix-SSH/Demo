@@ -278,7 +278,10 @@ export function SidebarTree({
     });
 
     try {
-      await bulkUpdateSSHHosts(movableIds.map(Number), { folder: targetPath });
+      await bulkUpdateSSHHosts(movableIds.map(Number), {
+        folder: targetPath,
+        parentHostId: null,
+      });
       await Promise.all(
         emptiedFolders.map((path) =>
           updateFolderMetadata(path).catch(() => {
@@ -464,6 +467,25 @@ export function SidebarTree({
       window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
     } catch {
       toast.error(t("hosts.failedToReorder"));
+    }
+  }
+
+  async function moveFolderInto(source: string, target: string) {
+    setDraggedReorderKey(null);
+    const name = source.split(" / ").at(-1);
+    const destination = `${target} / ${name}`;
+    if (
+      source === target ||
+      target.startsWith(`${source} / `) ||
+      collectAllFolderPaths(children).includes(destination)
+    )
+      return;
+
+    try {
+      await renameFolder(source, destination);
+      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+    } catch {
+      toast.error(t("hosts.failedToSaveFolder"));
     }
   }
 
@@ -1020,6 +1042,15 @@ export function SidebarTree({
                         setShareFolderTarget(folder.path ?? folder.name)
                       }
                       onMoveHostsToFolder={handleMoveHostsToFolder}
+                      onMoveFolderInto={
+                        draggedReorderKey?.startsWith("folder:") && arrangeMode
+                          ? (target) =>
+                              void moveFolderInto(
+                                draggedReorderKey.slice("folder:".length),
+                                target,
+                              )
+                          : undefined
+                      }
                       draggedHostIds={draggedHostIds}
                       onDragHostStart={handleDragHostStart}
                       onDragEnd={() => {

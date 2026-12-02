@@ -94,17 +94,22 @@ const defaultSize = (typeId: WidgetTypeId) =>
 function WidgetTile({
   widget,
   isReadOnly,
+  editing,
   onConfigUpdate,
 }: {
   widget: CanvasWidget;
   isReadOnly: boolean;
+  editing: boolean;
   onConfigUpdate: (config: Record<string, unknown>) => void;
 }) {
   // A plugin widget appears once its plugin starts.
   useWidgetTypes();
   const Widget = getWidgetType(widget.typeId)?.component;
   return (
-    <TileFrame bare bodyClassName="overflow-hidden">
+    <TileFrame
+      bare
+      bodyClassName={editing ? "overflow-hidden pt-8" : "overflow-hidden"}
+    >
       {Widget ? (
         <Widget
           widget={widget}
@@ -294,6 +299,7 @@ export function HomepageGrid({
       <WidgetTile
         widget={widget}
         isReadOnly={isReadOnly || editMode}
+        editing={editMode}
         onConfigUpdate={(config) =>
           void handleSaveEdit(widget.id, widget.title, config)
         }

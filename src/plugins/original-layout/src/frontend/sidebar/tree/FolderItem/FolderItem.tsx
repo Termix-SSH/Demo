@@ -55,6 +55,7 @@ export function FolderItem({
   onOpenAllSessions,
   onShareFolder,
   onMoveHostsToFolder,
+  onMoveFolderInto,
   draggedHostIds,
   onDragHostStart,
   onDragEnd,
@@ -108,6 +109,7 @@ export function FolderItem({
   onOpenAllSessions: (folder: HostFolder) => void;
   onShareFolder?: (folder: HostFolder) => void;
   onMoveHostsToFolder: (hostIds: string[], targetPath: string) => void;
+  onMoveFolderInto?: (targetPath: string) => void;
   draggedHostIds: string[] | null;
   onDragHostStart: (hostId: string) => void;
   onDragEnd: () => void;
@@ -177,6 +179,7 @@ export function FolderItem({
   // Hosts land IN the folder; the header's own top/bottom edges reorder it
   // among its siblings.
   const acceptsHostDrop = !!draggedHostIds && !isGroup;
+  const acceptsFolderDrop = !!onMoveFolderInto && !isGroup;
 
   return (
     <div
@@ -216,7 +219,9 @@ export function FolderItem({
             const offset = e.clientY - rect.top;
             const band = Math.min(8, rect.height * 0.3);
             const wantsInto =
-              acceptsHostDrop && offset > band && offset < rect.height - band;
+              (acceptsHostDrop || acceptsFolderDrop) &&
+              offset > band &&
+              offset < rect.height - band;
 
             if (wantsInto) {
               e.preventDefault();
@@ -238,6 +243,13 @@ export function FolderItem({
             if (e.currentTarget === e.target) setDragOver(false);
           }}
           onDrop={(e) => {
+            if (dragOver && acceptsFolderDrop) {
+              e.preventDefault();
+              e.stopPropagation();
+              setDragOver(false);
+              onMoveFolderInto?.(folderPath);
+              return;
+            }
             if (dragOver && acceptsHostDrop && draggedHostIds) {
               e.preventDefault();
               e.stopPropagation();

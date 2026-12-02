@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+### Fixed
+
+- Read and create project files on FreeBSD and macOS
+
 ## 1.1.0
 
 ### Changed

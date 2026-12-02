@@ -197,7 +197,7 @@
     "fixed": "Javítva"
   },
   "rules": {
-    "about": "A szabályokat felülről lefelé ellenőrizzük. Az első egyező szabály dönti el, hogy egy művelet végrehajtódik, jóváhagyást vár, vagy elutasítják. Ha nincs egyezés, a felhasználók és az automatizálások a jogosultságaik szerint cselekszenek, az asszisztens és az MCP pedig nem tud semmit módosítani.",
+    "about": "A szabályokat felülről lefelé ellenőrizzük. Az első illeszkedő szabály dönti el, hogy egy művelet lefut-e, jóváhagyást vár, vagy elutasítják. Ha egyik sem illik, a felhasználók és az automatizálások a jogosultságaik szerint működnek, az asszisztens és az AI eszközök pedig nem tudnak semmit módosítani.",
     "new": "Új szabály",
     "failed": "A szabály mentése sikertelen",
     "name": "Név",
@@ -260,6 +260,7 @@
     "recent": "Legutóbbi változások",
     "noRuns": "Még nem futott itt semmi",
     "openFor": "{{name}} gazdagép oldala",
+    "actionCount": "{{count}} művelet",
     "plugin": "Bővítmény",
     "allPlugins": "Összes bővítmény ({{count}})"
   },
@@ -310,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Műveleti áttekintés csempék"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "AI eszközök csatlakoztatása",
+        "description": "Engedélyezd, hogy külső AI eszközök, mint a Claude Code, Codex vagy Cursor, egy MCP szerveren keresztül dolgozzanak a hosztjaidon. Kapcsold be, hogy megjelenjen az AI csatlakoztatása oldal."
+      }
     }
   },
   "tiles": {
@@ -351,5 +358,59 @@
     "none": "Nincsenek gazdagépek",
     "noTiles": "Még nincs állapot",
     "allGood": "Az összes {{count}} ellenőrzés OK"
+  },
+  "connect": {
+    "title": "AI csatlakoztatása",
+    "intro": "Engedélyezd, hogy egy már használt AI eszközöd, például a Claude Code, Codex vagy Cursor, a Termixen keresztül dolgozzon a hosztjaidon. Egy kulcsot kap, és minden tevékenysége itt jelenik meg.",
+    "stepAccess": "1. Milyen műveleteket végezhet",
+    "stepSetup": "2. Illeszd be ezt az AI eszközödbe",
+    "access": "Hozzáférés",
+    "accessOptions": {
+      "read": "Csak megtekintés",
+      "run": "Megtekintés és módosítás"
+    },
+    "hosts": "Hosztok",
+    "allHosts": "Minden elérhető hoszt",
+    "hostCount_one": "{{count}} hoszt",
+    "hostCount_other": "{{count}} hoszt",
+    "approval": "Jóváhagyás",
+    "autoApprove": "Módosítások futtatása jóváhagyás nélkül",
+    "autoApproveOff": "A módosítások a Jóváhagyások listáján várakoznak, amíg egy felhasználó nem hagyja jóvá őket.",
+    "autoApproveOn": "Ez a kulcs kihagyja a várakozást ezeken a hosztokon. Azokat a szabályok, amelyek elutasítanak egy műveletet, továbbra is elutasítják.",
+    "create": "Kulcs létrehozása",
+    "adminOnly": "Kérj egy rendszergazdát, hogy hozzon létre neked egy csak műveletekre korlátozott kulcsot, majd illeszd be az alábbi beállításokba.",
+    "needsNewer": "A kulcsok létrehozása ehhez Termix 26.12.0 vagy újabb verziót igényel",
+    "createFailed": "Nem sikerült létrehozni a kulcsot",
+    "keyName": "{{client}} (AI csatlakoztatása)",
+    "keyPlaceholder": "AZ_EN_KULCSOD",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Egyéb"
+    },
+    "where": {
+      "claude": "Futtasd ezt egy terminálban azon a gépen, ahol a Claude Code fut.",
+      "codex": "Add ezt hozzá a ~/.codex/config.toml fájlhoz.",
+      "cursor": "Mentsd el .cursor/mcp.json néven a projektedben, vagy ~/.cursor/mcp.json néven minden projekthez.",
+      "other": "Bármely olyan eszköz működik, amely HTTP-n keresztül kommunikál MCP protokollal. Add meg neki ezt a címet és fejlécet."
+    },
+    "address": "Termix cím",
+    "addressHint": "Módosítsd, ha az AI eszköz más címen éri el a Termixet, mint ez a böngésző.",
+    "copy": "Másolás",
+    "copied": "Másolva",
+    "copyFailed": "Nem sikerült másolni",
+    "shownOnce": "A kulcsot csak egyszer mutatjuk meg. Másold ki most a beállítást.",
+    "keys": "Használatban lévő kulcsok",
+    "noKeys": "Még nincs AI eszköznek kulcsa",
+    "noApproval": "Nincs jóváhagyás",
+    "lastUsed": "Utoljára {{time}}-kor használták",
+    "neverUsed": "Soha nem használták",
+    "revoke": "Megszüntetés",
+    "revokeFailed": "Nem sikerült megszüntetni a kulcsot",
+    "activity": "Az AI eszközök tevékenysége",
+    "noActivity": "Még semmi",
+    "waiting_one": "{{count}} jóváhagyásra vár",
+    "waiting_other": "{{count}} jóváhagyásra vár"
   }
 }

@@ -231,6 +231,11 @@ export async function undoRun(id: string): Promise<Outcome> {
   return data;
 }
 
+export async function getConnectAi(): Promise<boolean> {
+  const { data } = await plugin().get<{ enabled: boolean }>("/connect-ai");
+  return data.enabled === true;
+}
+
 export async function listApprovals(): Promise<Approval[]> {
   const { data } = await operationsApi.get<{ approvals: Approval[] }>(
     "/approvals",

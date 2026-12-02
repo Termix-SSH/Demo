@@ -197,7 +197,7 @@
     "fixed": "Düzeltildi"
   },
   "rules": {
-    "about": "Kurallar yukarıdan aşağıya kontrol edilir. Eşleşen ilk kural, bir eylemin çalışıp çalışmayacağını, onay bekleyip beklemeyeceğini veya reddedilip reddedilmeyeceğini belirler. Eşleşme yoksa, kişiler ve otomasyonları izinlerine göre hareket eder, asistan ve MCP hiçbir şeyi değiştiremez.",
+    "about": "Kurallar yukarıdan aşağıya kontrol edilir. Eşleşen ilk kural, bir eylemin çalışıp çalışmayacağını, onay bekleyip beklemeyeceğini veya reddedilip edilmeyeceğini belirler. Eşleşme yoksa, kişiler ve otomasyonları izinlerine göre hareket eder; asistan ve AI araçları hiçbir şeyi değiştiremez.",
     "new": "Yeni kural",
     "failed": "Kural kaydedilemedi",
     "name": "Ad",
@@ -311,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "İşlem özeti kartları"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "AI araçlarını bağla",
+        "description": "Claude Code, Codex veya Cursor gibi dış AI araçlarının bir MCP sunucusu aracılığıyla ana bilgisayarlarınız üzerinde çalışmasına izin verin. Bağlan AI sayfasını göstermek için bunu açın."
+      }
     }
   },
   "tiles": {
@@ -352,5 +358,59 @@
     "none": "Ana bilgisayar yok",
     "noTiles": "Henüz durum yok",
     "allGood": "Tüm {{count}} kontrol tamam"
+  },
+  "connect": {
+    "title": "AI Bağla",
+    "intro": "Claude Code, Codex veya Cursor gibi zaten kullandığınız bir AI aracının Termix üzerinden ana bilgisayarlarınız üzerinde çalışmasına izin verin. Bir anahtar alır ve yaptığı her şey burada görünür.",
+    "stepAccess": "1. Ne yapabilir",
+    "stepSetup": "2. Bunu AI aracınıza yapıştırın",
+    "access": "Erişim",
+    "accessOptions": {
+      "read": "Sadece görüntüle",
+      "run": "Görüntüle ve değişiklik yap"
+    },
+    "hosts": "Ana bilgisayarlar",
+    "allHosts": "Erişebildiğim her ana bilgisayar",
+    "hostCount_one": "{{count}} ana bilgisayar",
+    "hostCount_other": "{{count}} ana bilgisayar",
+    "approval": "Onay",
+    "autoApprove": "Değişiklikleri sormadan çalıştır",
+    "autoApproveOff": "Değişiklikler, bir kişi evet demeden Onaylar bölümünde bekler.",
+    "autoApproveOn": "Bu anahtar, bu ana bilgisayarlarda bekleme süresini atlar. Bir eylemi reddeden kurallar yine de reddeder.",
+    "create": "Anahtar oluştur",
+    "adminOnly": "Sadece eylemlerle sınırlı bir anahtar oluşturması için bir yöneticiden yardım isteyin, ardından aşağıdaki yapılandırmaya yerleştirin.",
+    "needsNewer": "Burada anahtar oluşturmak için Termix 26.12.0 veya daha yeni bir sürüm gerekir",
+    "createFailed": "Anahtar oluşturulamadı",
+    "keyName": "{{client}} (AI Bağla)",
+    "keyPlaceholder": "ANAHTARINIZ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Diğer"
+    },
+    "where": {
+      "claude": "Bunu Claude Code'un çalıştığı bilgisayardaki bir terminalde çalıştırın.",
+      "codex": "Bunu ~/.codex/config.toml dosyasına ekleyin.",
+      "cursor": "Bunu projenizde .cursor/mcp.json olarak veya her proje için ~/.cursor/mcp.json olarak kaydedin.",
+      "other": "HTTP üzerinden MCP konuşan herhangi bir araç çalışır. Bu adresi ve başlığı verin."
+    },
+    "address": "Termix adresi",
+    "addressHint": "AI aracı Termix'e bu tarayıcıdan farklı bir adresle ulaşıyorsa değiştirin.",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "shownOnce": "Anahtar sadece bu kez gösterilir. Yapılandırmayı şimdi kopyalayın.",
+    "keys": "Kullanımda olan anahtarlar",
+    "noKeys": "Henüz bir AI aracının anahtarı yok",
+    "noApproval": "Onay yok",
+    "lastUsed": "Son kullanım {{time}}",
+    "neverUsed": "Hiç kullanılmadı",
+    "revoke": "İptal et",
+    "revokeFailed": "Anahtar iptal edilemedi",
+    "activity": "AI araçlarının neler yaptığı",
+    "noActivity": "Henüz hiçbir şey yok",
+    "waiting_one": "{{count}} onay bekliyor",
+    "waiting_other": "{{count}} onay bekliyor"
   }
 }

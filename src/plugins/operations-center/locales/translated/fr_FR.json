@@ -198,7 +198,7 @@
     "fixed": "Corrigé"
   },
   "rules": {
-    "about": "Les règles sont vérifiées de haut en bas. La première correspondante détermine si une action s'exécute, attend une approbation ou est refusée. En l'absence de correspondance, les utilisateurs et leurs automatisations suivent leurs permissions, et l'assistant et MCP ne peuvent rien modifier.",
+    "about": "Les règles sont vérifiées de haut en bas. La première correspondante détermine si une action s'exécute, attend une approbation ou est refusée. En l'absence de correspondance, les utilisateurs et leurs automatisations suivent leurs permissions, et l'assistant ainsi que les outils IA ne peuvent rien modifier.",
     "new": "Nouvelle règle",
     "failed": "Impossible d'enregistrer la règle",
     "name": "Nom",
@@ -316,6 +316,12 @@
       "opsOverviewLayout": {
         "label": "Tuiles de l'aperçu des opérations"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Connecter les outils IA",
+        "description": "Permettre à des outils IA externes comme Claude Code, Codex ou Cursor de travailler sur vos hôtes via un serveur MCP. Activez cette option pour afficher la page Connecter l'IA."
+      }
     }
   },
   "tiles": {
@@ -357,5 +363,61 @@
     "none": "Aucun hôte",
     "noTiles": "Aucun statut pour le moment",
     "allGood": "Tous les {{count}} contrôles sont OK"
+  },
+  "connect": {
+    "title": "Connecter l'IA",
+    "intro": "Permettez à un outil IA que vous utilisez déjà, comme Claude Code, Codex ou Cursor, de travailler sur vos hôtes via Termix. Il reçoit une clé, et tout ce qu'il fait s'affiche ici.",
+    "stepAccess": "1. Ce qu'il est autorisé à faire",
+    "stepSetup": "2. Collez ceci dans votre outil IA",
+    "access": "Accès",
+    "accessOptions": {
+      "read": "Lecture seule",
+      "run": "Lire et modifier"
+    },
+    "hosts": "Hôtes",
+    "allHosts": "Tous les hôtes auxquels j'ai accès",
+    "hostCount_one": "{{count}} hôte",
+    "hostCount_many": "{{count}} hôtes",
+    "hostCount_other": "{{count}} hôtes",
+    "approval": "Approbation",
+    "autoApprove": "Exécuter les modifications sans me demander",
+    "autoApproveOff": "Les modifications attendent dans Approbations jusqu'à ce qu'une personne les valide.",
+    "autoApproveOn": "Cette clé ignore l'attente sur ces hôtes. Les règles qui refusent une action continuent de la refuser.",
+    "create": "Créer une clé",
+    "adminOnly": "Demandez à un administrateur de vous créer une clé limitée aux actions, puis insérez-la dans la configuration ci-dessous.",
+    "needsNewer": "La création de clés ici nécessite Termix 26.12.0 ou une version ultérieure",
+    "createFailed": "Impossible de créer la clé",
+    "keyName": "{{client}} (Connecter l'IA)",
+    "keyPlaceholder": "VOTRE_CLÉ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Autre"
+    },
+    "where": {
+      "claude": "Exécutez ceci dans un terminal sur l'ordinateur où Claude Code s'exécute.",
+      "codex": "Ajoutez ceci à ~/.codex/config.toml.",
+      "cursor": "Enregistrez ceci comme .cursor/mcp.json dans votre projet, ou ~/.cursor/mcp.json pour tous les projets.",
+      "other": "Tout outil compatible MCP via HTTP fonctionne. Fournissez-lui cette adresse et cet en-tête."
+    },
+    "address": "Adresse Termix",
+    "addressHint": "Modifiez-la si l'outil IA atteint Termix par une adresse différente de celle de ce navigateur.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier",
+    "shownOnce": "La clé n'est affichée qu'une seule fois. Copiez la configuration maintenant.",
+    "keys": "Clés en usage",
+    "noKeys": "Aucun outil IA n'a encore de clé",
+    "noApproval": "Aucune approbation",
+    "lastUsed": "Dernière utilisation {{time}}",
+    "neverUsed": "Jamais utilisé",
+    "revoke": "Révoquer",
+    "revokeFailed": "Impossible de révoquer la clé",
+    "activity": "Actions des outils IA",
+    "noActivity": "Rien pour le moment",
+    "waiting_one": "{{count}} en attente d'approbation",
+    "waiting_many": "{{count}} en attente d'approbation",
+    "waiting_other": "{{count}} en attente d'approbation"
   }
 }

@@ -5,8 +5,12 @@ const HIGHLIGHT = "settings-search";
 const CARD = "[data-tile-card], .bg-card";
 const BLOCK = `${CARD}, [data-setting-row]`;
 
+// A block whose content sits in a plugin frame can still be found by its label.
+const LABEL_ATTR = "data-search-label";
+
 function matches(el: Element, needle: string) {
-  return (el.textContent ?? "").toLowerCase().includes(needle);
+  const text = `${el.textContent ?? ""} ${el.getAttribute(LABEL_ATTR) ?? ""}`;
+  return text.toLowerCase().includes(needle);
 }
 
 /** Visible blocks with no other block above them inside root. */

@@ -21,6 +21,11 @@ function actor(ctx: PluginContext, res: Response): string | null {
   return userId;
 }
 
+/** Connect AI stays off until an admin turns it on in settings. */
+export async function mcpEnabled(ctx: PluginContext): Promise<boolean> {
+  return (await ctx.settings.get<boolean>("mcpEnabled")) === true;
+}
+
 function idOf(req: Request): number {
   return Number(req.params.id);
 }
@@ -485,12 +490,18 @@ export function registerRoutes(
    *         description: A JSON-RPC answer.
    *       202:
    *         description: A notification was received.
+   *       404:
+   *         description: Connect AI is turned off.
    */
   router.post(
     "/mcp",
     ctx.rbac.require("mcp") as never,
     async (req: Request, res: Response) => {
       if (!actor(ctx, res)) return;
+      if (!(await mcpEnabled(ctx))) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
       const body = req.body;
       const messages = Array.isArray(body) ? body : [body];
       const answers = [];
@@ -522,11 +533,33 @@ export function registerRoutes(
    *     tags:
    *       - Operations Center
    *     responses:
+   *       404:
+   *         description: Connect AI is turned off.
    *       405:
    *         description: No stream.
    */
-  router.get("/mcp", (_req, res) => {
+  router.get("/mcp", async (_req, res) => {
+    if (!(await mcpEnabled(ctx))) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
     res.status(405).set("Allow", "POST").end();
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/operations-center/connect-ai:
+   *   get:
+   *     summary: Connect AI state
+   *     description: Whether an admin turned on outside AI tools (MCP) in settings.
+   *     tags:
+   *       - Operations Center
+   *     responses:
+   *       200:
+   *         description: The state.
+   */
+  router.get("/connect-ai", async (_req, res) => {
+    res.json({ enabled: await mcpEnabled(ctx) });
   });
 
   /**

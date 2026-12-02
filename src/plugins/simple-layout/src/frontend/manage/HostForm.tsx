@@ -14,6 +14,7 @@ import {
   createSSHHost,
   getHostEditorSection,
   hostProtocolFlags,
+  isElectron,
   listHostProtocols,
   makeHostSshSubTabs,
   makeHostTabs,
@@ -45,6 +46,7 @@ import {
 import {
   applyHostDraft,
   buildHostEditorPayload,
+  connectionOriginAppliesTo,
   createHostEditorForm,
   type HostEditorForm,
 } from "./form/host-editor-data";
@@ -354,6 +356,25 @@ export function HostForm({
               />
             )}
           </FieldPair>
+
+          {isElectron() && connectionOriginAppliesTo(protocols) && (
+            <SelectField
+              label={t("hostForm.connectFromDesktop")}
+              hint={t("hosts.connectionOriginDesc")}
+              value={form.connectionOrigin ?? ""}
+              onChange={(value) =>
+                setField(
+                  "connectionOrigin",
+                  value === "local" || value === "remote" ? value : null,
+                )
+              }
+              options={[
+                { value: "", label: t("hosts.connectionOriginDefault") },
+                { value: "local", label: t("hosts.connectionOriginLocal") },
+                { value: "remote", label: t("hosts.connectionOriginRemote") },
+              ]}
+            />
+          )}
 
           {!sshOff && (
             <>

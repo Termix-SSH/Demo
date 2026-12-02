@@ -968,6 +968,33 @@ export function HostEditor({
                         />
                       </div>
                     </div>
+                    <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        {t("manage.ipFamilyLabel")}
+                      </label>
+                      <Select2
+                        className="flex h-8 border border-border bg-(--field) px-2 py-0 text-xs outline-none focus:ring-1 focus:ring-ring"
+                        value={form.ipFamily}
+                        onChange={(e) =>
+                          setField(
+                            "ipFamily",
+                            e.target.value as HostEditorForm["ipFamily"],
+                          )
+                        }
+                      >
+                        <option value="">
+                          {t("manage.ipFamilyPreferIpv4")}
+                        </option>
+                        <option value="prefer-ipv6">
+                          {t("manage.ipFamilyPreferIpv6")}
+                        </option>
+                        <option value="ipv4">{t("manage.ipFamilyIpv4")}</option>
+                        <option value="ipv6">{t("manage.ipFamilyIpv6")}</option>
+                      </Select2>
+                      <p className="text-[10px] text-muted-foreground">
+                        {t("manage.ipFamilyDesc")}
+                      </p>
+                    </div>
                     <SettingRow
                       label={t("hosts.sshAgentForwardingLabel")}
                       description={t("hosts.sshAgentForwardingShortDesc")}

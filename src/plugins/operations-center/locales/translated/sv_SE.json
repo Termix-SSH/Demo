@@ -197,7 +197,7 @@
     "fixed": "Åtgärdad"
   },
   "rules": {
-    "about": "Regler kontrolleras från toppen. Den första som matchar bestämmer om en åtgärd körs, väntar på godkännande eller nekas. Utan matchning följer personer och deras automatiseringar sina behörigheter, och assistenten och MCP kan inte ändra något.",
+    "about": "Regler kontrolleras från toppen. Den första som matchar avgör om en åtgärd körs, väntar på godkännande eller avslås. Om ingen matchning finns följer personer och deras automatiseringar sina behörigheter, och assistenten samt AI-verktyg kan inte ändra något.",
     "new": "Ny regel",
     "failed": "Kunde inte spara regeln",
     "name": "Namn",
@@ -311,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Rutor i operationsöversikten"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Anslut AI-verktyg",
+        "description": "Låt externa AI-verktyg som Claude Code, Codex eller Cursor arbeta på dina värdar via en MCP-server. Aktivera för att visa sidan Anslut AI."
+      }
     }
   },
   "tiles": {
@@ -352,5 +358,59 @@
     "none": "Inga värdar",
     "noTiles": "Ingen status ännu",
     "allGood": "Alla {{count}} kontroller OK"
+  },
+  "connect": {
+    "title": "Anslut AI",
+    "intro": "Låt ett AI-verktyg du redan använder, som Claude Code, Codex eller Cursor, arbeta på dina värdar via Termix. Det får en nyckel, och allt det gör visas här.",
+    "stepAccess": "1. Vad det får göra",
+    "stepSetup": "2. Klistra in detta i ditt AI-verktyg",
+    "access": "Åtkomst",
+    "accessOptions": {
+      "read": "Endast läs",
+      "run": "Läs och gör ändringar"
+    },
+    "hosts": "Värdar",
+    "allHosts": "Alla värdar jag kan nå",
+    "hostCount_one": "{{count}} värd",
+    "hostCount_other": "{{count}} värdar",
+    "approval": "Godkännande",
+    "autoApprove": "Kör ändringar utan att fråga mig",
+    "autoApproveOff": "Ändringar väntar i Godkännanden tills en person säger ja.",
+    "autoApproveOn": "Denna nyckel hoppar över väntetiden på dessa värdar. Regler som avslår en åtgärd gör det fortfarande.",
+    "create": "Skapa en nyckel",
+    "adminOnly": "Be en administratör att skapa en nyckel för dig som är begränsad till åtgärder, och lägg sedan in den i konfigurationen nedan.",
+    "needsNewer": "Att skapa nycklar här kräver Termix 26.12.0 eller senare",
+    "createFailed": "Kunde inte skapa nyckeln",
+    "keyName": "{{client}} (Anslut AI)",
+    "keyPlaceholder": "DIN_NYCKEL",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Övrigt"
+    },
+    "where": {
+      "claude": "Kör detta i en terminal på datorn där Claude Code körs.",
+      "codex": "Lägg till detta i ~/.codex/config.toml.",
+      "cursor": "Spara detta som .cursor/mcp.json i ditt projekt, eller ~/.cursor/mcp.json för alla projekt.",
+      "other": "Allt verktyg som kommunicerar via MCP över HTTP fungerar. Ge det denna adress och rubrik."
+    },
+    "address": "Termix-adress",
+    "addressHint": "Ändra den när AI-verktyget når Termix via en annan adress än den denna webbläsare använder.",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "copyFailed": "Kunde inte kopiera",
+    "shownOnce": "Nyckeln visas bara denna ena gång. Kopiera konfigurationen nu.",
+    "keys": "Aktiva nycklar",
+    "noKeys": "Inget AI-verktyg har en nyckel ännu",
+    "noApproval": "Inget godkännande",
+    "lastUsed": "Senast använd {{time}}",
+    "neverUsed": "Aldrig använd",
+    "revoke": "Återkalla",
+    "revokeFailed": "Kunde inte återkalla nyckeln",
+    "activity": "Vad AI-verktyg gjorde",
+    "noActivity": "Inget ännu",
+    "waiting_one": "{{count}} väntar på godkännande",
+    "waiting_other": "{{count}} väntar på godkännande"
   }
 }

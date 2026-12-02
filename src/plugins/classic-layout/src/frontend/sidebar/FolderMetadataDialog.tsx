@@ -168,7 +168,11 @@ export function FolderMetadataDialog({
           </label>
           <Input
             ref={nameRef}
-            placeholder={t("hosts.folderNamePlaceholder")}
+            placeholder={t(
+              mode === "create"
+                ? "hostTools.folderNestingHint"
+                : "hosts.folderNamePlaceholder",
+            )}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {

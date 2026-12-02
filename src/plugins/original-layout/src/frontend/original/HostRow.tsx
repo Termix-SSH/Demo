@@ -32,6 +32,7 @@ import {
   type TabShellCallbacks,
   type TabType,
 } from "@termix-ssh/plugin-sdk/ui";
+import { LeadingIcon } from "../sidebar/leading-icon";
 import {
   usePluginUiPreferences,
   useTranslation,
@@ -243,6 +244,7 @@ export function HostRow({
             className={`size-2 shrink-0 rounded-full ${getStatusClasses(status, "status", "dot")}`}
           />
         )}
+        <LeadingIcon host={host} />
         <button
           type="button"
           onClick={openDefault}

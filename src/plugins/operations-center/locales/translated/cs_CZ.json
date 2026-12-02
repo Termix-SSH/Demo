@@ -199,7 +199,7 @@
     "fixed": "Opraveno"
   },
   "rules": {
-    "about": "Pravidla se kontrolují shora dolů. První shodné pravidlo rozhodne, zda se akce provede, čeká na schválení nebo je zamítnuta. Pokud žádná shoda nenajde, platí oprávnění uživatelů a automatizací, asistent ani MCP nic nemohou měnit.",
+    "about": "Pravidla se kontrolují shora dolů. První pravidlo, které odpovídá, rozhodne, zda se akce provede, čeká na schválení nebo je zamítnuta. Pokud žádné pravidlo neodpovídá, platí oprávnění uživatelů a automatizací, asistent a AI nástroje nic nemohou měnit.",
     "new": "Nové pravidlo",
     "failed": "Pravidlo se nepodařilo uložit",
     "name": "Název",
@@ -321,6 +321,12 @@
       "opsOverviewLayout": {
         "label": "Prvky přehledu operací"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Připojit AI nástroje",
+        "description": "Umožněte externím AI nástrojům, jako jsou Claude Code, Codex nebo Cursor, pracovat na vašich hostitelích prostřednictvím MCP serveru. Zapnutím se zobrazí stránka Připojení AI."
+      }
     }
   },
   "tiles": {
@@ -362,5 +368,63 @@
     "none": "Žádní hostitelé",
     "noTiles": "Zatím žádný stav",
     "allGood": "Všechny {{count}} kontroly v pořádku"
+  },
+  "connect": {
+    "title": "Připojení AI",
+    "intro": "Umožněte AI nástroji, který již používáte (např. Claude Code, Codex nebo Cursor), pracovat na vašich hostitelích prostřednictvím Termix. Získá klíč a vše, co udělá, se zobrazí zde.",
+    "stepAccess": "1. Co smí dělat",
+    "stepSetup": "2. Zkopírujte toto do vašeho AI nástroje",
+    "access": "Přístup",
+    "accessOptions": {
+      "read": "Pouze čtení",
+      "run": "Čtení a změny"
+    },
+    "hosts": "Hostitelé",
+    "allHosts": "Všichni hostitelé, ke kterým mám přístup",
+    "hostCount_one": "{{count}} hostitel",
+    "hostCount_few": "{{count}} hostitelé",
+    "hostCount_many": "{{count}} hostitelů",
+    "hostCount_other": "{{count}} hostitelů",
+    "approval": "Schválení",
+    "autoApprove": "Provést změny bez mého potvrzení",
+    "autoApproveOff": "Změny čekají ve Schváleních, dokud je někdo nepotvrdí.",
+    "autoApproveOn": "Tento klíč přeskočí čekání na těchto hostitelích. Pravidla, která akci zamítají, ji stále zamítnou.",
+    "create": "Vytvořit klíč",
+    "adminOnly": "Požádejte administrátora, aby pro vás vytvořil klíč omezený na akce, a poté ho vložte do nastavení níže.",
+    "needsNewer": "Vytváření klíčů zde vyžaduje Termix 26.12.0 nebo novější",
+    "createFailed": "Klíč se nepodařilo vytvořit",
+    "keyName": "{{client}} (Připojení AI)",
+    "keyPlaceholder": "VAŠE_KLÍČ",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Jiné"
+    },
+    "where": {
+      "claude": "Spusťte toto v terminálu na počítači, kde běží Claude Code.",
+      "codex": "Přidejte toto do ~/.codex/config.toml.",
+      "cursor": "Uložte toto jako .cursor/mcp.json ve vašem projektu, nebo ~/.cursor/mcp.json pro všechny projekty.",
+      "other": "Funguje s libovolným nástrojem, který komunikuje s MCP přes HTTP. Poskytněte mu tuto adresu a hlavičku."
+    },
+    "address": "Adresa Termix",
+    "addressHint": "Změňte ji, pokud se AI nástroj k Termix připojuje jinou adresou než tento prohlížeč.",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "copyFailed": "Kopírování se nezdařilo",
+    "shownOnce": "Klíč je zobrazen pouze jednou. Zkopírujte si nastavení nyní.",
+    "keys": "Používané klíče",
+    "noKeys": "Žádný AI nástroj zatím nemá klíč",
+    "noApproval": "Bez schválení",
+    "lastUsed": "Naposledy použito {{time}}",
+    "neverUsed": "Nikdy nepoužito",
+    "revoke": "Zrušit",
+    "revokeFailed": "Klíč se nepodařilo zrušit",
+    "activity": "Co AI nástroje udělaly",
+    "noActivity": "Zatím nic",
+    "waiting_one": "{{count}} čeká na schválení",
+    "waiting_few": "{{count}} čekají na schválení",
+    "waiting_many": "{{count}} čeká na schválení",
+    "waiting_other": "{{count}} čeká na schválení"
   }
 }

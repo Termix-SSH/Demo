@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LeadingIcon } from "./leading-icon";
 import { Pencil, Plus, Search, Server } from "lucide-react";
 import {
   Button,
@@ -157,6 +158,7 @@ function HostCard({ host }: { host: Host }) {
         />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
+            <LeadingIcon host={host} />
             <span className="truncate text-sm font-medium">
               {host.name || host.ip}
             </span>

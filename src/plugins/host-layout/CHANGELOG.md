@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.1
+
+### Added
+
+- Pick IPv4 or IPv6 for a host in the host editor
+- Host rows show the icon a plugin gives a host
+- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it
+
+### Changed
+
+- Desktop app settings: a switch to turn hardware acceleration off
+
+### Fixed
+
+- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name
+- API keys made from your account or a user's page can now pick their access, instead of always being read only
+
 ## 1.0.0
 
 ### Added

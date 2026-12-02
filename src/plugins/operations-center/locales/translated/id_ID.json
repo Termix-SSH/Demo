@@ -196,7 +196,7 @@
     "fixed": "Diperbaiki"
   },
   "rules": {
-    "about": "Aturan diperiksa dari atas. Aturan pertama yang cocok menentukan apakah tindakan dijalankan, menunggu persetujuan, atau ditolak. Jika tidak ada yang cocok, pengguna dan otomatisasi mereka mengikuti izin mereka, dan asisten serta MCP tidak dapat mengubah apa pun.",
+    "about": "Aturan diperiksa dari atas. Yang pertama cocok menentukan apakah tindakan dijalankan, menunggu persetujuan, atau ditolak. Jika tidak ada yang cocok, pengguna dan otomatisasi mereka mengikuti izin mereka, dan asisten serta alat AI tidak dapat mengubah apa pun.",
     "new": "Aturan baru",
     "failed": "Gagal menyimpan aturan",
     "name": "Nama",
@@ -306,6 +306,12 @@
       "opsOverviewLayout": {
         "label": "Ubin ringkasan operasi"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "Sambungkan alat AI",
+        "description": "Biarkan alat AI eksternal seperti Claude Code, Codex, atau Cursor bekerja pada host Anda melalui server MCP. Aktifkan untuk menampilkan halaman Sambungkan AI."
+      }
     }
   },
   "tiles": {
@@ -347,5 +353,57 @@
     "none": "Tidak ada host",
     "noTiles": "Belum ada status",
     "allGood": "Semua {{count}} pemeriksaan OK"
+  },
+  "connect": {
+    "title": "Sambungkan AI",
+    "intro": "Biarkan alat AI yang sudah Anda gunakan, seperti Claude Code, Codex, atau Cursor, bekerja pada host Anda melalui Termix. Alat tersebut mendapatkan kunci, dan semua tindakannya muncul di sini.",
+    "stepAccess": "1. Apa yang boleh dilakukan",
+    "stepSetup": "2. Tempelkan ini ke alat AI Anda",
+    "access": "Akses",
+    "accessOptions": {
+      "read": "Hanya lihat",
+      "run": "Lihat dan buat perubahan"
+    },
+    "hosts": "Host",
+    "allHosts": "Setiap host yang bisa saya jangkau",
+    "hostCount_other": "{{count}} host",
+    "approval": "Persetujuan",
+    "autoApprove": "Jalankan perubahan tanpa bertanya",
+    "autoApproveOff": "Perubahan menunggu di Persetujuan hingga seseorang mengiyakan.",
+    "autoApproveOn": "Kunci ini melewati penantian pada host ini. Aturan yang menolak tindakan tetap menolaknya.",
+    "create": "Buat kunci",
+    "adminOnly": "Minta admin membuatkan kunci yang terbatas pada tindakan, lalu masukkan ke pengaturan di bawah.",
+    "needsNewer": "Membuat kunci di sini memerlukan Termix 26.12.0 atau lebih baru",
+    "createFailed": "Gagal membuat kunci",
+    "keyName": "{{client}} (Sambungkan AI)",
+    "keyPlaceholder": "KUNCI_ANDA",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Lainnya"
+    },
+    "where": {
+      "claude": "Jalankan ini di terminal pada komputer tempat Claude Code berjalan.",
+      "codex": "Tambahkan ini ke ~/.codex/config.toml.",
+      "cursor": "Simpan ini sebagai .cursor/mcp.json di proyek Anda, atau ~/.cursor/mcp.json untuk setiap proyek.",
+      "other": "Alat apa pun yang berbicara MCP melalui HTTP akan berfungsi. Berikan alamat dan header ini."
+    },
+    "address": "Alamat Termix",
+    "addressHint": "Ubah jika alat AI menjangkau Termix melalui alamat lain selain browser ini.",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "copyFailed": "Gagal menyalin",
+    "shownOnce": "Kunci hanya ditampilkan sekali ini. Salin pengaturan sekarang.",
+    "keys": "Kunci yang digunakan",
+    "noKeys": "Belum ada alat AI yang memiliki kunci",
+    "noApproval": "Tanpa persetujuan",
+    "lastUsed": "Terakhir digunakan {{time}}",
+    "neverUsed": "Belum pernah digunakan",
+    "revoke": "Cabut",
+    "revokeFailed": "Gagal mencabut kunci",
+    "activity": "Apa yang dilakukan alat AI",
+    "noActivity": "Belum ada apa-apa",
+    "waiting_other": "{{count}} menunggu persetujuan"
   }
 }

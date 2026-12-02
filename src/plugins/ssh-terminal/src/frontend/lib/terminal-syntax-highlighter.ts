@@ -469,6 +469,23 @@ function highlightLine(
   return cr ? result + "\r" : result;
 }
 
+// Multi-line progress (docker compose, buildx) moves the cursor up and redraws
+// its lines. One redraw often comes in two chunks, so the second one would get
+// colored and the next redraw paints it plain again, which blinks.
+const CURSOR_UP = /\x1b\[\d*A/;
+export const REDRAW_HOLD_MS = 1000;
+
+/** Says whether highlighting should wait because lines are being redrawn. */
+export function createRedrawGuard(
+  now: () => number = Date.now,
+): (text: string) => boolean {
+  let until = 0;
+  return (text) => {
+    if (CURSOR_UP.test(text)) until = now() + REDRAW_HOLD_MS;
+    return now() < until;
+  };
+}
+
 export function highlightTerminalOutput(
   text: string,
   options: SyntaxHighlightOptions = {},

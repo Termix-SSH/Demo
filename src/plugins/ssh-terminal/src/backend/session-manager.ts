@@ -2,6 +2,12 @@ import { randomUUID } from "crypto";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
 import type { TerminalLogger } from "./helpers.js";
+import {
+  createLivenessCheck,
+  probeHost,
+  type LivenessCheck,
+  type LivenessTiming,
+} from "./liveness.js";
 import type { RecordingSink, RecordingsWriterV1 } from "./services.js";
 
 const MAX_BUFFER_BYTES = 512 * 1024;
@@ -38,10 +44,14 @@ export interface TerminalSession {
   hostName: string;
   tabInstanceId?: string;
   attachedTabInstanceId?: string;
+  /** Opened by a model through an action, not by a browser tab. */
+  agent: boolean;
 
   sshConn: Client | null;
   sshStream: ClientChannel | null;
   jumpClient: Client | null;
+  /** Notices a link that dropped without closing. */
+  liveness: LivenessCheck | null;
 
   cols: number;
   rows: number;
@@ -112,12 +122,18 @@ export interface SessionManagerDeps {
   getTimeoutMinutes: () => number;
   /** The recordings.writer service, when a plugin provides it. */
   getRecordings: () => Promise<RecordingsWriterV1 | null>;
+  /** Tests shorten the link checks. */
+  livenessTiming?: LivenessTiming;
 }
 
 export class TerminalSessionManager {
   private sessions = new Map<string, TerminalSession>();
   private healthCheckTimer: NodeJS.Timeout | null = null;
   private readonly log: TerminalLogger;
+
+  private get livenessTiming(): LivenessTiming | undefined {
+    return this.deps.livenessTiming;
+  }
 
   constructor(private readonly deps: SessionManagerDeps) {
     this.log = deps.log;
@@ -224,6 +240,7 @@ export class TerminalSessionManager {
       hostId,
       hostName,
       tabInstanceId,
+      agent: false,
       sshConn: null,
       sshStream: null,
       jumpClient: null,
@@ -254,6 +271,7 @@ export class TerminalSessionManager {
       lastPersistedBytes: 0,
       terminatedByOwner: false,
       terminationReason: null,
+      liveness: null,
     };
     this.sessions.set(id, session);
     if (recordingSink) {
@@ -299,6 +317,48 @@ export class TerminalSessionManager {
     session.sshStream = stream;
     session.jumpClient = jumpClient ?? null;
     session.isConnected = true;
+    session.liveness?.stop();
+    session.liveness = createLivenessCheck(
+      (answered) => probeHost(conn, answered),
+      () => this.loseSession(sessionId),
+      this.livenessTiming,
+    );
+  }
+
+  /** Ends a session whose host stopped answering, so the client can reconnect. */
+  private loseSession(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    this.log.warn("Host stopped answering, ending the session", {
+      operation: "terminal_link_lost",
+      sessionId,
+      hostId: session.hostId,
+    });
+    this.broadcast(sessionId, {
+      type: "disconnected",
+      message: "Connection lost",
+    });
+    // end() would wait on a link that is gone.
+    try {
+      session.sshConn?.destroy();
+    } catch {
+      /* ignore */
+    }
+    session.sshConn = null;
+    this.destroySession(sessionId);
+  }
+
+  markAgent(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) session.agent = true;
+  }
+
+  /** Restarts the idle timer of a session no tab is attached to. */
+  keepAlive(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session && !this.getOwnerParticipant(session)) {
+      this.detachWs(sessionId);
+    }
   }
 
   /** Finds the owner's participant entry, if currently attached. */
@@ -753,6 +813,8 @@ export class TerminalSessionManager {
     const session = this.sessions.get(sessionId);
     if (!session) return;
 
+    session.liveness?.stop();
+    session.liveness = null;
     if (session.detachTimeout) {
       clearTimeout(session.detachTimeout);
       session.detachTimeout = null;
@@ -913,6 +975,7 @@ export class TerminalSessionManager {
     const session = this.sessions.get(sessionId);
     if (!session) return;
 
+    session.liveness?.output();
     session.outputBuffer.push(data);
     session.outputBufferBytes += data.length;
     session.outputTail = (session.outputTail + data).slice(-256);
@@ -939,6 +1002,7 @@ export class TerminalSessionManager {
   bufferInput(sessionId: string, data: string): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
+    session.liveness?.input();
     this.recordSessionEvent(session, "i", data);
   }
 

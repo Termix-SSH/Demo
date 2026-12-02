@@ -17,6 +17,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { ORIGINS, type Rule } from "../shared/types";
 import { deleteRule, errorText, listRules, saveRule } from "./api";
+import { useConnectAi } from "./connect-ai-switch";
 import { Choice, Pager, usePaged } from "./parts";
 
 const EMPTY: Partial<Rule> = {
@@ -51,6 +52,7 @@ function EditRule({
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<Rule>) => setDraft({ ...draft, ...patch });
   const origins = draft.origins ?? [];
+  const connectAi = useConnectAi();
 
   const save = async () => {
     setSaving(true);
@@ -109,7 +111,10 @@ function EditRule({
         </Field>
         <Field label={t("rules.origins")} hint={t("rules.originsHint")}>
           <div className="flex flex-wrap gap-1">
-            {ORIGINS.map((origin) => (
+            {ORIGINS.filter(
+              (origin) =>
+                origin !== "mcp" || connectAi || origins.includes(origin),
+            ).map((origin) => (
               <button
                 key={origin}
                 type="button"
@@ -192,6 +197,7 @@ export function RulesView() {
   const [rules, setRules] = useState<Rule[]>([]);
   const [editing, setEditing] = useState<Partial<Rule> | null>(null);
   const shown = usePaged(rules, 20);
+  const connectAi = useConnectAi();
 
   const load = useCallback(async () => {
     try {
@@ -227,12 +233,21 @@ export function RulesView() {
     }
   };
 
+  const originsOf = (rule: Rule) => {
+    const visible = connectAi
+      ? rule.origins
+      : rule.origins.filter((origin) => origin !== "mcp");
+    return visible.length ? visible : rule.origins;
+  };
+
   const describe = (rule: Rule) =>
     [
       t(`rules.effects.${rule.effect}`),
       t("rules.atLeast", { risk: t(`risk.${rule.minRisk}`) }),
       rule.origins.length
-        ? rule.origins.map((origin) => t(`origin.${origin}`)).join(", ")
+        ? originsOf(rule)
+            .map((origin) => t(`origin.${origin}`))
+            .join(", ")
         : t("rules.anyOrigin"),
       rule.hostTags.length ? rule.hostTags.join(", ") : "",
     ]

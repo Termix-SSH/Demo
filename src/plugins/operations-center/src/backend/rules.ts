@@ -95,10 +95,10 @@ export function decide(
   };
 }
 
-/** What a new server starts with, so the assistant and MCP can ask. */
+/** What a new server starts with, so the assistant and AI tools can ask. */
 export const DEFAULT_RULES = [
   {
-    name: "The assistant and MCP need approval for changes",
+    name: "AI tools need approval for changes",
     position: 0,
     effect: "approve",
     minRisk: "change",
@@ -106,7 +106,7 @@ export const DEFAULT_RULES = [
     allowSelf: true,
   },
   {
-    name: "The assistant and MCP can read",
+    name: "AI tools can read",
     position: 1,
     effect: "allow",
     minRisk: "read",

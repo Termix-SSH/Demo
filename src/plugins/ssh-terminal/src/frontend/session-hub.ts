@@ -10,6 +10,12 @@
 
 import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
 import type { TerminalSessionInfo } from "./session-registry";
+import {
+  applyBroadcast,
+  type BroadcastPayload,
+  type BroadcastTarget,
+  type PasswordFillResult,
+} from "./terminal-tools/broadcast/broadcast-apply";
 
 const PUBLISH = "ssh-terminal.sessions.publish";
 const FOCUS = "ssh-terminal.sessions.focus";
@@ -22,6 +28,9 @@ export interface RemoteInput {
   paste: (text: string) => unknown;
   isConnected: () => unknown;
   subscribeOutput: (listener: (data: string) => void) => unknown;
+  /** Types what a broadcast group sent, checked by this tab itself. */
+  broadcast: (payload: BroadcastPayload) => unknown;
+  fillPassword: () => unknown;
 }
 
 type RemoteMethod = keyof RemoteInput;
@@ -30,6 +39,8 @@ const METHODS = new Set<string>([
   "paste",
   "isConnected",
   "subscribeOutput",
+  "broadcast",
+  "fillPassword",
 ]);
 
 interface RemoteSession extends TerminalSessionInfo {
@@ -48,6 +59,7 @@ let invoke: Invoke | null = null;
 const remote = new Map<string, RemoteSession>();
 let remoteActive: string | null = null;
 const watchers = new Set<(sessions: TerminalSessionInfo[]) => unknown>();
+const localWatchers = new Set<() => void>();
 
 function info({ ref: _ref, ...rest }: RemoteSession): TerminalSessionInfo {
   return rest;
@@ -58,6 +70,7 @@ function remoteList(): TerminalSessionInfo[] {
 }
 
 function tellWatchers(): void {
+  for (const listener of [...localWatchers]) listener();
   const list = remoteList();
   for (const watcher of [...watchers]) {
     void Promise.resolve(watcher(list)).catch(() => watchers.delete(watcher));
@@ -157,6 +170,12 @@ export function listRemoteSessions(): TerminalSessionInfo[] {
   return remoteList();
 }
 
+/** In the background frame: called when a tab publishes or drops a session. */
+export function subscribeRemoteSessions(listener: () => void): () => void {
+  localWatchers.add(listener);
+  return () => localWatchers.delete(listener);
+}
+
 type CallRemote = (
   method: RemoteMethod,
   ...args: unknown[]
@@ -179,12 +198,15 @@ export function publishesSessions(): boolean {
  */
 export function publishSession(
   session: TerminalSessionInfo,
-  current: () => {
-    sendInput: (data: string) => void;
-    paste: (text: string) => void;
-    isConnected?: () => boolean;
-    subscribeOutput?: (listener: (data: string) => void) => () => void;
-  } | null,
+  current: () =>
+    | ({
+        sendInput: (data: string) => void;
+        paste: (text: string) => void;
+        isConnected?: () => boolean;
+        subscribeOutput?: (listener: (data: string) => void) => () => void;
+        fillPassword?: () => Promise<PasswordFillResult>;
+      } & Partial<BroadcastTarget>)
+    | null,
 ): () => void {
   if (!invoke) return () => {};
   const ref: RemoteInput = {
@@ -193,6 +215,16 @@ export function publishSession(
     isConnected: () => current()?.isConnected?.() ?? current() !== null,
     subscribeOutput: (listener) =>
       current()?.subscribeOutput?.(listener) ?? (() => {}),
+    broadcast: (payload) => {
+      const handle = current();
+      return handle?.injectInput &&
+        handle.isAtPasswordPrompt &&
+        handle.getInputModes &&
+        handle.isConnected
+        ? applyBroadcast(handle as BroadcastTarget, payload)
+        : "skipped";
+    },
+    fillPassword: () => current()?.fillPassword?.() ?? "no-prompt",
   };
   let unpublish: (() => unknown) | null = null;
   let gone = false;

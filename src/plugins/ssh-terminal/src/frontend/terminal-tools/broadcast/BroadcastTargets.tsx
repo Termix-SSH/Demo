@@ -1,12 +1,7 @@
-import { useSyncExternalStore } from "react";
 import { Button, Checkbox } from "@termix-ssh/plugin-sdk/ui";
 import { useShell, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  sessionsSnapshot,
-  subscribeSessions,
-  type TerminalSessionInfo,
-} from "../../session-registry";
-import { setBroadcastMembers } from "./broadcast-store";
+import type { TerminalSessionInfo } from "../../session-registry";
+import { setBroadcastMembers, useBroadcastSessions } from "./broadcast-store";
 
 export function sessionLabel(session: TerminalSessionInfo): string {
   return session.label || session.hostName || session.ip || session.id;
@@ -22,7 +17,7 @@ export function BroadcastTargets({
 }) {
   const { t } = useTranslation();
   const shell = useShell();
-  const sessions = useSyncExternalStore(subscribeSessions, sessionsSnapshot);
+  const sessions = useBroadcastSessions();
   const open = new Set(sessions.map((session) => session.id));
 
   const splitPanes =
@@ -80,17 +75,14 @@ export function BroadcastTargets({
       </div>
       <div className="flex max-h-60 flex-col overflow-y-auto border border-border">
         {sessions.map((session) => (
-          <button
+          <label
             key={session.id}
-            type="button"
-            disabled={session.id === tabId}
-            onClick={() => toggle(session.id)}
-            className="flex items-center gap-2 border-b border-border/60 px-2 py-1.5 text-left text-xs last:border-0 hover:bg-muted/40 disabled:cursor-default"
+            className="flex cursor-pointer items-center gap-2 border-b border-border/60 px-2 py-1.5 text-left text-xs last:border-0 hover:bg-muted/40 has-[:disabled]:cursor-default"
           >
             <Checkbox
               checked={members.includes(session.id)}
-              tabIndex={-1}
-              className="pointer-events-none"
+              disabled={session.id === tabId}
+              onCheckedChange={() => toggle(session.id)}
             />
             <span className="min-w-0 flex-1 truncate">
               {sessionLabel(session)}
@@ -100,7 +92,7 @@ export function BroadcastTargets({
                 {t("terminalTools.broadcast.offline")}
               </span>
             )}
-          </button>
+          </label>
         ))}
       </div>
       {sessions.length < 2 && (

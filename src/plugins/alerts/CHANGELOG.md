@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1
+
+### Added
+
+- Document how to send an alert when Log Search finds successful SSH logins
+
+### Fixed
+
+- Include a text title in Discord webhook alerts so they stay visible when embeds are hidden
+
 ## 1.4.0
 
 ### Added

@@ -61,14 +61,21 @@ export function when(iso: string | null | undefined): string {
 export function Section({
   title,
   action,
+  flush,
   children,
 }: {
   title: string;
   action?: ReactNode;
+  /** Rows that reach the edges, like a list. */
+  flush?: boolean;
   children: ReactNode;
 }) {
   return (
-    <TileFrame title={title} actions={action} bodyClassName="gap-2 p-3">
+    <TileFrame
+      title={title}
+      actions={action}
+      bodyClassName={flush ? undefined : "gap-2 p-3"}
+    >
       {children}
     </TileFrame>
   );

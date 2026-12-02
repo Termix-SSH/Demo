@@ -197,7 +197,7 @@
     "fixed": "Korrigiert"
   },
   "rules": {
-    "about": "Regeln werden von oben nach unten geprüft. Die erste zutreffende Regel entscheidet, ob eine Aktion ausgeführt, auf Genehmigung wartet oder abgelehnt wird. Wenn keine Regel zutrifft, gelten die Berechtigungen der Benutzer und Automatisierungen, und der Assistent sowie MCP können nichts ändern.",
+    "about": "Regeln werden von oben nach unten geprüft. Die erste zutreffende Regel entscheidet, ob eine Aktion ausgeführt, auf Freigabe wartet oder abgelehnt wird. Wenn keine Regel zutrifft, gelten die Berechtigungen der Benutzer und Automatisierungen, und der Assistent sowie KI-Tools können nichts ändern.",
     "new": "Neue Regel",
     "failed": "Regel konnte nicht gespeichert werden",
     "name": "Name",
@@ -311,6 +311,12 @@
       "opsOverviewLayout": {
         "label": "Kacheln im Operations-Übersichtsbereich"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "KI-Tools verbinden",
+        "description": "Ermögliche externen KI-Tools wie Claude Code, Codex oder Cursor, über einen MCP-Server auf deine Hosts zuzugreifen. Aktiviere dies, um die Seite „KI verbinden“ anzuzeigen."
+      }
     }
   },
   "tiles": {
@@ -352,5 +358,59 @@
     "none": "Keine Hosts",
     "noTiles": "Noch kein Status",
     "allGood": "Alle {{count}} Checks OK"
+  },
+  "connect": {
+    "title": "KI verbinden",
+    "intro": "Ermögliche einem KI-Tool, das du bereits nutzt (z. B. Claude Code, Codex oder Cursor), über Termix auf deine Hosts zuzugreifen. Es erhält einen Schlüssel, und alle Aktionen werden hier angezeigt.",
+    "stepAccess": "1. Was es tun darf",
+    "stepSetup": "2. Dies in dein KI-Tool einfügen",
+    "access": "Zugriff",
+    "accessOptions": {
+      "read": "Nur lesen",
+      "run": "Lesen und Änderungen vornehmen"
+    },
+    "hosts": "Hosts",
+    "allHosts": "Alle Hosts, auf die ich zugreifen kann",
+    "hostCount_one": "{{count}} Host",
+    "hostCount_other": "{{count}} Hosts",
+    "approval": "Freigabe",
+    "autoApprove": "Änderungen ohne Nachfrage ausführen",
+    "autoApproveOff": "Änderungen warten in Freigaben, bis ein Benutzer zustimmt.",
+    "autoApproveOn": "Dieser Schlüssel überspringt die Wartezeit auf diesen Hosts. Regeln, die eine Aktion ablehnen, gelten weiterhin.",
+    "create": "Schlüssel erstellen",
+    "adminOnly": "Bitte einen Administrator, dir einen Schlüssel mit eingeschränkter Berechtigung für Aktionen zu erstellen, und füge ihn dann unten in die Einrichtung ein.",
+    "needsNewer": "Zum Erstellen von Schlüsseln hier wird Termix 26.12.0 oder neuer benötigt",
+    "createFailed": "Schlüssel konnte nicht erstellt werden",
+    "keyName": "{{client}} (KI verbinden)",
+    "keyPlaceholder": "DEIN_SCHLÜSSEL",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "Andere"
+    },
+    "where": {
+      "claude": "Führe dies in einem Terminal auf dem Computer aus, auf dem Claude Code läuft.",
+      "codex": "Füge dies zu ~/.codex/config.toml hinzu.",
+      "cursor": "Speichere dies als .cursor/mcp.json in deinem Projekt oder als ~/.cursor/mcp.json für alle Projekte.",
+      "other": "Jedes Tool, das MCP über HTTP spricht, funktioniert. Gib ihm diese Adresse und diesen Header."
+    },
+    "address": "Termix-Adresse",
+    "addressHint": "Ändere dies, wenn das KI-Tool Termix über eine andere Adresse erreicht als dieser Browser.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Konnte nicht kopiert werden",
+    "shownOnce": "Der Schlüssel wird nur einmal angezeigt. Kopiere die Einrichtung jetzt.",
+    "keys": "Verwendete Schlüssel",
+    "noKeys": "Noch kein KI-Tool hat einen Schlüssel",
+    "noApproval": "Keine Freigabe",
+    "lastUsed": "Zuletzt verwendet {{time}}",
+    "neverUsed": "Nie verwendet",
+    "revoke": "Widerrufen",
+    "revokeFailed": "Schlüssel konnte nicht widerrufen werden",
+    "activity": "Was KI-Tools getan haben",
+    "noActivity": "Noch nichts",
+    "waiting_one": "{{count}} wartet auf Freigabe",
+    "waiting_other": "{{count}} warten auf Freigabe"
   }
 }

@@ -196,7 +196,7 @@
     "fixed": "修復済み"
   },
   "rules": {
-    "about": "ルールは上から順にチェックされます。最初に一致したルールが、アクションを実行するか、承認を待つか、拒否するかを決定します。一致するルールがない場合、ユーザーとその自動化は権限に基づいて処理され、アシスタントや MCP は何も変更できません。",
+    "about": "ルールは上から順にチェックされます。最初に一致したルールが、アクションを実行するか、承認を待つか、拒否するかを決定します。一致するルールがない場合、ユーザーと自動化は権限に従い、アシスタントやAIツールは何も変更できません。",
     "new": "新しいルール",
     "failed": "ルールを保存できませんでした",
     "name": "名前",
@@ -306,6 +306,12 @@
       "opsOverviewLayout": {
         "label": "運用概要タイル"
       }
+    },
+    "admin": {
+      "mcpEnabled": {
+        "label": "AIツールを接続",
+        "description": "Claude Code、Codex、Cursorなどの外部AIツールがMCPサーバー経由でホストを操作できるようにします。これをオンにすると、「AI接続」ページが表示されます。"
+      }
     }
   },
   "tiles": {
@@ -347,5 +353,57 @@
     "none": "ホストがありません",
     "noTiles": "ステータスはまだありません",
     "allGood": "すべての {{count}} 件のチェックが正常です"
+  },
+  "connect": {
+    "title": "AI接続",
+    "intro": "Claude Code、Codex、Cursorなど、すでに使用しているAIツールをTermix経由でホストに接続します。ツールにはキーが割り当てられ、そのすべての操作がここに表示されます。",
+    "stepAccess": "1. 許可する操作",
+    "stepSetup": "2. これをAIツールに貼り付け",
+    "access": "アクセス",
+    "accessOptions": {
+      "read": "読み取りのみ",
+      "run": "読み取りと変更"
+    },
+    "hosts": "ホスト",
+    "allHosts": "アクセス可能なすべてのホスト",
+    "hostCount_other": "{{count}} 台のホスト",
+    "approval": "承認",
+    "autoApprove": "確認なしに変更を実行",
+    "autoApproveOff": "変更は「承認」で待機し、人が承認するまで実行されません。",
+    "autoApproveOn": "このキーは、これらのホストで待機をスキップします。アクションを拒否するルールは、依然として拒否します。",
+    "create": "キーを作成",
+    "adminOnly": "管理者に操作に限定されたキーの作成を依頼し、それを以下の設定に貼り付けてください。",
+    "needsNewer": "ここでキーを作成するには、Termix 26.12.0 以降が必要です",
+    "createFailed": "キーを作成できませんでした",
+    "keyName": "{{client}} (AI接続)",
+    "keyPlaceholder": "YOUR_KEY",
+    "clients": {
+      "claude": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "other": "その他"
+    },
+    "where": {
+      "claude": "Claude Codeが実行されているコンピューターのターミナルで、これを実行してください。",
+      "codex": "これを ~/.codex/config.toml に追加してください。",
+      "cursor": "プロジェクト内に .cursor/mcp.json として保存するか、すべてのプロジェクトに適用するには ~/.cursor/mcp.json として保存してください。",
+      "other": "HTTP経由でMCPに対応するツールであれば何でも動作します。このアドレスとヘッダーをツールに渡してください。"
+    },
+    "address": "Termixのアドレス",
+    "addressHint": "AIツールがこのブラウザとは異なるアドレスでTermixにアクセスする場合は、変更してください。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "shownOnce": "キーは1回だけ表示されます。今すぐ設定をコピーしてください。",
+    "keys": "使用中のキー",
+    "noKeys": "まだAIツールにキーが割り当てられていません",
+    "noApproval": "承認なし",
+    "lastUsed": "最終使用: {{time}}",
+    "neverUsed": "未使用",
+    "revoke": "取り消し",
+    "revokeFailed": "キーを取り消せませんでした",
+    "activity": "AIツールの操作履歴",
+    "noActivity": "まだありません",
+    "waiting_other": "{{count}} 件の承認待ち"
   }
 }

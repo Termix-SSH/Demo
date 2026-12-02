@@ -1,7 +1,7 @@
 {
   "id": "operations-center",
   "name": "Operations Center",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Run, roll out, approve and track every plugin action across your hosts, with a page per host and tables across all of them.",
   "author": {
     "name": "Termix"
@@ -25,6 +25,7 @@
     "A dot on the host list when a host needs attention",
     "Tables across every host, such as all containers or services, with bulk actions",
     "An MCP server so outside AI tools can use Termix actions with an API key",
+    "A Connect AI page that makes the key and the setup to paste into Claude Code, Codex or Cursor",
     "A Needs attention card on the dashboard",
     "Status and action tiles for the dashboard from every plugin",
     "Status tiles and one click action buttons for the homepage"
@@ -60,6 +61,12 @@
         "id": "operations",
         "titleKey": "tab.title",
         "icon": "Activity",
+        "openFrom": ["rail", "palette"]
+      },
+      {
+        "id": "connect-ai",
+        "titleKey": "connect.title",
+        "icon": "Bot",
         "openFrom": ["rail", "palette"]
       },
       {
@@ -110,6 +117,15 @@
       "invokes": ["*"]
     },
     "settings": {
+      "admin": [
+        {
+          "key": "mcpEnabled",
+          "type": "boolean",
+          "labelKey": "settings.admin.mcpEnabled.label",
+          "descriptionKey": "settings.admin.mcpEnabled.description",
+          "default": false
+        }
+      ],
       "user": [
         {
           "key": "attentionDot",

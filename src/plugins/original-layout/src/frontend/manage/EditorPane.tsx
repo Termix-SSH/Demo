@@ -203,7 +203,11 @@ export function EditorSection({
   children: ReactNode;
 }) {
   return (
-    <section data-section={id} className="flex flex-col">
+    <section
+      data-section={id}
+      data-search-label={label}
+      className="flex flex-col"
+    >
       {showHeading && label && (
         <GroupHeading
           title={label}

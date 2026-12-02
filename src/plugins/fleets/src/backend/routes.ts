@@ -27,6 +27,19 @@ function isNonEmptyString(val: unknown): val is string {
   return typeof val === "string" && val.trim().length > 0;
 }
 
+export async function isRootSession(
+  client: Client,
+  username: unknown,
+): Promise<boolean> {
+  if (typeof username === "string" && username.trim() === "root") return true;
+  try {
+    const res = await execCommand(client, "id -u", 5000);
+    return res.code === 0 && res.stdout.trim() === "0";
+  } catch {
+    return false;
+  }
+}
+
 function parseFleetId(raw: unknown): number | null {
   const id = typeof raw === "string" ? parseInt(raw, 10) : NaN;
   return Number.isInteger(id) ? id : null;
@@ -1498,12 +1511,18 @@ export function registerFleetRoutes(
               }
 
               try {
-                const result = await execElevated(
+                const alreadyRoot = await isRootSession(
                   sshClient,
-                  cmd,
-                  full?.sudoPassword as string | undefined,
-                  { forceSudo: true, timeoutMs: 600000 },
+                  full?.username,
                 );
+                const result = alreadyRoot
+                  ? await execCommand(sshClient, cmd, 600000)
+                  : await execElevated(
+                      sshClient,
+                      cmd,
+                      full?.sudoPassword as string | undefined,
+                      { forceSudo: true, timeoutMs: 600000 },
+                    );
                 return {
                   success: result.code === 0,
                   output: (result.stdout || result.stderr).slice(-8000),

@@ -225,10 +225,15 @@ export function HostListSettings() {
             <option value="click">{t("hosts.actionsClick")}</option>
           </Select2>
         </div>
+      </SectionCard>
+      <SectionCard
+        title={t("hostTools.hostClickSettings")}
+        icon={<SquareStack className="size-3.5" />}
+      >
         <div className="flex flex-col gap-1.5 py-3 border-b border-border last:border-0">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-medium leading-snug">
-              {t("hosts.hostClickBehavior")}
+              {t("hostTools.existingTabBehavior")}
             </span>
             <span className="text-xs text-muted-foreground leading-snug">
               {t("hosts.hostClickBehaviorDesc")}
