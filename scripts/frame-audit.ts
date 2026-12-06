@@ -11,6 +11,10 @@
  *     [--browser chromium|firefox|webkit] [--viewport 390x844]
  *     [--electron <Termix.exe> --data-dir <throwaway folder>]
  *
+ * Env: AUDIT_BROWSER_ARGS (JSON list of extra Chromium flags, like
+ * --host-resolver-rules), AUDIT_STORAGE_STATE (a Playwright storage state
+ * file to start from, for a login proxy in front of Termix).
+ *
  * The refused, ready and read lines come from the shell's dev-only logs, so
  * point it at `npm run dev`, never a production build.
  */
@@ -99,6 +103,8 @@ interface ViewRecord {
   refused: string[];
   emptyReads: string[];
   notReady: string[];
+  /** securitypolicyviolation events from the page and every frame. */
+  csp: string[];
   zeroFrames: string[];
   blankFrames: string[];
   frames: FrameInfo[];
@@ -107,16 +113,25 @@ interface ViewRecord {
 
 type Noise = {
   errors: string[];
+  csp: string[];
   refused: string[];
   reads: string[];
   ready: string[];
 };
 
 function watch(page: Page): Noise {
-  const noise: Noise = { errors: [], refused: [], reads: [], ready: [] };
+  const noise: Noise = {
+    errors: [],
+    csp: [],
+    refused: [],
+    reads: [],
+    ready: [],
+  };
   page.on("console", (msg) => {
     const text = msg.text().replace(/\s+/g, " ").slice(0, 300);
-    if (text.startsWith("[frame-policy] refused")) noise.refused.push(text);
+    if (text.startsWith("[csp-violation]")) noise.csp.push(text.slice(16));
+    else if (text.startsWith("[frame-policy] refused"))
+      noise.refused.push(text);
     else if (text.startsWith("[frame-read]")) noise.reads.push(text);
     else if (/^\[frame\] .* never reported ready/.test(text)) {
       noise.ready.push(text);
@@ -153,6 +168,13 @@ function watch(page: Page): Noise {
   });
   return noise;
 }
+
+/** Reports every CSP violation in the page and in each frame as a console line. */
+const CSP_WATCH = `document.addEventListener("securitypolicyviolation", (e) => {
+  const where = location.origin === "null" ? "sandboxed frame" : location.pathname;
+  const from = e.sourceFile ? " from " + e.sourceFile.replace(/^https?:\\/\\/[^/]+/, "") + ":" + e.lineNumber : "";
+  console.error("[csp-violation] " + e.effectiveDirective + " blocked " + (e.blockedURI || "inline") + " in " + where + from);
+}, true);`;
 
 /** A frame that hangs (a busy page, a dialog) must not stop the walk. */
 function within<T>(work: Promise<T>, fallback: T, ms = 4000): Promise<T> {
@@ -333,6 +355,7 @@ async function record(
     refused: take(noise.refused),
     emptyReads: take(noise.reads),
     notReady: take(noise.ready),
+    csp: take(noise.csp),
     zeroFrames: frames
       .filter((f) => (f.width === 0 || f.height === 0) && f.content)
       .map((f) => `${f.plugin}:${f.key} ${f.width}x${f.height}`),
@@ -659,17 +682,26 @@ async function main() {
   } else {
     const engine = { chromium, firefox, webkit }[BROWSER];
     if (!engine) throw new Error(`unknown browser ${BROWSER}`);
-    const browser = await engine.launch();
+    const extraArgs = process.env.AUDIT_BROWSER_ARGS
+      ? (JSON.parse(process.env.AUDIT_BROWSER_ARGS) as string[])
+      : [];
+    const browser = await engine.launch(
+      BROWSER === "chromium" ? { args: extraArgs } : {},
+    );
     close = () => browser.close();
     const [width, height] = VIEWPORT.split("x").map(Number);
     const phone = width < 768;
     const context = await browser.newContext({
       viewport: { width, height },
+      ...(process.env.AUDIT_STORAGE_STATE
+        ? { storageState: process.env.AUDIT_STORAGE_STATE }
+        : {}),
       // Firefox has no mobile emulation, so it only gets the narrow window.
       ...(phone && BROWSER !== "firefox"
         ? { isMobile: true, hasTouch: true }
         : {}),
     });
+    await context.addInitScript(CSP_WATCH);
     page = await context.newPage();
     noise = watch(page);
     await login(page, URL_BASE);
