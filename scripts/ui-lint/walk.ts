@@ -296,7 +296,13 @@ async function discover(
   const screens: Screen[] = [
     { id: "home", section: "Home", name: "Home", steps: [{ kind: "home" }] },
   ];
-  for (const name of await railNames(page)) {
+  // On a fresh server the rail can render after the tab stage.
+  let rail = await railNames(page);
+  for (let i = 0; i < 15 && rail.length === 0; i++) {
+    await page.waitForTimeout(1000);
+    rail = await railNames(page);
+  }
+  for (const name of rail) {
     if (!name || SKIP.test(name)) continue;
     screens.push({
       id: `rail:${name}`,
