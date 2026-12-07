@@ -93,15 +93,29 @@ export async function pluginFrames(
         } catch {
           // no key
         }
+        // What shows through a clear frame: the first painted ancestor.
+        // No named helpers here: tsx would wrap them in a missing __name.
+        let behind = "";
+        for (let p = el.parentElement; p && !behind; p = p.parentElement) {
+          const c = getComputedStyle(p).backgroundColor;
+          if (
+            c &&
+            c !== "transparent" &&
+            !/,\s*0(\.0+)?\)$|\/\s*0(\.0+)?%?\s*\)$/.test(c)
+          )
+            behind = c;
+        }
         return {
           plugin: el.dataset.pluginFrame,
           key,
           role: el.dataset.frameRole ?? "",
+          behind,
         };
       }),
       null,
       2000,
     );
+    if (meta?.behind) await paintBehind(frame, meta.behind);
     if (meta)
       out.push({
         frame,
@@ -111,6 +125,25 @@ export async function pluginFrames(
       });
   }
   return out;
+}
+
+/**
+ * A frame with no background of its own shows the shell through it. Paint
+ * that color on the frame so contrast and fill checks don't assume white.
+ */
+async function paintBehind(frame: Frame, color: string): Promise<void> {
+  await within(
+    frame.evaluate(`(() => {
+      const clear = (c) => !c || c === "transparent" || /,\\s*0(\\.0+)?\\)$|\\/\\s*0(\\.0+)?%?\\s*\\)$/.test(c);
+      const root = document.documentElement;
+      if (!document.body) return false;
+      if (!clear(getComputedStyle(root).backgroundColor) || !clear(getComputedStyle(document.body).backgroundColor)) return false;
+      root.style.backgroundColor = ${JSON.stringify(color)};
+      return true;
+    })()`),
+    false,
+    2000,
+  );
 }
 
 export async function frameOffset(

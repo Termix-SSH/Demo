@@ -172,6 +172,14 @@ describe("ui-lint detectors", () => {
       .map((i) => i.rule)
       .sort();
     assert.deepEqual(rules, ["card-fill", "modal-dialog"]);
+    // A clear frame shows the dark page through it, so gray text passes.
+    const contrast = (await axeChecks(page, found)).filter(
+      (i) => i.rule === "color-contrast",
+    );
+    assert.deepEqual(
+      contrast.map((i) => i.name),
+      [],
+    );
     await page.context().close();
   });
 
