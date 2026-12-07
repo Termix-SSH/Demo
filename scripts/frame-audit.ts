@@ -39,6 +39,9 @@ import {
   SKIP,
   slug,
   skipSetup,
+  watch,
+  CSP_WATCH,
+  type Noise,
 } from "./audit-lib";
 
 const outDir =
@@ -110,71 +113,6 @@ interface ViewRecord {
   frames: FrameInfo[];
   labels: string[];
 }
-
-type Noise = {
-  errors: string[];
-  csp: string[];
-  refused: string[];
-  reads: string[];
-  ready: string[];
-};
-
-function watch(page: Page): Noise {
-  const noise: Noise = {
-    errors: [],
-    csp: [],
-    refused: [],
-    reads: [],
-    ready: [],
-  };
-  page.on("console", (msg) => {
-    const text = msg.text().replace(/\s+/g, " ").slice(0, 300);
-    if (text.startsWith("[csp-violation]")) noise.csp.push(text.slice(16));
-    else if (text.startsWith("[frame-policy] refused"))
-      noise.refused.push(text);
-    else if (text.startsWith("[frame-read]")) noise.reads.push(text);
-    else if (/^\[frame\] .* never reported ready/.test(text)) {
-      noise.ready.push(text);
-    } else if (
-      msg.type() === "error" &&
-      !text.startsWith("Failed to load resource") &&
-      // The walk never clicks inside a frame, so the browser refuses its autofocus.
-      !text.includes("focus-without-user-activation")
-    ) {
-      noise.errors.push(text);
-    }
-  });
-  page.on("pageerror", (error) =>
-    noise.errors.push(`PAGE ERROR ${String(error).slice(0, 300)}`),
-  );
-  // Name the request behind a "Failed to load resource" line.
-  page.on("response", (response) => {
-    const status = response.status();
-    if (status < 400 || status === 401) return;
-    // Vite's dev server answers a stale pre-bundled dep with 504 and reloads.
-    if (
-      status === 504 &&
-      response.url().includes("/node_modules/.vite/deps/")
-    ) {
-      return;
-    }
-    noise.errors.push(
-      `${status} ${response.request().method()} ${response
-        .url()
-        .replace(/^https?:\/\/[^/]+/, "")
-        .replace(/^\/__termix_api\/\d+/, "")
-        .slice(0, 200)}`,
-    );
-  });
-  return noise;
-}
-
-/** Reports every CSP violation in the page and in each frame as a console line. */
-const CSP_WATCH = `document.addEventListener("securitypolicyviolation", (e) => {
-  const where = location.origin === "null" ? "sandboxed frame" : location.pathname;
-  const from = e.sourceFile ? " from " + e.sourceFile.replace(/^https?:\\/\\/[^/]+/, "") + ":" + e.lineNumber : "";
-  console.error("[csp-violation] " + e.effectiveDirective + " blocked " + (e.blockedURI || "inline") + " in " + where + from);
-}, true);`;
 
 /** A frame that hangs (a busy page, a dialog) must not stop the walk. */
 function within<T>(work: Promise<T>, fallback: T, ms = 4000): Promise<T> {

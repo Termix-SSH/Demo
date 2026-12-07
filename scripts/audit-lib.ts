@@ -89,3 +89,94 @@ export async function paletteItems(page: Page) {
   await page.keyboard.press("Escape");
   return items;
 }
+
+export type Noise = {
+  errors: string[];
+  csp: string[];
+  refused: string[];
+  reads: string[];
+  ready: string[];
+  /** Error toasts, when TOAST_WATCH is installed. */
+  toasts: string[];
+};
+
+export function watch(
+  page: Page,
+  { source = false }: { source?: boolean } = {},
+): Noise {
+  const noise: Noise = {
+    errors: [],
+    csp: [],
+    refused: [],
+    reads: [],
+    ready: [],
+    toasts: [],
+  };
+  page.on("console", (msg) => {
+    const text = msg.text().replace(/\s+/g, " ").slice(0, 300);
+    if (text.startsWith("[csp-violation]")) noise.csp.push(text.slice(16));
+    else if (text.startsWith("[toast-error]"))
+      noise.toasts.push(text.slice(14));
+    else if (text.startsWith("[frame-policy] refused"))
+      noise.refused.push(text);
+    else if (text.startsWith("[frame-read]")) noise.reads.push(text);
+    else if (/^\[frame\] .* never reported ready/.test(text)) {
+      noise.ready.push(text);
+    } else if (
+      msg.type() === "error" &&
+      !text.startsWith("Failed to load resource") &&
+      // The walk never clicks inside a frame, so the browser refuses its autofocus.
+      !text.includes("focus-without-user-activation")
+    ) {
+      // Name the plugin whose frame code logged it.
+      const from = source ? msg.location().url : "";
+      const asset = /\/plugin-assets\/[^/]+\//.exec(from)?.[0];
+      noise.errors.push(asset ? `${text} @ ${asset}` : text);
+    }
+  });
+  page.on("pageerror", (error) =>
+    noise.errors.push(`PAGE ERROR ${String(error).slice(0, 300)}`),
+  );
+  // Name the request behind a "Failed to load resource" line.
+  page.on("response", (response) => {
+    const status = response.status();
+    if (status < 400 || status === 401) return;
+    // Vite's dev server answers a stale pre-bundled dep with 504 and reloads.
+    if (
+      status === 504 &&
+      response.url().includes("/node_modules/.vite/deps/")
+    ) {
+      return;
+    }
+    noise.errors.push(
+      `${status} ${response.request().method()} ${response
+        .url()
+        .replace(/^https?:\/\/[^/]+/, "")
+        .replace(/^\/__termix_api\/\d+/, "")
+        .slice(0, 200)}`,
+    );
+  });
+  return noise;
+}
+
+/** Reports every CSP violation in the page and in each frame as a console line. */
+export const CSP_WATCH = `document.addEventListener("securitypolicyviolation", (e) => {
+  const where = (location.origin === "null" ? "sandboxed frame " : "") + location.pathname;
+  const from = e.sourceFile ? " from " + e.sourceFile.replace(/^https?:\\/\\/[^/]+/, "") + ":" + e.lineNumber : "";
+  console.error("[csp-violation] " + e.effectiveDirective + " blocked " + (e.blockedURI || "inline") + " in " + where + from);
+}, true);`;
+
+/** Reports every error toast (sonner) in the page and in each frame as a console line. */
+export const TOAST_WATCH = `(() => {
+  const seen = new WeakSet();
+  const scan = () => {
+    for (const el of document.querySelectorAll('[data-sonner-toast][data-type="error"]')) {
+      if (seen.has(el)) continue;
+      seen.add(el);
+      const where = (location.origin === "null" ? "sandboxed frame " : "") + location.pathname;
+      console.error("[toast-error] " + (el.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 200) + " in " + where);
+    }
+  };
+  const start = () => new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.documentElement) start(); else document.addEventListener("DOMContentLoaded", start);
+})();`;

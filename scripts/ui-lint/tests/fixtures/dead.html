@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        align-items: flex-start;
+      "
+    >
+      <button class="box" id="dead">Download</button>
+      <button class="box" id="text" onclick="this.textContent = 'Done'">
+        Toggle
+      </button>
+      <button class="box" id="net" onclick="fetch('/ping?x=' + Date.now())">
+        Refresh
+      </button>
+      <button
+        class="box"
+        id="del"
+        onclick="fetch('/item/1', { method: 'DELETE' })"
+      >
+        Delete item
+      </button>
+      <button class="box" id="flaky" aria-haspopup="menu" aria-expanded="false">
+        Flaky menu
+      </button>
+      <button
+        class="box"
+        id="stable"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        onclick="
+          this.setAttribute('aria-expanded', 'true');
+          document.getElementById('m').hidden = false;
+        "
+      >
+        Stable menu
+      </button>
+      <div id="m" role="menu" hidden style="background: #333; padding: 4px">
+        <div role="menuitem" tabindex="0">Entry</div>
+      </div>
+      <button class="box" disabled>Disabled</button>
+      <button class="box" id="ticker">Ticker owner</button
+      ><span id="clock">0</span>
+    </div>
+    <script>
+      const flaky = document.getElementById("flaky");
+      flaky.addEventListener("click", () => {
+        flaky.setAttribute("aria-expanded", "true");
+        setTimeout(() => flaky.setAttribute("aria-expanded", "false"), 300);
+      });
+      let n = 0;
+      setInterval(() => {
+        document.getElementById("clock").textContent = String(++n);
+      }, 200);
+    </script>
+  </body>
+</html>

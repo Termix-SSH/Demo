@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .animate-spin {
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #aaa;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="card"
+      style="
+        width: 300px;
+        height: 100px;
+        border: 1px solid #666;
+        border-radius: 12px;
+      "
+    >
+      Rounded card
+    </div>
+    <div
+      id="shadow"
+      style="
+        width: 300px;
+        height: 100px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      "
+    >
+      Shadow card
+    </div>
+    <div
+      id="clear-shadow"
+      style="
+        width: 300px;
+        height: 100px;
+        box-shadow:
+          0 0 0 0 rgba(0, 0, 0, 0),
+          0 0 0 0 rgba(0, 0, 0, 0);
+      "
+    >
+      Clear shadow
+    </div>
+    <div
+      id="square"
+      style="width: 300px; height: 100px; border: 1px solid #666"
+    >
+      Square card
+    </div>
+    <span class="animate-spin" id="spin"></span>
+    <button class="box"><span class="animate-spin"></span> Working</button>
+    <div data-slot="loading-state" role="status">
+      <span class="animate-spin"></span> Loading
+    </div>
+    <select id="native">
+      <option>One</option>
+    </select>
+    <div style="height: 120px; overflow: auto; width: 300px">
+      <div style="height: 400px">Long form</div>
+      <button class="box">Save</button>
+    </div>
+    <div style="height: 120px; width: 300px">
+      <div style="height: 60px">Short form</div>
+    </div>
+    <div><button class="box">Save changes</button></div>
+  </body>
+</html>

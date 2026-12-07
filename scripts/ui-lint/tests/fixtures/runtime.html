@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="base.css" />
+  </head>
+  <body>
+    <p>Runtime</p>
+    <script>
+      console.error("Failed to load the dashboard");
+      setTimeout(() => {
+        const t = document.createElement("li");
+        t.setAttribute("data-sonner-toast", "");
+        t.setAttribute("data-type", "error");
+        t.textContent = "Save failed";
+        document.body.appendChild(t);
+      }, 100);
+      setTimeout(() => {
+        throw new Error("boom in handler");
+      }, 150);
+    </script>
+  </body>
+</html>
