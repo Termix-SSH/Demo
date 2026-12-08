@@ -220,6 +220,9 @@
 
   function isClear(color) {
     if (!color || color === "transparent") return true;
+    // rgba(r, g, b, a) or any color function with "/ a" (oklab, oklch, ...).
+    const slash = /\/\s*([\d.]+)(%?)\s*\)$/.exec(color);
+    if (slash) return parseFloat(slash[1]) / (slash[2] ? 100 : 1) < 0.1;
     const m = /rgba?\(([^)]+)\)/.exec(color);
     if (!m) return false;
     const parts = m[1].split(/[,\s/]+/).filter(Boolean);
@@ -349,6 +352,15 @@
     });
   }
 
+  /** The nearest fixed or sticky ancestor, or null for the page flow. */
+  function layer(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const p = getComputedStyle(n).position;
+      if (p === "fixed" || p === "sticky") return n;
+    }
+    return null;
+  }
+
   /** A card wide button and a control on the same card. */
   function sameCard(a, b) {
     const card = a.closest("[data-slot=card]");
@@ -401,6 +413,8 @@
             )
               continue;
           }
+          // Content scrolling under a fixed or sticky bar is not an overlap.
+          if (layer(a) !== layer(b)) continue;
           kind = "overlap";
         } else if (xGap >= 0 && xGap < 2 && yOver > 2) kind = "touching";
         else if (yGap >= 0 && yGap < 2 && xOver > 2) {

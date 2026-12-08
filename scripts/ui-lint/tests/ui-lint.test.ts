@@ -172,6 +172,11 @@ describe("ui-lint detectors", () => {
       .map((i) => i.rule)
       .sort();
     assert.deepEqual(rules, ["card-fill", "modal-dialog"]);
+    // A faint tint is not a card fill; the solid panel is.
+    assert.equal(
+      issues.find((i) => i.rule === "card-fill")?.name.trim(),
+      "Card fill",
+    );
     // A clear frame shows the dark page through it, so gray text passes.
     const contrast = (await axeChecks(page, found)).filter(
       (i) => i.rule === "color-contrast",
