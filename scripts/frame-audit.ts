@@ -626,7 +626,6 @@ async function main() {
     const browser = await engine.launch(
       BROWSER === "chromium" ? { args: extraArgs } : {},
     );
-    close = () => browser.close();
     const [width, height] = VIEWPORT.split("x").map(Number);
     const phone = width < 768;
     const context = await browser.newContext({
@@ -638,7 +637,15 @@ async function main() {
       ...(phone && BROWSER !== "firefox"
         ? { isMobile: true, hasTouch: true }
         : {}),
+      // The Lab's secret canary scan reads every answer from this file.
+      ...(process.env.AUDIT_HAR
+        ? { recordHar: { path: process.env.AUDIT_HAR, content: "embed" } }
+        : {}),
     });
+    close = async () => {
+      await context.close();
+      await browser.close();
+    };
     await context.addInitScript(CSP_WATCH);
     page = await context.newPage();
     noise = watch(page);
