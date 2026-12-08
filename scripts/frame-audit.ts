@@ -638,8 +638,9 @@ async function main() {
         ? { isMobile: true, hasTouch: true }
         : {}),
       // The Lab's secret canary scan reads every answer from this file.
+      // Bodies go in files next to it, so a long walk still parses.
       ...(process.env.AUDIT_HAR
-        ? { recordHar: { path: process.env.AUDIT_HAR, content: "embed" } }
+        ? { recordHar: { path: process.env.AUDIT_HAR, content: "attach" } }
         : {}),
     });
     close = async () => {
