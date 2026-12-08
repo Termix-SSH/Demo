@@ -205,18 +205,19 @@ async function home(page: Page) {
 }
 
 async function railNames(page: Page): Promise<string[]> {
-  return page
-    .locator("[data-rail-item]")
-    .evaluateAll((nodes) =>
-      nodes
-        .filter((n) => (n as HTMLElement).checkVisibility())
-        .map(
-          (n) =>
-            (n.getAttribute("aria-label") || n.getAttribute("title") || "")
-              .split("\n")[0]
-              .trim() || (n.textContent ?? "").trim(),
-        ),
-    );
+  return page.locator("[data-rail-item]").evaluateAll((nodes) =>
+    nodes
+      .filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      })
+      .map(
+        (n) =>
+          (n.getAttribute("aria-label") || n.getAttribute("title") || "")
+            .split("\n")[0]
+            .trim() || (n.textContent ?? "").trim(),
+      ),
+  );
 }
 
 async function paletteNames(page: Page): Promise<string[]> {
@@ -296,12 +297,14 @@ async function discover(
   const screens: Screen[] = [
     { id: "home", section: "Home", name: "Home", steps: [{ kind: "home" }] },
   ];
-  // On a fresh server the rail can render after the tab stage.
-  let rail = await railNames(page);
-  for (let i = 0; i < 15 && rail.length === 0; i++) {
-    await page.waitForTimeout(1000);
-    rail = await railNames(page);
-  }
+  // On a fresh server the layout's rail can render well after the tab stage.
+  await page
+    .locator("[data-rail-item]:visible")
+    .first()
+    .waitFor({ timeout: 60_000 })
+    .catch(() => {});
+  const rail = await railNames(page);
+  console.log(`rail: ${rail.length} items`);
   for (const name of rail) {
     if (!name || SKIP.test(name)) continue;
     screens.push({
