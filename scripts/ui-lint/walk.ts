@@ -9,12 +9,14 @@
  *   npx tsx scripts/ui-lint/walk.ts <outDir> --combos combos.json
  *     [--url http://localhost:5173] [--api http://localhost:30001]
  *     [--plugins id,id] [--only <screen text>] [--max-screens 200]
- *     [--axe-allow allow.json]
+ *     [--axe-allow allow.json] [--known owners.json]
  *
  * combos.json: [{ "key", "role", "user", "pass", "layout", "theme",
  * "viewport": "1366x768", "checks": ["static","axe","runtime","probe"],
  * "screens": "all" | "home" }]. --plugins limits plugin screens to those
- * plugin ids; screens with no plugin frame are always checked.
+ * plugin ids; screens with no plugin frame are always checked. --known is
+ * { screenId: [plugin ids] } from earlier walks; with --plugins, a screen
+ * known to belong only to other plugins is not opened at all.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -63,6 +65,9 @@ const API = arg("api") ?? "http://localhost:30001";
 const PLUGINS = arg("plugins")?.split(",").filter(Boolean);
 const ONLY = arg("only")?.toLowerCase();
 const MAX_SCREENS = Number(arg("max-screens") ?? 400);
+const KNOWN: Record<string, string[]> = arg("known")
+  ? JSON.parse(readFileSync(arg("known")!, "utf8"))
+  : {};
 const SUB_LIMIT = 12;
 const AXE_ALLOW: AllowRule[] = arg("axe-allow")
   ? JSON.parse(readFileSync(arg("axe-allow")!, "utf8"))
@@ -112,6 +117,8 @@ interface ComboRecord extends Omit<Combo, "pass" | "screens"> {
   minutes?: number;
   error?: string;
   screens: ScreenRecord[];
+  /** Screens left out because they belong to other plugins. */
+  skipped: { id: string; owners: string[]; known?: true }[];
 }
 
 const report = {
@@ -475,6 +482,7 @@ async function runCombo(
     mode,
     started: new Date().toISOString(),
     screens: [],
+    skipped: [],
   };
   report.combos.push(record);
   const t0 = Date.now();
@@ -516,8 +524,18 @@ async function runCombo(
     let count = 0;
     while (queue.length && count < MAX_SCREENS) {
       const screen = queue.shift()!;
+      const known = KNOWN[screen.id];
+      if (PLUGINS && known?.length && !known.some((o) => PLUGINS.includes(o))) {
+        record.skipped.push({ id: screen.id, owners: known, known: true });
+        continue;
+      }
       count++;
       const rec = await checkScreen(page, noise, combo, screen);
+      if (Array.isArray(rec)) {
+        record.skipped.push({ id: screen.id, owners: rec });
+        save();
+        continue;
+      }
       if (rec) {
         record.screens.push(rec);
         save();
@@ -550,7 +568,7 @@ async function checkScreen(
   noise: Noise,
   combo: Combo,
   screen: Screen,
-): Promise<ScreenRecord | null> {
+): Promise<ScreenRecord | string[] | null> {
   const started = Date.now();
   let opened = false;
   try {
@@ -585,7 +603,7 @@ async function checkScreen(
   // Change runs check only screens of the changed plugins, plus core ones.
   if (PLUGINS && owners.length && !owners.some((o) => PLUGINS.includes(o))) {
     runtimeIssues(noise);
-    return null;
+    return owners;
   }
   const issues: Issue[] = [];
   if (combo.checks.includes("static"))
