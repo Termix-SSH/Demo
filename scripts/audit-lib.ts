@@ -17,46 +17,6 @@ export async function settle(page: Page, ms = 800) {
   await page.waitForTimeout(ms);
 }
 
-const lastActivity = new WeakMap<Page, number>();
-
-function trackActivity(page: Page) {
-  if (lastActivity.has(page)) return;
-  lastActivity.set(page, Date.now());
-  const touch = () => lastActivity.set(page, Date.now());
-  page.on("request", touch);
-  page.on("requestfinished", touch);
-  page.on("requestfailed", touch);
-  page.on("frameattached", touch);
-  page.on("framenavigated", touch);
-}
-
-/**
- * Waits until the page looks done: no request started or ended for `quiet`
- * ms and no loading state showing in the page or a frame. Never shorter than
- * `min`, never longer than `max`. Long polls never end, so only activity counts.
- */
-export async function ready(page: Page, max: number, min = 600, quiet = 700) {
-  trackActivity(page);
-  const start = Date.now();
-  await page.waitForTimeout(Math.min(min, max));
-  while (Date.now() - start < max) {
-    const idle = Date.now() - (lastActivity.get(page) ?? 0) >= quiet;
-    if (idle && !(await loadingShown(page))) return;
-    await page.waitForTimeout(150);
-  }
-}
-
-async function loadingShown(page: Page): Promise<boolean> {
-  for (const frame of page.frames()) {
-    const busy = await frame
-      .locator('[data-slot="loading-state"]:visible')
-      .count()
-      .catch(() => 0);
-    if (busy) return true;
-  }
-  return false;
-}
-
 export async function login(
   page: Page,
   url: string,
