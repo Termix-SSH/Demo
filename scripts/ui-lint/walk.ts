@@ -32,6 +32,7 @@ import {
   login,
   openPalette,
   settle,
+  setupButton,
   SKIP,
   skipSetup,
   slug,
@@ -202,8 +203,6 @@ const union = (a: Rect, b: Rect): Rect => {
 };
 
 const setupDone = new WeakSet<Page>();
-const SETUP_BUTTON = (page: Page) =>
-  page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
 
 async function home(page: Page) {
   await page.goto(URL_BASE);
@@ -213,7 +212,7 @@ async function home(page: Page) {
     .waitFor({ timeout: 60_000 })
     .catch(() => {});
   // The setup dialog shows once per user; later loads only skip it if seen.
-  if (!setupDone.has(page) || (await SETUP_BUTTON(page).count())) {
+  if (!setupDone.has(page) || (await setupButton(page).count())) {
     await skipSetup(page, 10_000);
     setupDone.add(page);
   }

@@ -44,8 +44,22 @@ export async function login(
  * machine it can show up a while after login. Waits for the shell or the
  * setup, and skips the setup.
  */
+/**
+ * The button that leaves the setup stage. A one step flow shows only "Done",
+ * so that is matched inside the setup dialog only.
+ */
+export function setupButton(page: Page) {
+  return page
+    .getByRole("button", { name: /^(Skip setup|Not now)$/ })
+    .or(
+      page
+        .getByRole("dialog", { name: "Termix setup" })
+        .getByRole("button", { name: /^Done$/ }),
+    );
+}
+
 export async function skipSetup(page: Page, waitMs = 90_000) {
-  const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
+  const skip = setupButton(page);
   const rail = page.locator("[data-rail-item]").first();
   const end = Date.now() + waitMs;
   while (Date.now() < end) {
