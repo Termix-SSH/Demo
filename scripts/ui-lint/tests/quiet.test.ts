@@ -24,13 +24,23 @@ test("quiet ends early once requests stop", async () => {
   assert.ok(took >= 280 && took < 1000, `took ${took}`);
 });
 
-test("quiet waits the full time while a request stays open", async () => {
+test("quiet waits while a fresh request is open", async () => {
   const page = fakePage();
   trackRequests(page);
   page.emit("request", {});
   const start = Date.now();
   await quiet(page, 600, { idleMs: 100, minMs: 50 });
   assert.ok(Date.now() - start >= 600);
+});
+
+test("quiet ignores a request that stays open (an event stream)", async () => {
+  const page = fakePage();
+  trackRequests(page);
+  page.emit("request", {});
+  const start = Date.now();
+  await quiet(page, 3000, { idleMs: 100, minMs: 50, longMs: 300 });
+  const took = Date.now() - start;
+  assert.ok(took >= 300 && took < 1500, `took ${took}`);
 });
 
 test("quiet without tracking is a plain sleep", async () => {

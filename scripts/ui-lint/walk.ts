@@ -201,6 +201,10 @@ const union = (a: Rect, b: Rect): Rect => {
   };
 };
 
+const setupDone = new WeakSet<Page>();
+const SETUP_BUTTON = (page: Page) =>
+  page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
+
 async function home(page: Page) {
   await page.goto(URL_BASE);
   await page
@@ -208,7 +212,11 @@ async function home(page: Page) {
     .first()
     .waitFor({ timeout: 60_000 })
     .catch(() => {});
-  await skipSetup(page, 10_000);
+  // The setup dialog shows once per user; later loads only skip it if seen.
+  if (!setupDone.has(page) || (await SETUP_BUTTON(page).count())) {
+    await skipSetup(page, 10_000);
+    setupDone.add(page);
+  }
   await quiet(page, 2500);
 }
 
