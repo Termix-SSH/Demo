@@ -312,6 +312,21 @@ async function discover(
     .catch(() => {});
   const rail = await railNames(page);
   console.log(`rail: ${rail.length} items`);
+  if (!rail.length) {
+    // Evidence for a missing rail: what the page showed instead.
+    mkdirSync(join(outDir!, "shots"), { recursive: true });
+    await page
+      .screenshot({ path: join(outDir!, "shots", "no-rail.png") })
+      .catch(() => {});
+    const seen = await page
+      .evaluate(() => ({
+        url: location.href,
+        layout: document.documentElement.dataset.layout ?? null,
+        text: document.body.innerText.slice(0, 300),
+      }))
+      .catch(() => null);
+    console.log(`no rail: ${JSON.stringify(seen)}`);
+  }
   for (const name of rail) {
     if (!name || SKIP.test(name)) continue;
     screens.push({
