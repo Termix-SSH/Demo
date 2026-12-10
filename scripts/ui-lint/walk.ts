@@ -40,6 +40,7 @@ import {
   type Noise,
 } from "../audit-lib";
 import { probeScreen, type ProbeIssue } from "./probe";
+import { quiet, trackRequests } from "./quiet";
 import {
   axeChecks,
   pluginFrames,
@@ -208,7 +209,7 @@ async function home(page: Page) {
     .waitFor({ timeout: 60_000 })
     .catch(() => {});
   await skipSetup(page, 10_000);
-  await settle(page, 2500);
+  await quiet(page, 2500);
 }
 
 async function railNames(page: Page): Promise<string[]> {
@@ -379,7 +380,7 @@ async function openScreen(page: Page, screen: Screen): Promise<boolean> {
       if (index < 0) return false;
       const visible = page.locator("[data-rail-item]:visible");
       await (visible.nth(index) ?? items.nth(index)).click({ timeout: 4000 });
-      await settle(page, 3000);
+      await quiet(page, 3000);
     } else if (step.kind === "hosttool") {
       const row = await hostRow(page, step.host);
       if (!row) return false;
@@ -389,7 +390,7 @@ async function openScreen(page: Page, screen: Screen): Promise<boolean> {
         .first();
       if (!(await button.count())) return false;
       await button.click({ timeout: 4000 });
-      await settle(page, 5000);
+      await quiet(page, 5000);
     } else if (step.kind === "palette") {
       await openPalette(page);
       const item = page
@@ -401,7 +402,7 @@ async function openScreen(page: Page, screen: Screen): Promise<boolean> {
         return false;
       }
       await item.click({ timeout: 4000 });
-      await settle(page, 4000);
+      await quiet(page, 4000);
     } else {
       const scope =
         step.plugin === null
@@ -432,7 +433,7 @@ async function openScreen(page: Page, screen: Screen): Promise<boolean> {
         }
       }
       if (!clicked) return false;
-      await settle(page, 2500);
+      await quiet(page, 2500);
     }
   }
   return true;
@@ -513,6 +514,7 @@ async function runCombo(
     await context.addInitScript(CSP_WATCH);
     await context.addInitScript(TOAST_WATCH);
     const page = await context.newPage();
+    trackRequests(page);
     page.setDefaultTimeout(8000);
     page.on("dialog", (d) => void d.dismiss().catch(() => {}));
     const noise = watch(page, { source: true });
@@ -610,7 +612,7 @@ async function checkScreen(
   // Hover menus (an expanded rail) are not the screen; park the mouse.
   const vp = page.viewportSize();
   if (vp) await page.mouse.move(vp.width - 2, vp.height - 2).catch(() => {});
-  await settle(page, 1500);
+  await quiet(page, 1500);
   const frames = await pluginFrames(page);
   const owners = [
     ...new Set(frames.filter((f) => f.view).map((f) => f.plugin)),
