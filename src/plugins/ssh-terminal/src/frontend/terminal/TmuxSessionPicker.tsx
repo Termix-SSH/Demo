@@ -39,6 +39,17 @@ function formatTimestamp(
   return date.toLocaleDateString();
 }
 
+/**
+ * The session with the latest activity comes first. tmux lists sessions by
+ * name, and sessions with the same time keep that order. A session without a
+ * time goes last.
+ */
+function mostRecentFirst(sessions: TmuxSessionInfo[]): TmuxSessionInfo[] {
+  return [...sessions].sort(
+    (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0),
+  );
+}
+
 export function TmuxSessionPicker({
   isOpen,
   sessions,
@@ -70,7 +81,7 @@ export function TmuxSessionPicker({
           </p>
         </div>
         <div className="flex flex-col max-h-60 overflow-y-auto">
-          {sessions.map((session) => (
+          {mostRecentFirst(sessions).map((session) => (
             <button
               key={session.name}
               onClick={() => onSelect(session.name)}

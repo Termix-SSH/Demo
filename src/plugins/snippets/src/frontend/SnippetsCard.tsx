@@ -13,6 +13,7 @@ import {
   ListRowAction,
   PanelList,
   LoadingState,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import { readSnippetSettings } from "./settings";
 import { createSnippetsApi } from "./snippets-api";
@@ -71,10 +72,9 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
         });
 
   const copy = (snippet: Snippet) => {
-    void navigator.clipboard
-      .writeText(snippet.content)
-      .then(() => toast.success(t("copySuccess")))
-      .catch(() => toast.error(t("copyFailed")));
+    void copyToClipboard(snippet.content).then((ok) =>
+      ok ? toast.success(t("copySuccess")) : toast.error(t("copyFailed")),
+    );
   };
 
   const sorted = [...(snippets ?? [])].sort(

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1
+
+### Fixed
+
+- Copy buttons work on servers opened over plain HTTP
+- The devices refresh button has a screen reader label
+- The Tailscale panel only loads devices for users with device list access
+
 ## 1.3.0
 
 ### Changed

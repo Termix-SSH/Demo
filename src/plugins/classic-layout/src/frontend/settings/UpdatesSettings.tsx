@@ -20,6 +20,7 @@ import {
   OPEN_PLUGINS_EVENT,
   docsUrl,
   pluginName,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { toast } from "sonner";
@@ -124,7 +125,8 @@ function InstanceUpdates() {
 
   const copyImage = async () => {
     try {
-      await navigator.clipboard.writeText(DOCKER_BETA_IMAGE);
+      if (!(await copyToClipboard(DOCKER_BETA_IMAGE))) throw new Error();
+
       toast.success(t("settings.updates.copied"));
     } catch {
       toast.error(t("settings.updates.copyFailed"));

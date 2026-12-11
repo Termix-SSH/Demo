@@ -34,6 +34,7 @@ import {
   flattenTree,
   type ManageRow,
 } from "./manage-tree";
+import { pluginIcon } from "../plugin-icon";
 
 function indent(depth: number) {
   return 6 + depth * 13;
@@ -196,7 +197,7 @@ export function ManageList({
           }[]
         ).map((item) => {
           const active = item.value === mode;
-          const Icon = item.icon;
+          const Icon = pluginIcon(item.icon);
           return (
             <button
               key={item.value}

@@ -25,6 +25,7 @@ import {
   PanelShell,
   StatusBadge,
   ToolbarSelect,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import {
   MAX_FOLLOW_HOSTS,
@@ -222,7 +223,8 @@ export function LogsTab({ isVisible }: { isVisible: boolean }) {
   const copy = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(toPlainText(result.entries));
+      if (!(await copyToClipboard(toPlainText(result.entries))))
+        throw new Error();
       toast.success(t("results.copied"));
     } catch {
       toast.error(t("results.copyFailed"));

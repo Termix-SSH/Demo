@@ -56,6 +56,8 @@ import {
   Home,
   Zap,
 } from "lucide-react";
+import { PluginIcon } from "../plugin-icon";
+import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
@@ -66,7 +68,10 @@ const DRAG_OUT_DISTANCE = 16;
  * visible width (it is the @container), not its scrolled content, so a percent
  * width would not work here. Desktop tabs keep their natural width.
  */
-const TAB_MAX_WIDTH = "max-w-[min(16rem,100cqw)] md:max-w-none";
+const TAB_MAX_WIDTH = "max-w-[min(16rem,100cqw)] md:max-w-(--tab-max)";
+
+/** Room a tab needs besides its title: padding, icon and buttons. */
+const TAB_CHROME_PX = 110;
 
 // The old tabs: the open one is darker and underlined in the text color.
 const ACTIVE_TAB =
@@ -151,6 +156,8 @@ export function TabBar({
     null,
   );
   const [renamingTabId, setRenamingTabId] = useState<string | null>(null);
+  const titleMaxPx = tabTitleMaxPx(useTabTitleWidth());
+  const tabMax = titleMaxPx ? `${titleMaxPx + TAB_CHROME_PX}px` : "none";
   const [renameValue, setRenameValue] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
 
@@ -423,12 +430,13 @@ export function TabBar({
                         ? "grabbing"
                         : "grab",
                   userSelect: "none",
+                  ["--tab-max" as string]: tabMax,
                 }}
                 className={`group/tab relative -mb-0.5 flex h-[42px] items-center gap-1.5 rounded-t-[0.625rem] border-x-2 border-t-2 border-border px-3 text-sm transition-colors
                 ${
                   tab.type === "dashboard"
                     ? "shrink-0"
-                    : `${TAB_MAX_WIDTH} min-w-24 md:min-w-[150px] md:max-w-[450px] md:flex-[1_1_150px]`
+                    : `${TAB_MAX_WIDTH} min-w-24 md:min-w-[150px] md:flex-[1_1_150px]`
                 }
                 ${active ? `${ACTIVE_TAB} text-foreground` : `${IDLE_TAB} text-muted-foreground hover:text-foreground`}`}
               >
@@ -499,7 +507,10 @@ export function TabBar({
                           className="flex items-center justify-center size-5 md:size-4 rounded-sm transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
                         >
                           {contribution.icon && (
-                            <contribution.icon className="size-3" />
+                            <PluginIcon
+                              icon={contribution.icon}
+                              className="size-3"
+                            />
                           )}
                         </button>
                       )}
@@ -590,7 +601,10 @@ export function TabBar({
                       </span>
                     )}
                     {tabIcon(tab.type)}
-                    <span className="truncate">
+                    <span
+                      className="truncate"
+                      title={tab.type === "dashboard" ? undefined : tab.label}
+                    >
                       {tab.type === "dashboard"
                         ? t("nav.dashboard")
                         : tab.label}
@@ -735,6 +749,11 @@ export function TabBar({
           return (
             <div
               data-context-menu
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setContextTabId(null);
+                setContextPos(null);
+              }}
               style={{
                 position: "fixed",
                 left: Math.max(4, menuLeft),
@@ -798,7 +817,7 @@ export function TabBar({
                     }}
                   >
                     {contribution.icon && (
-                      <contribution.icon className="size-3" />
+                      <PluginIcon icon={contribution.icon} className="size-3" />
                     )}
                     {t(contribution.titleKey)}
                   </button>

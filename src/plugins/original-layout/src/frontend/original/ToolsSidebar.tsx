@@ -4,6 +4,7 @@ import { rem, useRailItems, type RailItemDef } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { useHiddenRailTabs } from "../sidebar/hidden-rail-tabs";
 import { floatingPanel, outlineButton } from "./styles";
+import { pluginIcon } from "../plugin-icon";
 
 /** Panels that can sit on the right, like the old SSH Tools sidebar. */
 export function useToolPanels(): RailItemDef[] {
@@ -65,7 +66,7 @@ export function ToolsSidebar({
             className="flex shrink-0 gap-1 overflow-x-auto p-2 thin-scrollbar"
           >
             {panels.map((panel) => {
-              const Icon = panel.icon;
+              const Icon = pluginIcon(panel.icon);
               const active = panel.id === view;
               return (
                 <button

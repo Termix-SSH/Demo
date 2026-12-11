@@ -27,6 +27,7 @@ import { HostParentPicker } from "./HostParentPicker";
 import { connectionOriginAppliesTo } from "./HostEditorData";
 import type { HostEditorForm, HostProtocols } from "./HostEditorData";
 import type { HostFormErrors } from "../manage/host-validation";
+import { pluginIcon } from "../plugin-icon";
 
 // Older SDK types do not list aria-label yet; core 26.11.1 reads it.
 const NamedSwitch = FakeSwitch as ComponentType<
@@ -171,7 +172,7 @@ export function HostEditorGeneralTab({
                     icon: <Terminal className="size-4" />,
                   },
                   ...pluginProtocols.map((protocol) => {
-                    const Icon = protocol.icon;
+                    const Icon = pluginIcon(protocol.icon);
                     return {
                       proto: protocol.settingKey,
                       label: t(protocol.titleKey),
@@ -270,7 +271,7 @@ export function HostEditorGeneralTab({
                     icon: <Terminal className="size-4" />,
                   },
                   ...pluginProtocols.map((protocol) => {
-                    const Icon = protocol.icon;
+                    const Icon = pluginIcon(protocol.icon);
                     return {
                       proto: protocol.settingKey,
                       label: t(protocol.titleKey),
@@ -403,6 +404,7 @@ export function HostEditorGeneralTab({
                 ))}
                 <input
                   className="flex-1 min-w-16 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50"
+                  aria-label={t("hosts.addTag")}
                   placeholder={form.tags.length === 0 ? t("hosts.addTag") : ""}
                   value={form.tagInput}
                   onChange={(e) => setField("tagInput", e.target.value)}

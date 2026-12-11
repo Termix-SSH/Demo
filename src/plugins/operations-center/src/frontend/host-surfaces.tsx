@@ -13,7 +13,6 @@ import { Button, StatusDot, ToolbarBand } from "@termix-ssh/plugin-sdk/ui";
 import { ServerCog } from "lucide-react";
 import { getCatalog, type Catalog } from "./api";
 import { useHostAttention } from "./host-attention";
-import { requestSection } from "./host-page-nav";
 import { HostOverview } from "./HostOverview";
 import { appliesTo, hostLabel } from "./hosts";
 
@@ -28,8 +27,10 @@ export function openHostPage(
   host: PluginHostRecord,
   section = "overview",
 ): void {
-  requestSection(host.id, section);
-  shell.openTab(host, HOST_TAB);
+  const requestId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join(
+    ".",
+  );
+  shell.openTab(host, HOST_TAB, { data: { section, requestId } });
 }
 
 function useCatalog(): Catalog | null {

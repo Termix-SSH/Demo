@@ -59,6 +59,7 @@ export function activate(app: TermixApp): void {
     noHostMessageKey: "host.noHost",
     persistent: true,
     ownBackground: true,
+    ...{ reuseByHost: true },
   });
 
   app.registerRailItem({

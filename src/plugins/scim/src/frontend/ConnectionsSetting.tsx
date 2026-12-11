@@ -14,6 +14,7 @@ import {
   SettingRow,
   ToolbarSelect,
   useConfirm,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import { usePluginApi, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import {
@@ -100,8 +101,9 @@ function CopyValue({
           size="sm"
           title={t("setup.copy")}
           onClick={() => {
-            void navigator.clipboard?.writeText(value);
-            toast.success(t("setup.copied"));
+            void copyToClipboard(value).then((ok) => {
+              if (ok) toast.success(t("setup.copied"));
+            });
           }}
         >
           <Copy className="size-3" />

@@ -123,7 +123,7 @@ export function HostCardsView({
         <EmptyState icon={Server} title={t("hostCards.none")} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto thin-scrollbar">
-          <TileWall gridClassName={grid}>
+          <TileWall gridClassName={`${grid} gap-2`}>
             {cards.map(({ host, tiles, worst }) => (
               <HostCard
                 key={host.id}

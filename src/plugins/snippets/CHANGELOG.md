@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3
+
+### Fixed
+
+- Copy buttons work on servers opened over plain HTTP
+
 ## 1.4.2
 
 ### Fixed

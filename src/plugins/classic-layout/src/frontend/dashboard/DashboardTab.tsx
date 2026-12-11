@@ -87,6 +87,7 @@ import {
   StatsStrip,
   type VersionStatus,
 } from "./dashboard-core-cards";
+import { pluginIcon } from "../plugin-icon";
 
 export { HostStatusList as HostStatusCard } from "./dashboard-core-cards";
 
@@ -818,7 +819,7 @@ export function DashboardTab({
     const card = byKey.get(key);
     if (!card) return null;
     const meta = metaFor(card.id);
-    const Icon = meta.icon;
+    const Icon = pluginIcon(meta.icon);
     return (
       <TileFrame
         // Cards on the right, where the side column was, keep its tint.

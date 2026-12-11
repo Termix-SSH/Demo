@@ -939,6 +939,7 @@ export function HostEditor({
                           <HostDefaultBadge settingKey="core.keepaliveInterval" />
                         </label>
                         <Input
+                          aria-label={t("hosts.keepaliveIntervalLabel")}
                           type="number"
                           value={form.keepaliveInterval}
                           onChange={(e) =>
@@ -956,6 +957,7 @@ export function HostEditor({
                           <HostDefaultBadge settingKey="core.keepaliveCountMax" />
                         </label>
                         <Input
+                          aria-label={t("hosts.maxKeepaliveMisses")}
                           type="number"
                           value={form.keepaliveCountMax}
                           onChange={(e) =>

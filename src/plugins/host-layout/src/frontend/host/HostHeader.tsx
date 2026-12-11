@@ -19,6 +19,7 @@ import {
   type Tab,
 } from "@termix-ssh/plugin-sdk/ui";
 import { hostTools, OVERVIEW_TAB, tabsOnHost } from "./host-tools";
+import { pluginIcon } from "../plugin-icon";
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -202,7 +203,7 @@ export function HostHeader({
       >
         {entries.map((entry) => {
           const active = !!entry.tab && entry.tab.id === tabs.activeId;
-          const Icon = entry.icon;
+          const Icon = entry.icon ? pluginIcon(entry.icon) : undefined;
           return (
             <div
               key={entry.key}

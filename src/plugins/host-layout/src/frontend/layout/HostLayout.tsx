@@ -47,6 +47,7 @@ import {
 import { DockPanel } from "../shell/DockPanel";
 import { HostPalette } from "./HostPalette";
 import { PanelDock, useToolItems } from "./panels";
+import { pluginIcon } from "../plugin-icon";
 
 const WIDTH_KEY = "host-layout.treeWidth";
 const DEFAULT_WIDTH = 280;
@@ -296,7 +297,7 @@ export function HostLayout() {
               </p>
             ) : (
               toolItems.map((item) => {
-                const Icon = item.icon;
+                const Icon = pluginIcon(item.icon);
                 return (
                   <DropdownMenuItem
                     key={item.id}

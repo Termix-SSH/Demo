@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- Pick a highlight color for a host from its right-click menu
+
 ## 1.1.1
 
 ### Changed

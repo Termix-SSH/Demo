@@ -23,7 +23,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-02T03:16:10.827Z",
+  "updatedAt": "2026-12-11T12:16:14.656Z",
   "plugins": [
     {
       "id": "acme-ssl",
@@ -534,6 +534,49 @@
       ],
       "gated": [
         {
+          "version": "1.4.6",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.6/ai-1.4.6.tmxplug",
+          "sha256": "2ea49aa090359d23444938993fa32f4591fb90dce51dfee9ec7a0a20dbc07009",
+          "signature": "vjZLcEbpi8E0frfypZweVnJdUnSzi+W6DxDGLfgan/JPC3hJSUfY14PCynOyQjBiyC8bAghHmZ193lk7cTlMDA==",
+          "size": 3761608,
+          "capabilities": [
+            "hosts:read",
+            "hosts:write",
+            "credentials:use",
+            "ssh:connect",
+            "db:own",
+            "secrets:own",
+            "network:outbound",
+            "notify:send",
+            "network:serve",
+            "ui:surface",
+            "users:impersonate",
+            "users:read",
+            "events:core",
+            "process:spawn",
+            "operations:invoke",
+            "network:sockets",
+            "files:own"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-AI/releases/tag/v1.4.6",
+          "notes": "### Fixed\n\n- Exposure history cleanup runs when AI starts so daily restarts do not skip it",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.6/ai-1.4.6.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T05:46:15.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "xAizDR6VOE/mYilsxwxloH0wLXxln4r9gpt1iEVdZPqfEdv2HTz0RUxwENLsiqjtPSMUaS+8NBRgrQcM47cXCA=="
+            }
+          ]
+        },
+        {
           "version": "1.4.5",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.5/ai-1.4.5.tmxplug",
@@ -564,11 +607,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-AI/releases/tag/v1.4.5",
-          "notes": "### Changed\n\n- The assistant's Termix CLI is 1.4.0\n\n### Fixed\n\n- Updated minimatch, glob and the plugin SDK for security advisories",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-AI/releases/download/v1.4.5/ai-1.4.5.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-02T03:13:37.000Z",
+          "notes": "### Changed\n\n- The assistant's Termix CLI is 1.4.0\n\n### Fixed\n\n- Updated minimatch, glob and the plugin SDK for security advisories",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -1285,6 +1328,38 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/download/v1.2.1/audit-tools-1.2.1.tmxplug",
+          "sha256": "dac096f28ff142e46e5cfd46524211df14c4720a73d2cdfa0338312ac963584c",
+          "signature": "4zX34ub0uo9Vj6d2juZda4FYrZCMoea9GRz9plYFcNfGAYXsjhs7Vrj0286ZUw05VGA+1Szv3Hr5rLZK/WaxAg==",
+          "size": 103565,
+          "capabilities": [
+            "audit:read",
+            "network:outbound",
+            "network:serve",
+            "kv:own",
+            "ui:surface",
+            "notify:send"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/tag/v1.2.1",
+          "notes": "### Fixed\n\n- The audit log check only loads for users with export access",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/download/v1.2.1/audit-tools-1.2.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T05:46:17.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "tC6BMvOSP+AHhqkESZQ6Qx/pu934+6bO9P0JrQNkwLDvu3CUX/OiiM4cyFVBfaNVDl0Mqt+uVqu+djlo3O3BDA=="
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/download/v1.2.0/audit-tools-1.2.0.tmxplug",
@@ -1304,11 +1379,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/tag/v1.2.0",
-          "notes": "### Added\n\n- Audit log check: see whether the audit log's hash chain holds, check it now, download its newest hash to keep somewhere else and paste it back later to compare\n- Forwarded entries and NDJSON and CSV exports carry each entry's chain hash, so your SIEM keeps its own copy of the head\n\n### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Needs Termix 26.11.2 or newer\n- Its process stops when it has nothing to watch or run, and Termix starts it again when there is work, which saves memory on Termix 26.11.2 and later",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Audit-Tools/releases/download/v1.2.0/audit-tools-1.2.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T07:02:12.000Z",
+          "notes": "### Added\n\n- Audit log check: see whether the audit log's hash chain holds, check it now, download its newest hash to keep somewhere else and paste it back later to compare\n- Forwarded entries and NDJSON and CSV exports carry each entry's chain hash, so your SIEM keeps its own copy of the head\n\n### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Needs Termix 26.11.2 or newer\n- Its process stops when it has nothing to watch or run, and Termix starts it again when there is work, which saves memory on Termix 26.11.2 and later",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -1634,6 +1709,49 @@
       ],
       "gated": [
         {
+          "version": "1.4.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Automations/releases/download/v1.4.1/automations-1.4.1.tmxplug",
+          "sha256": "96a8a5ecadd6534a2953cf3ea68464d5998834e8c16df29d99eba65872778629",
+          "signature": "vj29CN51e7ofhisqsmlDAszdCskr+NOhayhb8O5l+jFJs049aiV5QdGvfexm2aQ1ApFbNTpNYvtffcsh8WLlCA==",
+          "size": 492456,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "db:own",
+            "events:core",
+            "notify:send",
+            "network:outbound",
+            "network:serve",
+            "settings:read-core",
+            "ui:surface",
+            "users:impersonate",
+            "operations:invoke",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "dependencies": {
+            "snippets": "^1.0.0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Automations/releases/tag/v1.4.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Automations/releases/download/v1.4.1/automations-1.4.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:05:02.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "7jqYtkXv4r2O7vf5LeqL180lvcQuimixBARseUj4AUWKo7DF7QLDTMHIyz7wgdJASDZHBv53W3k++nJyiypJAA=="
+            }
+          ]
+        },
+        {
           "version": "1.4.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Automations/releases/download/v1.4.0/automations-1.4.0.tmxplug",
@@ -1664,11 +1782,11 @@
             "snippets": "^1.0.0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Automations/releases/tag/v1.4.0",
-          "notes": "### Added\n\n- An alert comes in: a trigger that runs when the Alerts plugin gets an alert, picked by category, severity, title and host, so an automation can restart a service when its Uptime monitor goes down (needs Alerts 1.4.0)",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Automations/releases/download/v1.4.0/automations-1.4.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T07:59:08.000Z",
+          "notes": "### Added\n\n- An alert comes in: a trigger that runs when the Alerts plugin gets an alert, picked by category, severity, title and host, so an automation can restart a service when its Uptime monitor goes down (needs Alerts 1.4.0)",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -1794,6 +1912,42 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Backups/releases/download/v1.2.1/backups-1.2.1.tmxplug",
+          "sha256": "3116aac18ecbc4270e8d06e20f121453f3da96ddf1d89ab7888b99a0984deaa4",
+          "signature": "WkgzQ88EDF5oxYhouZtVOGPwMJvDjIFFuBkKd6npA8lYh+TUaScOIYV0O3nqclaC4F51lE7YeLHJ4Y5qEj2oCQ==",
+          "size": 681426,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "db:own",
+            "secrets:own",
+            "notify:send",
+            "users:impersonate",
+            "ui:surface",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Backups/releases/tag/v1.2.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Backups/releases/download/v1.2.1/backups-1.2.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:26:03.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "mDwKqrDT1VC3Qj2C26C31NS/2L56qpC5r+dfvDRp58Z4s3/kVMwnOqsj5p1fdt1PeXkue7CRndMSsTyWoxZBDQ=="
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Backups/releases/download/v1.2.0/backups-1.2.0.tmxplug",
@@ -1817,11 +1971,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Backups/releases/tag/v1.2.0",
-          "notes": "### Added\n\n- MongoDB, Redis and SQL Server backups, next to MySQL, PostgreSQL and SQLite. Pick a saved login from the Databases plugin or type one in\n- Browse all snapshots of a repository, also ones Termix did not make, and restore or download from them on any host you can edit\n- Mirrors: a job can copy each backup to up to 5 more repositories right after it is saved, with the same keep rules\n- Per job alert choices: alert on warnings, alert on every good backup, and which of your alert channels get the job's alerts\n- Retries: a failed backup can be tried again up to 10 times with a wait between tries, and the failure alert waits for the last try\n- Run restic on another host: Termix copies the job's files to it over SSH, so the job's host needs no restic and no access to the repository. Restores onto hosts without restic go the same way\n\n### Fixed\n\n- The plugin no longer lists the homepage widget twice in its features",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Backups/releases/download/v1.2.0/backups-1.2.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T08:11:30.000Z",
+          "notes": "### Added\n\n- MongoDB, Redis and SQL Server backups, next to MySQL, PostgreSQL and SQLite. Pick a saved login from the Databases plugin or type one in\n- Browse all snapshots of a repository, also ones Termix did not make, and restore or download from them on any host you can edit\n- Mirrors: a job can copy each backup to up to 5 more repositories right after it is saved, with the same keep rules\n- Per job alert choices: alert on warnings, alert on every good backup, and which of your alert channels get the job's alerts\n- Retries: a failed backup can be tried again up to 10 times with a wait between tries, and the failure alert waits for the last try\n- Run restic on another host: Termix copies the job's files to it over SSH, so the job's host needs no restic and no access to the repository. Restores onto hosts without restic go the same way\n\n### Fixed\n\n- The plugin no longer lists the homepage widget twice in its features",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -2028,6 +2182,37 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.3.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/download/v1.3.0/classic-layout-1.3.0.tmxplug",
+          "sha256": "b81106744d14a28e28b4b39abd8dabfa892eef520249b24c654d77aa8725dfce",
+          "signature": "auCdZP4vxsll+4i7S6vgrGviZ7ZxFA/xsp5G8htPeJfxkAkocIMe3ZevLYT+iRIpeSzh+M6QlnXfeQO1hnlDCw==",
+          "size": 2413625,
+          "capabilities": [
+            "files:own",
+            "network:serve",
+            "settings:read-core",
+            "ui:layout",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.6.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/tag/v1.3.0",
+          "notes": "### Added\n\n- Tab Title Width setting: long tab titles end in an ellipsis at the chosen width and show in full on hover\n\n### Fixed\n\n- Right clicking a tab menu item closes the menu\n- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout\n- Copy buttons work on servers opened over plain HTTP\n- Profile no longer asks for API keys for users who are not admins\n- Screen readers name the admin switches and the host editor's number and tag fields",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/download/v1.3.0/classic-layout-1.3.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T05:46:19.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "Tjfzc1EJ5chtKGaJgdODrU9MihnQwVcvGaCaNiy7LugBrWwtkQTb0MhZi5q8EdJ1FGIU0ZcTf744Fq0m5MLzBA=="
+            }
+          ]
+        },
+        {
           "version": "1.2.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/download/v1.2.1/classic-layout-1.2.1.tmxplug",
@@ -2046,11 +2231,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/tag/v1.2.1",
-          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Group host click settings and label the desktop connection source\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- Drop a folder onto another folder to nest it, and find the drag toggle next to Sort\n- Hosts stopped pulsing as checking when host status checks are turned off\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Classic-Layout/releases/download/v1.2.1/classic-layout-1.2.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:36:30.000Z",
+          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Group host click settings and label the desktop connection source\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- Drop a folder onto another folder to nest it, and find the drag toggle next to Sort\n- Hosts stopped pulsing as checking when host status checks are turned off\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -2603,6 +2788,39 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.3.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/download/v1.3.0/credential-tools-1.3.0.tmxplug",
+          "sha256": "455b18d57f5095b37e663ec0a649b77728d158867e05020b5c7bc1abe99fcd7a",
+          "signature": "t3+oWchrWyQcQgNI9xzGb9WHjk+1LbRw0VOXqwxWicLwMswjDZJyWqnmakD7/yj9AVYxnjbfcLkoWMgvhwXmAA==",
+          "size": 67155,
+          "capabilities": [
+            "network:serve",
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "ui:surface",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/tag/v1.3.0",
+          "notes": "### Added\n\n- Generate RSA 3072 and RSA 4096 SSH keys\n\n### Fixed\n\n- Deploy key to host opens its dialog again instead of doing nothing",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/download/v1.3.0/credential-tools-1.3.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:04:28.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "woX7tNI6Dw7sLqAOzgTuLoyLxpfEiKo2oIbAOtw+Y+JU5eNQSr+y8Djv+awG1AaYnrcLHYX65aBoIWJxebnkAw=="
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/download/v1.2.0/credential-tools-1.2.0.tmxplug",
@@ -2623,11 +2841,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/tag/v1.2.0",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Form fields use the same background as the rest of Termix",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Credential-Tools/releases/download/v1.2.0/credential-tools-1.2.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:28:44.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Form fields use the same background as the rest of Termix",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -3239,6 +3457,42 @@
       ],
       "gated": [
         {
+          "version": "1.5.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Docker/releases/download/v1.5.0/docker-1.5.0.tmxplug",
+          "sha256": "62bf9fd75b69c77bc735cec9ecc1e912cf9ee5ba073faaa294412ff2fcccf2ae",
+          "signature": "rwR9N+HuCY8G5W03gHS9jZKtxNCoamM5ke4CvSE+RmU0ykOlLou2vxeP235oRVikPq2HvhLvmpr3uzbgRd6lAw==",
+          "size": 1305223,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "ui:surface",
+            "events:core",
+            "kv:own",
+            "notify:send",
+            "users:impersonate",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Docker/releases/tag/v1.5.0",
+          "notes": "### Added\n\n- A CLI path per host, for hosts where docker is not on the PATH like QNAP Container Station\n- Run Docker directly, with sudo and the host's saved Sudo Password, or with passwordless sudo, per host",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Docker/releases/download/v1.5.0/docker-1.5.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:33:03.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "zK9TiSmPtKPT9EkS9S6lyP4sVIYQawvcNLLTtcS2TIQrSr6rfLmKLr5+35N2cs84yGxHCNSNp9SZ7l6wU2h3Cw=="
+            }
+          ]
+        },
+        {
           "version": "1.4.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Docker/releases/download/v1.4.0/docker-1.4.0.tmxplug",
@@ -3262,11 +3516,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Docker/releases/tag/v1.4.0",
-          "notes": "### Added\n\n- Images, Volumes and Networks views next to Containers. List, inspect and remove each, pull images, create volumes and networks, and remove everything unused in one go\n- Pull, remove and clean up actions for Operations Center, Automations and the assistant\n- Containers show under their host in layouts with a host tree, like Host Layout, and open in the Docker tab",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Docker/releases/download/v1.4.0/docker-1.4.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T08:18:30.000Z",
+          "notes": "### Added\n\n- Images, Volumes and Networks views next to Containers. List, inspect and remove each, pull images, create volumes and networks, and remove everything unused in one go\n- Pull, remove and clean up actions for Operations Center, Automations and the assistant\n- Containers show under their host in layouts with a host tree, like Host Layout, and open in the Docker tab",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -3662,6 +3916,46 @@
       ],
       "gated": [
         {
+          "version": "1.5.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/download/v1.5.0/file-manager-1.5.0.tmxplug",
+          "sha256": "3d2523f38a985a2f741b87f2980e281fb445e05a815c25e32b9c838a49d81171",
+          "signature": "U0kzFLN0yBoUmIAIvK+IHomp1YGKLv+iGDXOP9mMRXyJHY7MG+cufqhfZSUgYJcSoZSnNfZmxiJ2WfiFRI5lDw==",
+          "size": 8927780,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "events:core",
+            "kv:own",
+            "files:own",
+            "users:impersonate",
+            "desktop:local",
+            "operations:provide",
+            "network:sockets"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.3-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/tag/v1.5.0",
+          "notes": "### Added\n\n- A setting to open the file editor maximized\n\n### Changed\n\n- A new files tab opens your login's home folder when the host has no default path. A default path of / saved by older versions counts as none, so those hosts open home too\n\n### Fixed\n\n- The files panel beside a terminal follows the terminal folder and syncs to it again, and its cd button types into the terminal. Following needs Termix 26.12.1\n- Open in external editor shows again in the desktop app. Picking a different editor is only offered where the app's file dialog is available; otherwise the file opens with its default app\n- Links to folders show as folders in the list and the folder tree, open under their own path, and the tree keeps following when you go deeper. A link to a file shows the size of that file\n- Folders can be downloaded in the browser and the files panel too, as a zip (or tar.gz when the host has no zip) made on the fly, so nothing is written on the server. A host with neither says so\n- A folder that can't be listed shows why in place of the files instead of looking empty, also on the first folder after connecting\n- Copies between hosts of big files no longer fail after about half a minute with \"This plugin call has no valid actor\"\n- Saving a file you can write but don't own no longer logs a permission error each time\n- Host activity for the file manager is recorded again after connecting\n- Rename notifications show the item type\n- File operations use the paths shown by SFTP on servers with a virtual home folder",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/download/v1.5.0/file-manager-1.5.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:13:06.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "WR2O1M13jZ2JWjE29eHhIhIgWSGN/k6jHTn87ElNvz46+i98LG0fpSGqiESoVOxx1eCrxd8bSxR5PvHGpOlNCw=="
+            }
+          ]
+        },
+        {
           "version": "1.4.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/download/v1.4.0/file-manager-1.4.0.tmxplug",
@@ -3689,11 +3983,11 @@
             "termix": ">=26.11.3-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/tag/v1.4.0",
-          "notes": "### Added\n\n- Assistant and MCP actions to read and write text files on a host\n- A Properties window with file details and folder sizes\n\n### Changed\n\n- Downloads go straight from the server to your browser, so the save dialog shows at once and big files never have to fit in memory first. Needs Termix 26.12.0\n\n### Fixed\n\n- File Manager connections were missing from recent host activity\n- Copy to host and other transfers show their progress and errors again, instead of failing without a word\n- File uploads fall back to SSH when the host's SFTP server is missing and exits with code 127\n- Desktop app: download remote folders from the File Manager context menu, including nested files and empty folders\n- Archive creation explains missing tools and permission failures on the remote host",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-File-Manager/releases/download/v1.4.0/file-manager-1.4.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:35:56.000Z",
+          "notes": "### Added\n\n- Assistant and MCP actions to read and write text files on a host\n- A Properties window with file details and folder sizes\n\n### Changed\n\n- Downloads go straight from the server to your browser, so the save dialog shows at once and big files never have to fit in memory first. Needs Termix 26.12.0\n\n### Fixed\n\n- File Manager connections were missing from recent host activity\n- Copy to host and other transfers show their progress and errors again, instead of failing without a word\n- File uploads fall back to SSH when the host's SFTP server is missing and exits with code 127\n- Desktop app: download remote folders from the File Manager context menu, including nested files and empty folders\n- Archive creation explains missing tools and permission failures on the remote host",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -4596,6 +4890,38 @@
       ],
       "gated": [
         {
+          "version": "1.2.4",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.4/homepage-1.2.4.tmxplug",
+          "sha256": "58a326200b30aafc8bd2bea723b8cd7fa2eebb94289be3a1461143124e26221d",
+          "signature": "lebzJQDpKyuf9uQkPRO1cY0p1GHcLuMaV6e5koLCid6oSoEMVDEnYC3IrbGuaDxDQb6DJVGIz0XFPzy78bMwCA==",
+          "size": 427599,
+          "capabilities": [
+            "db:own",
+            "desktop:window",
+            "hosts:activity-provide",
+            "network:serve",
+            "network:outbound",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Homepage/releases/tag/v1.2.4",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.4/homepage-1.2.4.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:25:59.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "V7CeFuM9djVPVpMw5XWjnFEDhd5dffYM760T7XDzt7o0s1st8twUVD2VFoDTbyy9rZzrgEGp1SsElatuMsCcAw=="
+            }
+          ]
+        },
+        {
           "version": "1.2.3",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.3/homepage-1.2.3.tmxplug",
@@ -4615,11 +4941,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Homepage/releases/tag/v1.2.3",
-          "notes": "### Fixed\n\n- Keep the Customize controls visible above widget content",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Homepage/releases/download/v1.2.3/homepage-1.2.3.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:29:30.000Z",
+          "notes": "### Fixed\n\n- Keep the Customize controls visible above widget content",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -4773,6 +5099,34 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.0.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.2/host-layout-1.0.2.tmxplug",
+          "sha256": "28d4f3dfc8603c1d2501f3723790ddf919ba55a4a4f45c8979a32d412ce54262",
+          "signature": "tqY+4vh/FofxBUnYhtBYHxvutMUKcW+z0nvrFqj3KiDxEsc5A1AwfJkzLMAYejLgCs9RD5yF1JGnwLFx+u4mDQ==",
+          "size": 2243879,
+          "capabilities": [
+            "ui:layout",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.9.0",
+            "termix": ">=26.11.3-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/tag/v1.0.2",
+          "notes": "### Fixed\n\n- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout\n- Copy buttons work on servers opened over plain HTTP\n- Profile no longer asks for API keys for users who are not admins\n- Screen readers name the admin switches and the host editor's number and tag fields",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.2/host-layout-1.0.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:39:27.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "QhPadctiyuLh+imT7LQdlDrTV57BoJFcfOYR0/uPTSHQ8xjcBZUn4E9pqEEFRpyQ+sBP6lPagJroJnH6uxBoAg=="
+            }
+          ]
+        },
+        {
           "version": "1.0.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.1/host-layout-1.0.1.tmxplug",
@@ -4788,11 +5142,11 @@
             "termix": ">=26.11.3-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/tag/v1.0.1",
-          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Host-Layout/releases/download/v1.0.1/host-layout-1.0.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:35:25.000Z",
+          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -4997,6 +5351,43 @@
       ],
       "gated": [
         {
+          "version": "1.6.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/download/v1.6.1/host-metrics-1.6.1.tmxplug",
+          "sha256": "d39911ceffb941e337c32ea953ae32c6c5ea262a049f4006bf4d9b44f7c7cd3c",
+          "signature": "njMAyDzZGjuNhGhPcA8+JL6i1Q1W1yQgbDhUoYh/t4mD8SbVc8kz7b+7bVOcN+1Kx2mwmb/5/pd3u8HLo2CNBA==",
+          "size": 929810,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "events:core",
+            "users:impersonate",
+            "notify:send",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.12.0-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/tag/v1.6.1",
+          "notes": "### Fixed\n\n- Refresh uptime and hardware details when reconnecting to a host\n- Show metrics right after you trust a new host's key in the terminal, instead of retrying until it gives up",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/download/v1.6.1/host-metrics-1.6.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:26:08.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "xC3SfbTNZvH4Ir8HUTmlTmaNiamfZcw6xU/FIVXszZHEXZcTD0XaoEFO1m/v2n33U2yEnRgpB9ZLKXaskvZOCg=="
+            }
+          ]
+        },
+        {
           "version": "1.6.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/download/v1.6.0/host-metrics-1.6.0.tmxplug",
@@ -5021,11 +5412,11 @@
             "termix": ">=26.12.0-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/tag/v1.6.0",
-          "notes": "### Added\n\n- Use a 24-hour clock by default in charts and recent logins, with a 12-hour option\n\n### Fixed\n\n- No longer starts every 10 minutes on an idle server just to clean up\n- Live updates on a macOS host now back off instead of polling and starting new streams forever",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Host-Metrics/releases/download/v1.6.0/host-metrics-1.6.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:34:17.000Z",
+          "notes": "### Added\n\n- Use a 24-hour clock by default in charts and recent logins, with a 12-hour option\n\n### Fixed\n\n- No longer starts every 10 minutes on an idle server just to clean up\n- Live updates on a macOS host now back off instead of polling and starting new streams forever",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -5625,6 +6016,43 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.3.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/download/v1.3.1/import-export-1.3.1.tmxplug",
+          "sha256": "db1b80aafa7d64eafa3207e49ea8f83250d509c860ee9b3ce442d31523d455c6",
+          "signature": "FghZwR64R5VIBgaOxnItMdCDBMSK4lWQa4uPqn6dwlmtKJmQrEGYmZvdrn8Epk27MIt9h9tshKx2LHlX34dlAA==",
+          "size": 416260,
+          "capabilities": [
+            "network:serve",
+            "hosts:read",
+            "hosts:write",
+            "hosts:export",
+            "credentials:write",
+            "ui:surface",
+            "operations:provide",
+            "kv:own",
+            "secrets:own",
+            "notify:send",
+            "users:impersonate"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/tag/v1.3.1",
+          "notes": "### Fixed\n\n- When hosts fail to import, the message says why instead of only how many\n- Importing a file exported without credentials keeps every host that signs in with a password or key (needs Termix 26.12.1)\n- The JSON and SSH config import views have a Cancel button to go back without picking a file",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/download/v1.3.1/import-export-1.3.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T06:51:30.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "WGLFB3hhwq4A0DpUjToKoJ2MIBOvI+O0UgjZBS3A8rsI7pdwew9jH5q3qyI4a18vl/PUvW6moFMq9QlGXVH/Bw=="
+            }
+          ]
+        },
+        {
           "version": "1.3.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/download/v1.3.0/import-export-1.3.0.tmxplug",
@@ -5649,11 +6077,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/tag/v1.3.0",
-          "notes": "### Added\n\n- Import from another app: hosts from Termius or another CSV, MobaXterm, PuTTY, SecureCRT and mRemoteNG, with their folders, RDP and VNC hosts and saved mRemoteNG passwords. You see what was found before anything is added\n- Back up to object storage: your hosts with their passwords and keys, locked with a passphrase, go to an S3 or other bucket every day, every week or when you press Back up now. Old backups are removed past the number to keep, and any backup can be restored from the same screen. Needs the Object Storage plugin 1.2.0\n\n### Fixed\n\n- The Import / Export menu and its views work again on Termix 26.11.2 and later instead of showing an error (needs Classic Layout 1.2.0). Importing a JSON or SSH config file now opens a view with a Pick file button, and Download Sample sits there too",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Import-Export/releases/download/v1.3.0/import-export-1.3.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T08:08:57.000Z",
+          "notes": "### Added\n\n- Import from another app: hosts from Termius or another CSV, MobaXterm, PuTTY, SecureCRT and mRemoteNG, with their folders, RDP and VNC hosts and saved mRemoteNG passwords. You see what was found before anything is added\n- Back up to object storage: your hosts with their passwords and keys, locked with a passphrase, go to an S3 or other bucket every day, every week or when you press Back up now. Old backups are removed past the number to keep, and any backup can be restored from the same screen. Needs the Object Storage plugin 1.2.0\n\n### Fixed\n\n- The Import / Export menu and its views work again on Termix 26.11.2 and later instead of showing an error (needs Classic Layout 1.2.0). Importing a JSON or SSH config file now opens a view with a Pick file button, and Download Sample sits there too",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -5922,6 +6350,42 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/download/v1.2.1/kubernetes-1.2.1.tmxplug",
+          "sha256": "a3db25fdb3d4d8fa0ad578ff6f030779b96831a8ff7ca5a80e17206e67ef8f92",
+          "signature": "8emASG2vehsUbbMYTovKWMPsUTeADYgcn750DVqGjV+yW4D/3+2LDoTsHSzaI4nz4io4cjhVRpLo1zgBu25XAA==",
+          "size": 1342379,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "ui:surface",
+            "events:core",
+            "kv:own",
+            "notify:send",
+            "users:impersonate",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/tag/v1.2.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/download/v1.2.1/kubernetes-1.2.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:26:07.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "9MketQ7DNhPWMq+jYNk8rKAaK5hYNtFQB9VjZ+ggMdcAuMVuzF8qJ5Co8MQn+1biISArSTCbPtzMtk8zRt95Ag=="
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/download/v1.2.0/kubernetes-1.2.0.tmxplug",
@@ -5945,11 +6409,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/tag/v1.2.0",
-          "notes": "### Added\n\n- Custom resources: pick any CRD in the cluster to list its objects with their status, view and edit their YAML, and delete them\n- Port forwards: forward a pod, service or deployment port to the host from its row, see which forwards run, copy their address and stop them. Forwards keep running in the background on the host",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Kubernetes/releases/download/v1.2.0/kubernetes-1.2.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T08:20:50.000Z",
+          "notes": "### Added\n\n- Custom resources: pick any CRD in the cluster to list its objects with their status, view and edit their YAML, and delete them\n- Port forwards: forward a pod, service or deployment port to the host from its row, see which forwards run, copy their address and stop them. Forwards keep running in the background on the host",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -6285,6 +6749,42 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.3.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/download/v1.3.1/log-search-1.3.1.tmxplug",
+          "sha256": "8bbf965de0cddcba446ce89478ea4ad110242a653833fc3492bdd261fc0059b1",
+          "signature": "2nVJUn0kRIaVeQ/bgPIE7FMPE4lLC/lrgfXTzIwvxNP5Ol9kpr35qACXCINzF4MoztUdQCupy5zr64M7K/wRBw==",
+          "size": 238835,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "network:serve",
+            "ui:surface",
+            "operations:provide",
+            "db:own",
+            "notify:send",
+            "users:impersonate"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/tag/v1.3.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/download/v1.3.1/log-search-1.3.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:34:06.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "3Fny1RCnElM5Taj1+k62RXHX2gJYFG/qBz30/7CIgAzztNwP3w2S2M2SFRyXj/FDalKgaRnNOQT5LgS9s1qSAQ=="
+            }
+          ]
+        },
+        {
           "version": "1.3.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/download/v1.3.0/log-search-1.3.0.tmxplug",
@@ -6308,11 +6808,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/tag/v1.3.0",
-          "notes": "### Added\n\n- Stop a running search with the Stop button",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Log-Search/releases/download/v1.3.0/log-search-1.3.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T20:11:05.000Z",
+          "notes": "### Added\n\n- Stop a running search with the Stop button",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -6813,6 +7313,36 @@
       ],
       "gated": [
         {
+          "version": "1.2.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/download/v1.2.0/network-topology-1.2.0.tmxplug",
+          "sha256": "6a1aaa1367467191d9a06bdf0f41f7523e3354f92b15073c83ec23643cca0855",
+          "signature": "CvSErr/1FJv9R3ihLE2LkHXYJYFNRs/OyRm2jWTZzNG2I998nfyw0Jzr6jeCTeO+a8LmAw/9fBRsKJjt30ERDg==",
+          "size": 793258,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/tag/v1.2.0",
+          "notes": "### Added\n\n- Pick a highlight color for a host from its right-click menu",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/download/v1.2.0/network-topology-1.2.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:34:06.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "XXRQv+QJWHYIVWUDGOkUJ7i/u2khbZIggxunLDtNR0CUaNnfZBQlKc8IzR4neotHctheH3Li5r8k5PA1DiaTCg=="
+            }
+          ]
+        },
+        {
           "version": "1.1.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/download/v1.1.1/network-topology-1.1.1.tmxplug",
@@ -6830,11 +7360,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/tag/v1.1.1",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n\n### Fixed\n\n- The API docs list the path parameters and answers of every route",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Network-Topology/releases/download/v1.1.1/network-topology-1.1.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:30:20.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n\n### Fixed\n\n- The API docs list the path parameters and answers of every route",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -6898,6 +7428,38 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.1.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Notes/releases/download/v1.1.1/notes-1.1.1.tmxplug",
+          "sha256": "77f0d0a51798a7c99826b38a88d4977acd1afef703422b9ab23edb56494418bf",
+          "signature": "eHQDrhQCP5T/tQKulN+M3sn2GdK8aKHCgZiUP+3WGYpbDtry8VH1qhQP4uQ1uN4wSYmyZ2zC6KFwuVN9mGQhDQ==",
+          "size": 493522,
+          "capabilities": [
+            "hosts:read",
+            "events:core",
+            "network:serve",
+            "ui:surface",
+            "db:own",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Notes/releases/tag/v1.1.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Notes/releases/download/v1.1.1/notes-1.1.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:34:03.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "7S2MAeChgX8WB7G16dGBbS7fwpdtrBeAN/gAgd1LdomfGjU6XqbPTtzoBFZRzafgtWb4BPnis3ZGaIGkMy8FDg=="
+            }
+          ]
+        },
+        {
           "version": "1.1.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Notes/releases/download/v1.1.0/notes-1.1.0.tmxplug",
@@ -6917,11 +7479,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Notes/releases/tag/v1.1.0",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Notes/releases/download/v1.1.0/notes-1.1.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:28:51.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -7126,6 +7688,42 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/download/v1.2.1/operations-center-1.2.1.tmxplug",
+          "sha256": "0aae1fd6066895443d68cabaa485bd973379d5b5e8d458d0f8e5fec7a3db6c01",
+          "signature": "GBGpoYYg7n15S0IWdodWJjd2MEgYuN5N9sUsTl0ywNojTpn+KTB5Y3peCEXmXQIids1sNEqK82YKYJJUKzi5CA==",
+          "size": 584058,
+          "capabilities": [
+            "db:own",
+            "hosts:read",
+            "kv:own",
+            "network:serve",
+            "notify:send",
+            "operations:approve",
+            "operations:invoke",
+            "secrets:own",
+            "ui:surface",
+            "users:impersonate"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.12.1-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/tag/v1.2.1",
+          "notes": "### Fixed\n\n- Opening a tool from a host row shows that tool on the host page\n- Clickable host cards have space between them",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/download/v1.2.1/operations-center-1.2.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T10:44:27.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "e28/gOMygTJxK0+MBjTtR+OQLEdifguimE9uGTXtauNHKDtPDBmtkBVOIBu5HT99bTGyDjG01GyImqJN5AMfDA=="
+            }
+          ]
+        },
+        {
           "version": "1.2.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/download/v1.2.0/operations-center-1.2.0.tmxplug",
@@ -7149,11 +7747,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/tag/v1.2.0",
-          "notes": "### Added\n\n- Connect AI page: make a key for Claude Code, Codex or Cursor, held to the hosts you pick, and copy the setup to paste. Needs Termix 26.12.0\n\n### Changed\n\n- The MCP server is off until an admin turns on Connect AI tools in settings",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Operations-Center/releases/download/v1.2.0/operations-center-1.2.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:52:52.000Z",
+          "notes": "### Added\n\n- Connect AI page: make a key for Claude Code, Codex or Cursor, held to the hosts you pick, and copy the setup to paste. Needs Termix 26.12.0\n\n### Changed\n\n- The MCP server is off until an admin turns on Connect AI tools in settings",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -7484,6 +8082,35 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.1.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/download/v1.1.0/original-layout-1.1.0.tmxplug",
+          "sha256": "3fbb0be5d2a3164609d08dc537b243a7bd165c703df64b8d9b7562307b6303b2",
+          "signature": "xD5piwrmZy7IzJRAfH038DGj9QUcAGAnUJ96kEiqt12+UIrd3MtwOv8KYcg5SAaRCypwoY4ZXSI9F6XlpZtqCA==",
+          "size": 2307279,
+          "capabilities": [
+            "ui:layout",
+            "ui:surface",
+            "ui:theme"
+          ],
+          "engine": {
+            "api": "^2.6.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/tag/v1.1.0",
+          "notes": "### Added\n\n- Tab Title Width setting: long tab titles end in an ellipsis at the chosen width and show in full on hover\n\n### Fixed\n\n- Right clicking a tab menu item closes the menu\n- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout\n- Copy buttons work on servers opened over plain HTTP\n- Profile no longer asks for API keys for users who are not admins\n- Screen readers name the admin switches and the host editor's number and tag fields",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/download/v1.1.0/original-layout-1.1.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T07:48:44.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "uQu+O8Raml4jtjtVr9y4/0ETCVdCLZvjBLEbWDFaSowNEUqjwWArxcZGymMyeJTzhAeEZs33NISrur6GWNKkDw=="
+            }
+          ]
+        },
+        {
           "version": "1.0.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/download/v1.0.1/original-layout-1.0.1.tmxplug",
@@ -7500,11 +8127,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/tag/v1.0.1",
-          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Group host click settings and label the desktop connection source\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- Drop a folder onto another folder to nest it, and find the drag toggle next to Sort\n- Hosts stopped pulsing as checking when host status checks are turned off\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Original-Layout/releases/download/v1.0.1/original-layout-1.0.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:35:29.000Z",
+          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Group host click settings and label the desktop connection source\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- Drop a folder onto another folder to nest it, and find the drag toggle next to Sort\n- Hosts stopped pulsing as checking when host status checks are turned off\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -8207,6 +8834,44 @@
       ],
       "gated": [
         {
+          "version": "1.5.0",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/download/v1.5.0/proxmox-1.5.0.tmxplug",
+          "sha256": "2449133be4a2315ae99d14a17861e1acd1f9f83ccb74739ce5ca2e49be660664",
+          "signature": "K/XbTMnLW1yGDq7kFGjWsE7DrfdrjiA69vI8R+/+5HmGlmvkd2u+5lE2LqV1TZHHnPwR8vdN/cFt9FDIfVjvCA==",
+          "size": 1261888,
+          "capabilities": [
+            "hosts:read",
+            "hosts:write",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "kv:own",
+            "notify:send",
+            "users:impersonate",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.12.1-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/tag/v1.5.0",
+          "notes": "### Added\n\n- Nest guests under their node: import and Auto sync put each guest under the host of the node it runs on and move it when it migrates",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/download/v1.5.0/proxmox-1.5.0.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:31:28.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "M90zolUlq1u1dNWj2gmxFTsHZqBoxPgo78McSE4WwZ48r1KQIwJMGROtgRWfJ3JB62L/oIebSNTqL9mfFXUDBg=="
+            }
+          ]
+        },
+        {
           "version": "1.4.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/download/v1.4.1/proxmox-1.4.1.tmxplug",
@@ -8232,11 +8897,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/tag/v1.4.1",
-          "notes": "### Added\n\n- Discovered guests link to hosts you already have with the same address or name, instead of making a copy\n\n### Fixed\n\n- Avoid rewriting hosts during Proxmox auto-sync when discovery finds no changes\n- Let guest consoles fill the available height",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Proxmox/releases/download/v1.4.1/proxmox-1.4.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:33:38.000Z",
+          "notes": "### Added\n\n- Discovered guests link to hosts you already have with the same address or name, instead of making a copy\n\n### Fixed\n\n- Avoid rewriting hosts during Proxmox auto-sync when discovery finds no changes\n- Let guest consoles fill the available height",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -8515,6 +9180,43 @@
       ],
       "gated": [
         {
+          "version": "1.4.5",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/download/v1.4.5/remote-desktop-1.4.5.tmxplug",
+          "sha256": "ffe21b548c45912b15a37edb334cca88927fc8745417c3d3f7be37d872544773",
+          "signature": "K/ipUMekcitE6dgpDwm08jUmHFQ9HR315aBMYxDItIrEVK8eMyQtTnBVemmBo2FOm/1sMrF499X2Secp2vXsBQ==",
+          "size": 4844297,
+          "capabilities": [
+            "hosts:read",
+            "credentials:read",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "desktop:local",
+            "ui:surface",
+            "users:impersonate",
+            "operations:provide",
+            "network:sockets",
+            "files:own"
+          ],
+          "engine": {
+            "api": "^2.3.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/tag/v1.4.5",
+          "notes": "### Fixed\n\n- Default desktop connections keep working when the built in engine can only open a local display\n- Apple Remote Desktop shows the server cursor with a dot while no cursor is available\n- Switching back to a RustDesk monitor resumes its picture\n- Paste from the toolbar works on servers opened over plain HTTP\n- The Drive files panel lists folders and downloads files with your own guacd",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/download/v1.4.5/remote-desktop-1.4.5.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:31:25.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "i8mbtc5MkhvDpuHygVIHA2A9xS725yysf+8F6qowRT4RARW5ZHlJkKoORVA0omtSokZKCQW6VLI2i+hJlSxsDg=="
+            }
+          ]
+        },
+        {
           "version": "1.4.4",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/download/v1.4.4/remote-desktop-1.4.4.tmxplug",
@@ -8539,11 +9241,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/tag/v1.4.4",
-          "notes": "### Added\n\n- Paste clipboard text from the session toolbar or with Shift+Insert\n\n### Fixed\n\n- Moonlight tab loads its stream page through Termix again instead of failing with a 401\n- Setup no longer asks for guacd when remote desktop runs built in, for example with REMOTE_DESKTOP_ENGINE=builtin\n- The RustDesk setting for unencrypted direct connections is saved with the host\n- RDP uses even monitor widths within the protocol's display size limits",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Remote-Desktop/releases/download/v1.4.4/remote-desktop-1.4.4.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:34:09.000Z",
+          "notes": "### Added\n\n- Paste clipboard text from the session toolbar or with Shift+Insert\n\n### Fixed\n\n- Moonlight tab loads its stream page through Termix again instead of failing with a 401\n- Setup no longer asks for guacd when remote desktop runs built in, for example with REMOTE_DESKTOP_ENGINE=builtin\n- The RustDesk setting for unencrypted direct connections is saved with the host\n- RDP uses even monitor widths within the protocol's display size limits",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -8847,6 +9549,43 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/download/v1.2.2/reverse-proxy-1.2.2.tmxplug",
+          "sha256": "0aa796295955ee30d5b41f4ff1828c64367533d5a69892a2036d06029ed5052b",
+          "signature": "irEhzQJnivn9rkTeBhtqkiaNb1DdQIfEyA8lYf+0jBZ3xUFUJvcbfDfDQkXvGtCfOmGa6EDeF/OyDR935uftAQ==",
+          "size": 1176233,
+          "capabilities": [
+            "hosts:read",
+            "db:own",
+            "network:serve",
+            "network:outbound",
+            "network:sockets",
+            "secrets:own",
+            "kv:own",
+            "notify:send",
+            "users:impersonate",
+            "ui:surface",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/tag/v1.2.2",
+          "notes": "### Fixed\n\n- Phone keyboards no longer start the username on the route sign in page with a capital letter",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/download/v1.2.2/reverse-proxy-1.2.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:31:24.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "VhiNtAPqe6+bYH3GIDFQBO7B9MfJ/5RJ5cOetMeBAsttekNj9yqV0RbDyG6YSWcrW0IYNNbdfMOqpvOiUzOoCw=="
+            }
+          ]
+        },
+        {
           "version": "1.2.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/download/v1.2.1/reverse-proxy-1.2.1.tmxplug",
@@ -8871,11 +9610,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/tag/v1.2.1",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later. It asks for the new Open its own network connections permission, which its listeners need\n\n### Fixed\n\n- Updated node-forge and follow-redirects to releases with security fixes\n- After signing in to a route, the browser always stays on that route's site",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Reverse-Proxy/releases/download/v1.2.1/reverse-proxy-1.2.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:29:14.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later. It asks for the new Open its own network connections permission, which its listeners need\n\n### Fixed\n\n- Updated node-forge and follow-redirects to releases with security fixes\n- After signing in to a route, the browser always stays on that route's site",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -9175,6 +9914,7 @@
       "category": "Access & Security",
       "repository": "https://github.com/Termix-SSH/Plugin-SCIM",
       "icon": "UserCog",
+      "video": "https://www.youtube.com/watch?v=k3doSRMrRQw",
       "features": [
         "SCIM 2.0 server for Entra ID, Okta, JumpCloud, OneLogin, Authentik and others",
         "Create, update, turn off and remove accounts from your identity provider",
@@ -9188,9 +9928,39 @@
         "permissions",
         "settings"
       ],
-      "video": "https://www.youtube.com/watch?v=k3doSRMrRQw",
       "versions": [],
       "gated": [
+        {
+          "version": "1.0.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-SCIM/releases/download/v1.0.1/scim-1.0.1.tmxplug",
+          "sha256": "c0b4ba3a2682e6d218bb0c39498e0a329d46d188d0c30b3bf0831aa67bc1a4b5",
+          "signature": "13XQK2B0SC71hqfmzkMn3X51G+QQ+kmunuLgfIyZ8reXJR/E+JWdvlFK/9Zs/50LxmFWfnVGI2uwF/bkc5BeDg==",
+          "size": 195805,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "users:read",
+            "users:write"
+          ],
+          "engine": {
+            "api": "^2.9.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-SCIM/releases/tag/v1.0.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-SCIM/releases/download/v1.0.1/scim-1.0.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:44:37.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "LtihEH1QvtQIaX8go9CEZ1hSQWaYX5xR4zgNrtMSbBEcFShbIxoETa7qI3mMwOO4pzMoB/3qHzAOLIOiyrshDg=="
+            }
+          ]
+        },
         {
           "version": "1.0.0",
           "api": "2",
@@ -9210,11 +9980,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-SCIM/releases/tag/v1.0.0",
-          "notes": "### Added\n\n- SCIM 2.0 server so an identity provider like Entra ID or Okta can create, update, turn off and remove Termix accounts\n- More than one identity provider, each with its own URL and token\n- Map pushed groups to Termix roles, plus default roles for every user\n- Optional mapping of a group to the admin role\n- Choose whether a deleted user is turned off or deleted\n- Optional take over of existing accounts with the same username or email, never admins\n- New accounts link to their SSO or LDAP sign in by email\n- Recent changes per connection on the settings page",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-SCIM/releases/download/v1.0.0/scim-1.0.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T07:40:40.000Z",
+          "notes": "### Added\n\n- SCIM 2.0 server so an identity provider like Entra ID or Okta can create, update, turn off and remove Termix accounts\n- More than one identity provider, each with its own URL and token\n- Map pushed groups to Termix roles, plus default roles for every user\n- Optional mapping of a group to the admin role\n- Choose whether a deleted user is turned off or deleted\n- Optional take over of existing accounts with the same username or email, never admins\n- New accounts link to their SSO or LDAP sign in by email\n- Recent changes per connection on the settings page",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -10356,6 +11126,42 @@
       ],
       "gated": [
         {
+          "version": "1.2.3",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/download/v1.2.3/session-sharing-1.2.3.tmxplug",
+          "sha256": "cd45d106edb20bb83232f879cf65ac1f2293229c0cce7496a31870644a7a8cf0",
+          "signature": "4bRakSbFbWZ+8axPOpZpZ8nmL6KTeggh3r8A4LETYk/GKewj6ivxvvtS4FZkRFPlrTN91KhUZW91SEnSclOHBw==",
+          "size": 1777836,
+          "capabilities": [
+            "hosts:read",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "users:impersonate",
+            "db:core-refs",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "dependencies": {
+            "ssh-terminal": "^1.0.0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/tag/v1.2.3",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/download/v1.2.3/session-sharing-1.2.3.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:50:59.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "NVKKhRHO8FB0WkL34Q0gD291ya7gGRNjMQP0plI6j4jDqCtDGnIz2kBgZa7oEuNFu096kHYAUs/3cqWmBLMKBg=="
+            }
+          ]
+        },
+        {
           "version": "1.2.2",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/download/v1.2.2/session-sharing-1.2.2.tmxplug",
@@ -10379,11 +11185,11 @@
             "ssh-terminal": "^1.0.0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/tag/v1.2.2",
-          "notes": "### Changed\n\n- Sharing opens as a panel beside the terminal or remote desktop instead of a window over the whole screen (needs SSH Terminal 1.4.2 or Remote Desktop 1.4.3)\n\n### Fixed\n\n- Sharing a terminal works again: the Create link button no longer stays greyed out\n- Share links open again, and people without an account see the shared terminal (needs Termix 26.11.3 and SSH Terminal 1.4.2)",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Session-Sharing/releases/download/v1.2.2/session-sharing-1.2.2.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T07:53:38.000Z",
+          "notes": "### Changed\n\n- Sharing opens as a panel beside the terminal or remote desktop instead of a window over the whole screen (needs SSH Terminal 1.4.2 or Remote Desktop 1.4.3)\n\n### Fixed\n\n- Sharing a terminal works again: the Create link button no longer stays greyed out\n- Share links open again, and people without an account see the shared terminal (needs Termix 26.11.3 and SSH Terminal 1.4.2)",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -10485,6 +11291,34 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.2.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/download/v1.2.2/simple-layout-1.2.2.tmxplug",
+          "sha256": "57e01ca09a721a050d95ae7db02e4026cd9e2f028a6dc77bcaefd5c337939e6b",
+          "signature": "hquF9wvTjEdd/9GaoYfoCnJE1rMboI5jMpza6QUgZeqRaMgnKn24iPieXdWq2mgn12lMDfCxdD10FbClpyzRCQ==",
+          "size": 213392,
+          "capabilities": [
+            "ui:layout",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.6.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/tag/v1.2.2",
+          "notes": "### Fixed\n\n- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/download/v1.2.2/simple-layout-1.2.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:50:55.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "CiItm9A8IJ1cbarunVdWPHI4xaWS1kBtLlFUAAl6TiyeqCycmhRsJE1GrW5IrN+4WJlW4C+C1ygGXBf9fZNkBw=="
+            }
+          ]
+        },
+        {
           "version": "1.2.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/download/v1.2.1/simple-layout-1.2.1.tmxplug",
@@ -10500,11 +11334,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/tag/v1.2.1",
-          "notes": "### Added\n\n- Pick where the desktop connects from in the host editor\n- Saving a host keeps the IPv4 or IPv6 choice made in another layout\n- Host cards show the icon a plugin gives a host",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Simple-Layout/releases/download/v1.2.1/simple-layout-1.2.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:33:08.000Z",
+          "notes": "### Added\n\n- Pick where the desktop connects from in the host editor\n- Saving a host keeps the IPv4 or IPv6 choice made in another layout\n- Host cards show the icon a plugin gives a host",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -10843,6 +11677,43 @@
       ],
       "gated": [
         {
+          "version": "1.4.3",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Snippets/releases/download/v1.4.3/snippets-1.4.3.tmxplug",
+          "sha256": "993ac02e94bf82ad08c6517fe1e6218c772d71a1edfae62f1457005264a20f95",
+          "signature": "bg7xMA25kJyAw1J7YT76SWv5FxINm7RpCMBYRds5HfHeJ/+BgTKzoddGLGrZs8zs0XcAdKR9DEN/1qNqPoZaAA==",
+          "size": 461981,
+          "capabilities": [
+            "db:own",
+            "network:serve",
+            "ssh:connect",
+            "credentials:use",
+            "credentials:read",
+            "hosts:write",
+            "ui:surface",
+            "events:core",
+            "db:core-refs",
+            "secrets:own",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Snippets/releases/tag/v1.4.3",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Snippets/releases/download/v1.4.3/snippets-1.4.3.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T10:44:24.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "CO7c4UIdWf0x3/ol6oPqg1d/akwx1mKJOdnq/buz36Rd5ehbaynE9cvuRF2Jpds/dTVw9Riv47moURXUr0tXDg=="
+            }
+          ]
+        },
+        {
           "version": "1.4.2",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Snippets/releases/download/v1.4.2/snippets-1.4.2.tmxplug",
@@ -10867,11 +11738,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Snippets/releases/tag/v1.4.2",
-          "notes": "### Fixed\n\n- Leave closed terminal tabs out of the Run in picker",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Snippets/releases/download/v1.4.2/snippets-1.4.2.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:30:02.000Z",
+          "notes": "### Fixed\n\n- Leave closed terminal tabs out of the Run in picker",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -11155,6 +12026,46 @@
       ],
       "gated": [
         {
+          "version": "1.6.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/download/v1.6.1/ssh-terminal-1.6.1.tmxplug",
+          "sha256": "d3f3c5a5d11fa27458e7ec64f642189cb6a5a2c8c6e12fa5aec5a42e466c0fe3",
+          "signature": "9DVt46hFchc7jnf3MxeMj58GRbEKHlFrRzLF9MIppzXr2CPOoRL7aeCNrem3RKWhDYkP8+ppLsyC3ux66W2iCg==",
+          "size": 2983707,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "credentials:read",
+            "ssh:connect",
+            "ssh:transport",
+            "network:serve",
+            "db:own",
+            "events:core",
+            "ui:surface",
+            "desktop:local",
+            "notify:send",
+            "operations:provide",
+            "network:sockets",
+            "files:own"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/tag/v1.6.1",
+          "notes": "### Changed\n\n- The list of existing tmux sessions is sorted by last activity, newest first, instead of by name\n\n### Fixed\n\n- A command with a lot of output, like a cat of a huge file, no longer freezes the page. The shell waits while the terminal catches up, and the tab can be closed at any time\n- Resuming a session on another device, like the web after the phone app, no longer ends it when the first device lets go\n- With Command Autocomplete on, Tab after the command name goes to the shell, so file names and arguments complete instead of showing old commands\n- Pressing Ctrl or Cmd right after a touchpad scroll no longer zooms the terminal\n- Output highlighting keeps colors the server already set, so a folder named like a keyword, such as complete, stays the folder color\n- A session recording keeps the output of a session left running after its tab closes, and is finished properly when the session ends\n- Local Terminal sits on the desktop app's rail again instead of only in All apps\n- SSH terminals honor the host's IPv4 or IPv6 setting when resolving its address",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/download/v1.6.1/ssh-terminal-1.6.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T08:38:24.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "uz8wDnfoRvYcvLHoTtLIjshxas+ZlFoKG/lwkDWf0hzh9muU+QfmOSE6LrLYyj47xlKPDSJuTgm9VPTT2IUoAw=="
+            }
+          ]
+        },
+        {
           "version": "1.6.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/download/v1.6.0/ssh-terminal-1.6.0.tmxplug",
@@ -11182,11 +12093,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/tag/v1.6.0",
-          "notes": "### Added\n\n- Actions to run a command on a host and to open, type into, read and close a terminal session, for the assistant and MCP. A session opened this way shows in Open terminals with an AI badge, and you can open it in a tab to watch or take over\n\n### Changed\n\n- A PNG or JPEG over 16 megapixels (8 for a 16-bit PNG), or an interlaced PNG, is stored as it came instead of as an upright PNG, because converting it could run the terminal's backend out of memory\n- An image that would be over the 10 MB limit as a PNG, like most phone photos, is stored as it came instead of being refused, as long as the file itself is under 10 MB\n- An image file over 10 MB is refused right away instead of being converted first, even if it would fit as a PNG\n\n### Fixed\n\n- Select all inside tmux copies the whole pane history, not only the lines on screen\n- Pasting or dropping an image works again (needs Termix 26.11.3). Plugins can't load native modules any more, so a PNG or JPEG is now turned into an upright PNG in plain JavaScript, and a GIF, WebP, AVIF, HEIC/HEIF, TIFF, JPEG 2000 or JPEG XL image is stored as it came, with its own extension\n- A host set to password or key login with nothing saved now asks for it instead of failing to connect\n- SSH activity is recorded as the signed-in user, and host key answers no longer log an unknown message warning\n- A local image folder written the Windows way, with backslashes, is accepted on the desktop app\n- Nerd Font icons show right away in Chrome and Edge instead of as boxes until you zoom\n- The $ask username prompt shows above the Connecting screen instead of behind it\n- A terminal whose host went away without closing the connection, like a host behind Tailscale rebooting, shows Connection lost with Reconnect a few seconds after you type, instead of hanging for minutes\n- Broadcast input reaches terminals in other tabs and split panes again, and lists them as targets\n- Progress that redraws several lines, like docker compose pull, no longer blinks between colored and plain\n- Auto-Tmux needs Tmux Monitor 1.3.1 or newer, so an older one no longer makes it open a plain shell without a word\n- A host name the server can't resolve no longer crashes SSH Terminal until Termix turns it off",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-SSH-Terminal/releases/download/v1.6.0/ssh-terminal-1.6.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:35:56.000Z",
+          "notes": "### Added\n\n- Actions to run a command on a host and to open, type into, read and close a terminal session, for the assistant and MCP. A session opened this way shows in Open terminals with an AI badge, and you can open it in a tab to watch or take over\n\n### Changed\n\n- A PNG or JPEG over 16 megapixels (8 for a 16-bit PNG), or an interlaced PNG, is stored as it came instead of as an upright PNG, because converting it could run the terminal's backend out of memory\n- An image that would be over the 10 MB limit as a PNG, like most phone photos, is stored as it came instead of being refused, as long as the file itself is under 10 MB\n- An image file over 10 MB is refused right away instead of being converted first, even if it would fit as a PNG\n\n### Fixed\n\n- Select all inside tmux copies the whole pane history, not only the lines on screen\n- Pasting or dropping an image works again (needs Termix 26.11.3). Plugins can't load native modules any more, so a PNG or JPEG is now turned into an upright PNG in plain JavaScript, and a GIF, WebP, AVIF, HEIC/HEIF, TIFF, JPEG 2000 or JPEG XL image is stored as it came, with its own extension\n- A host set to password or key login with nothing saved now asks for it instead of failing to connect\n- SSH activity is recorded as the signed-in user, and host key answers no longer log an unknown message warning\n- A local image folder written the Windows way, with backslashes, is accepted on the desktop app\n- Nerd Font icons show right away in Chrome and Edge instead of as boxes until you zoom\n- The $ask username prompt shows above the Connecting screen instead of behind it\n- A terminal whose host went away without closing the connection, like a host behind Tailscale rebooting, shows Connection lost with Reconnect a few seconds after you type, instead of hanging for minutes\n- Broadcast input reaches terminals in other tabs and split panes again, and lists them as targets\n- Progress that redraws several lines, like docker compose pull, no longer blinks between colored and plain\n- Auto-Tmux needs Tmux Monitor 1.3.1 or newer, so an older one no longer makes it open a plain shell without a word\n- A host name the server can't resolve no longer crashes SSH Terminal until Termix turns it off",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -12464,6 +13375,42 @@
       ],
       "gated": [
         {
+          "version": "1.3.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.1/tailscale-1.3.1.tmxplug",
+          "sha256": "1465aaaede8c76ddc65c678ce0ecdc7e6c3d47e5f2ae72016b0cc7e9fc1e7548",
+          "signature": "1NMMO3fSU9w+loIlcaZ9iV7juDhOIls2gMXbSMGku+UIAf62+Pbmvt+aRiGnCBlZMqMDxZkxGOR4lHX+luXwAQ==",
+          "size": 162097,
+          "capabilities": [
+            "hosts:read",
+            "network:outbound",
+            "network:serve",
+            "auth:provide",
+            "ssh:connect",
+            "credentials:use",
+            "credentials:read",
+            "ui:surface",
+            "notify:send",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/tag/v1.3.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP\n- The devices refresh button has a screen reader label\n- The Tailscale panel only loads devices for users with device list access",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.1/tailscale-1.3.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T09:31:21.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "sqcbXyEyJk8+AUlDqATzI+QBIl8yuTP7/iqm67jvlmQHcewodUu9CPYU9Aq373068R98+p6TGDOgUmmvAO1QDQ=="
+            }
+          ]
+        },
+        {
           "version": "1.3.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.0/tailscale-1.3.0.tmxplug",
@@ -12487,11 +13434,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/tag/v1.3.0",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Terminals load its approval prompt only for hosts that use it or go through a jump host, so they open faster and use less memory\n- Form fields use the same background as the rest of Termix",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Tailscale/releases/download/v1.3.0/tailscale-1.3.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:28:53.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Terminals load its approval prompt only for hosts that use it or go through a jump host, so they open faster and use less memory\n- Form fields use the same background as the rest of Termix",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -12712,6 +13659,34 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.0.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.2/terminal-layout-1.0.2.tmxplug",
+          "sha256": "50d1658efffdf2e8a48d0f3f73e123dcf340f5be54e1cb8882a59699d3f6fc5d",
+          "signature": "l61E/C4TSqst8AfscU7XeqK+WI0fsQzK0GdEgIekFX+fZz7ucIH7Q07QmXYTVDsCkek/lqAIirAlhM3gUpDmDQ==",
+          "size": 2243737,
+          "capabilities": [
+            "ui:layout",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.6.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/tag/v1.0.2",
+          "notes": "### Fixed\n\n- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout\n- Copy buttons work on servers opened over plain HTTP\n- Profile no longer asks for API keys for users who are not admins\n- Screen readers name the admin switches and the host editor's number and tag fields",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.2/terminal-layout-1.0.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T09:38:15.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "arIW5GpGyCyaKd8b5zSdPT5fYzHoYreQK+deAsP95MJZUJawlCnQMXhdltFJMhGHcqH8STv0YfpKzqWT4GVPAg=="
+            }
+          ]
+        },
+        {
           "version": "1.0.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.1/terminal-layout-1.0.1.tmxplug",
@@ -12727,11 +13702,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/tag/v1.0.1",
-          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Terminal-Layout/releases/download/v1.0.1/terminal-layout-1.0.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:35:27.000Z",
+          "notes": "### Added\n\n- Pick IPv4 or IPv6 for a host in the host editor\n- Host rows show the icon a plugin gives a host\n- Desktop app settings: a switch to keep logins of web pages after a restart, on desktop apps that support it\n\n### Changed\n\n- Desktop app settings: a switch to turn hardware acceleration off\n\n### Fixed\n\n- Searching a host or host defaults now finds plugin sections like Tmux Monitor by name\n- API keys made from your account or a user's page can now pick their access, instead of always being read only",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -12880,6 +13855,38 @@
       ],
       "gated": [
         {
+          "version": "1.1.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/download/v1.1.2/termix-identity-1.1.2.tmxplug",
+          "sha256": "7e159a1d3a56cc00e61c0efd28e679038f0abe46fa88018580a5d56689c87827",
+          "signature": "1TyaCC5X3Ke3wvuTVSApqTD95tNn9eVddUckDLQlCgGH0altLIITf9aOnUHc9FYh7gT9S0OaQOV2sWZOONKoDQ==",
+          "size": 192233,
+          "capabilities": [
+            "db:own",
+            "secrets:own",
+            "network:serve",
+            "credentials:use",
+            "credentials:write",
+            "ui:surface"
+          ],
+          "engine": {
+            "api": "^2.6.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/tag/v1.1.2",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/download/v1.1.2/termix-identity-1.1.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T09:31:53.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "HDaRTHFSl5akU2eFt5WGUbH91Fw/0flcs9JvS6qDiQfpYSLHXWKb78yCu5MCkLeNg4yTaPMHKoZvPosWbptXDw=="
+            }
+          ]
+        },
+        {
           "version": "1.1.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/download/v1.1.1/termix-identity-1.1.1.tmxplug",
@@ -12899,11 +13906,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/tag/v1.1.1",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- The ID badge on published credentials is a plain value the credential list draws, with no frame per row (needs Termix 26.11.2)\n\n### Fixed\n\n- The public CA key link works without signing in",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Termix-Identity/releases/download/v1.1.1/termix-identity-1.1.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:29:15.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- The ID badge on published credentials is a plain value the credential list draws, with no frame per row (needs Termix 26.11.2)\n\n### Fixed\n\n- The public CA key link works without signing in",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -13148,6 +14155,39 @@
       ],
       "gated": [
         {
+          "version": "1.3.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/download/v1.3.2/tmux-monitor-1.3.2.tmxplug",
+          "sha256": "9504d640575ec3046aeb60dc2d8cbe64b828469f6c347b29cdba135e91d214ba",
+          "signature": "e84Jl6XwWLX+rujxdXX1Z5IPbvAuhAIYpSgvCwgjdGu2R60ntIcqbsVTkeACvBXrB9yrsHgHzAHZOJmxS10wAw==",
+          "size": 333292,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "operations:provide"
+          ],
+          "engine": {
+            "api": "^2.7.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/tag/v1.3.2",
+          "notes": "### Fixed\n\n- Attach and pane preview on a Windows host with psmux send a command PowerShell understands instead of a /bin/sh line",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/download/v1.3.2/tmux-monitor-1.3.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T09:31:53.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "wJI4XCOMbmf2RzLX4kNtS/h085AkiTdUt+qaIBfFq+QEnzfaXcwtXBqsfWrPB40uxwO1bkUiQDPPzqyKhxMGBw=="
+            }
+          ]
+        },
+        {
           "version": "1.3.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/download/v1.3.1/tmux-monitor-1.3.1.tmxplug",
@@ -13168,11 +14208,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/tag/v1.3.1",
-          "notes": "### Fixed\n\n- Tmux sessions are offered as version 2.0.0, so SSH Terminal 1.6.0 can tell a new Tmux Monitor from an old one that made Auto-Tmux open a plain shell",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Tmux-Monitor/releases/download/v1.3.1/tmux-monitor-1.3.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:30:01.000Z",
+          "notes": "### Fixed\n\n- Tmux sessions are offered as version 2.0.0, so SSH Terminal 1.6.0 can tell a new Tmux Monitor from an old one that made Auto-Tmux open a plain shell",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -13548,6 +14588,45 @@
       ],
       "gated": [
         {
+          "version": "1.5.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.1/tunnels-1.5.1.tmxplug",
+          "sha256": "60a3f99c219f86bbacf22552c4c10197ca63fd466eead40766df01cade011445",
+          "signature": "urAy08hFEywTdsqIhbmibkTDZlv0K4ukPhoH2eAgwDiUHY+X7Csyx6sgCpUA08CrrrtN0O7SUb4QD6NF/St/AA==",
+          "size": 618211,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "db:own",
+            "network:serve",
+            "ui:surface",
+            "users:impersonate",
+            "db:core-refs",
+            "desktop:local",
+            "secrets:own",
+            "notify:send",
+            "operations:provide",
+            "network:sockets"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/tag/v1.5.1",
+          "notes": "### Fixed\n\n- Desktop app: client tunnels save again, and the ones saved before 26.12.0 show up again",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.1/tunnels-1.5.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T10:38:13.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "CG8DEiPcgGVtf/qCzLAxaWRTcmtRuHaKPQ00OjbVQi9sDk8+ycppixJ7Pi99ZPIwHPHtPIG60wsh3gfcvlAACw=="
+            }
+          ]
+        },
+        {
           "version": "1.5.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.0/tunnels-1.5.0.tmxplug",
@@ -13574,11 +14653,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/tag/v1.5.0",
-          "notes": "### Added\n\n- X11 apps: start a graphical program on a host, like xclock or virt-manager, and its windows open on an X server the admin sets, such as VcXsrv or XQuartz next to the desktop app\n\n### Fixed\n\n- Local and dynamic tunnels keep forwarding new connections instead of stopping about 30 seconds after they start",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Tunnels/releases/download/v1.5.0/tunnels-1.5.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-21T09:54:41.000Z",
+          "notes": "### Added\n\n- X11 apps: start a graphical program on a host, like xclock or virt-manager, and its windows open on an X server the admin sets, such as VcXsrv or XQuartz next to the desktop app\n\n### Fixed\n\n- Local and dynamic tunnels keep forwarding new connections instead of stopping about 30 seconds after they start",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -13963,6 +15042,49 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.0.2",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Uptime/releases/download/v1.0.2/uptime-1.0.2.tmxplug",
+          "sha256": "81916a62627e8ce187e2df3bef61671811b6ded84e068305be46f684e17c0096",
+          "signature": "2A1tQ/Arue9ukRYspUcx9FkfEIlZsMhvRuq2gDMWA0xXBFKatDEvgCok7hAfDJooEHr45sczUxDT76BqwndNDA==",
+          "size": 494850,
+          "capabilities": [
+            "hosts:read",
+            "hosts:write",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "network:probe",
+            "process:spawn",
+            "db:own",
+            "db:core-refs",
+            "files:own",
+            "secrets:own",
+            "notify:send",
+            "users:impersonate",
+            "events:core",
+            "ui:surface",
+            "operations:provide",
+            "network:sockets"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Uptime/releases/tag/v1.0.2",
+          "notes": "### Fixed\n\n- Search and view controls fit on narrow screens",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Uptime/releases/download/v1.0.2/uptime-1.0.2.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T09:44:34.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "PcnGS1fXWYES6ofOBsH7IjcHCncQ2qwmJFIDc6XTpdQW84O2gUx1fY9jLsMVqyzQqRwOq8KU43OazqiCgumaCw=="
+            }
+          ]
+        },
+        {
           "version": "1.0.1",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Uptime/releases/download/v1.0.1/uptime-1.0.1.tmxplug",
@@ -13993,11 +15115,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Uptime/releases/tag/v1.0.1",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Its process stops when it has nothing to watch or run, and Termix starts it again when there is work, which saves memory on Termix 26.11.2 and later\n\n### Fixed\n\n- Refuses private addresses written in IPv4-compatible (`::10.0.0.1`) or NAT64 (`64:ff9b::10.0.0.1`) form\n- Monitor editor Test button now matches the Save button size",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Uptime/releases/download/v1.0.1/uptime-1.0.1.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:29:12.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it\n- Its process stops when it has nothing to watch or run, and Termix starts it again when there is work, which saves memory on Termix 26.11.2 and later\n\n### Fixed\n\n- Refuses private addresses written in IPv4-compatible (`::10.0.0.1`) or NAT64 (`64:ff9b::10.0.0.1`) form\n- Monitor editor Test button now matches the Save button size",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -14598,6 +15720,49 @@
       ],
       "gated": [
         {
+          "version": "1.4.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/download/v1.4.1/wake-on-lan-1.4.1.tmxplug",
+          "sha256": "7e88878f6fdff923e6a8f09d0686db3229e7fc806765177b404f1a0b4e1efc4b",
+          "signature": "UG2Fu3T4f4wb6NgroaA5ma42TpJO1/2y5xrKzzaIHJps5L7y6JS1mSLMlMmbmAf5pPR69biERZ3+1Zn+mlpIBw==",
+          "size": 344722,
+          "capabilities": [
+            "credentials:use",
+            "db:own",
+            "hosts:read",
+            "hosts:write",
+            "kv:own",
+            "network:broadcast",
+            "network:outbound",
+            "network:probe",
+            "network:serve",
+            "network:sockets",
+            "notify:send",
+            "operations:provide",
+            "process:spawn",
+            "secrets:own",
+            "ssh:connect",
+            "ui:surface",
+            "users:impersonate"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/tag/v1.4.1",
+          "notes": "### Fixed\n\n- The Power tab saves the selected list or grid view",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/download/v1.4.1/wake-on-lan-1.4.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T10:44:24.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "4T5NspKed0ewo4RFtJpTxHOu7WfBWUJc5Hlg6UNojfCLzk4teoU5fLnqVckAc2z4sybtkOeFs29q0kif9rrtAg=="
+            }
+          ]
+        },
+        {
           "version": "1.4.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/download/v1.4.0/wake-on-lan-1.4.0.tmxplug",
@@ -14628,11 +15793,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/tag/v1.4.0",
-          "notes": "### Added\n\n- Remove a device from Power while keeping its Termix host",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-Wake-On-LAN/releases/download/v1.4.0/wake-on-lan-1.4.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-12-01T23:34:02.000Z",
+          "notes": "### Added\n\n- Remove a device from Power while keeping its Termix host",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",
@@ -15599,6 +16764,40 @@
       "versions": [],
       "gated": [
         {
+          "version": "1.1.1",
+          "api": "2",
+          "url": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/download/v1.1.1/wireguard-1.1.1.tmxplug",
+          "sha256": "40e9a2ca44485aace537c9c19af1c15e6a4f6d571ac4857927a3ff139111bff9",
+          "signature": "pcVVFX8TjG0+y/LZwuVWZ80w9xF52m+dJzifS7RcL2tw4rcmGwkVwabFv6PwccGe5YFXmZWnKn7XxI5teNxKDg==",
+          "size": 335986,
+          "capabilities": [
+            "hosts:read",
+            "credentials:use",
+            "ssh:connect",
+            "network:serve",
+            "ui:surface",
+            "operations:provide",
+            "kv:own",
+            "notify:send"
+          ],
+          "engine": {
+            "api": "^2.0.0",
+            "termix": ">=26.11.2-0"
+          },
+          "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/tag/v1.1.1",
+          "notes": "### Fixed\n\n- Copy buttons work on servers opened over plain HTTP",
+          "provenance": {
+            "url": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/download/v1.1.1/wireguard-1.1.1.tmxplug.sigstore.json"
+          },
+          "publishedAt": "2026-12-11T12:13:55.000Z",
+          "signatures": [
+            {
+              "keyId": "a7b173b2ec703171",
+              "sig": "dZeDTKjJixzlsiYEEQXnFu3XvyQ291t3YXEjHzo4A6da7re8bhqcZA7/aHN0gjsQKV7sR+8UiZi9ZGiJ4Ok2Bw=="
+            }
+          ]
+        },
+        {
           "version": "1.1.0",
           "api": "2",
           "url": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/download/v1.1.0/wireguard-1.1.0.tmxplug",
@@ -15620,11 +16819,11 @@
             "termix": ">=26.11.2-0"
           },
           "releaseNotesUrl": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/tag/v1.1.0",
-          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it",
           "provenance": {
             "url": "https://github.com/Termix-SSH/Plugin-WireGuard/releases/download/v1.1.0/wireguard-1.1.0.tmxplug.sigstore.json"
           },
           "publishedAt": "2026-11-18T06:48:42.000Z",
+          "notes": "### Changed\n\n- Runs in its own process on Termix 26.11.2 and later, with no access to the server beyond what Termix allows it",
           "signatures": [
             {
               "keyId": "a7b173b2ec703171",

@@ -53,6 +53,7 @@ import {
   parseHostQuery,
 } from "./host-search";
 import { fieldBg, outlineButton, wideButton } from "./styles";
+import { pluginIcon } from "../plugin-icon";
 
 const COLLAPSED_KEY = "original-layout.collapsedFolders";
 /** The folder card for hosts outside any folder. */
@@ -277,7 +278,7 @@ export function HostsView({
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="min-w-44">
                   {importItems.map((item) => {
-                    const Icon = item.icon;
+                    const Icon = item.icon ? pluginIcon(item.icon) : undefined;
                     return (
                       <DropdownMenuItem
                         key={item.actionId}

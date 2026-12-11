@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
+import { runDetached } from "./detached.js";
 import type { TerminalLogger } from "./helpers.js";
 import {
   createLivenessCheck,
@@ -25,6 +26,17 @@ const RECORDING_FLUSH_INTERVAL_MS = 300;
 const SEND_HIGH_WATER_BYTES = 8 * 1024 * 1024;
 const SEND_LOW_WATER_BYTES = 1024 * 1024;
 const SEND_DRAIN_POLL_MS = 50;
+// A tab that acks what its terminal drew pauses the shell at this many
+// characters not yet drawn, so a big cat can't swamp the browser.
+const FLOW_HIGH_WATER_CHARS = 1024 * 1024;
+const FLOW_LOW_WATER_CHARS = 256 * 1024;
+// A tab that stops acking this long no longer holds the shell back.
+const FLOW_STALL_MS = 60_000;
+
+interface FlowState {
+  unacked: number;
+  lastAckAt: number;
+}
 
 export interface SessionParticipant {
   ws: WebSocket;
@@ -128,6 +140,8 @@ export interface SessionManagerDeps {
 
 export class TerminalSessionManager {
   private sessions = new Map<string, TerminalSession>();
+  private flow = new WeakMap<WebSocket, FlowState>();
+  private takeoverListeners = new WeakMap<WebSocket, () => void>();
   private healthCheckTimer: NodeJS.Timeout | null = null;
   private readonly log: TerminalLogger;
 
@@ -466,6 +480,10 @@ export class TerminalSessionManager {
 
     const ownerEntry = this.getOwnerEntry(session);
     if (ownerEntry && ownerEntry[1].ws !== ws) {
+      const replaced = ownerEntry[1].ws;
+      // The old socket lets go first, so a disconnect it sends next (an app
+      // closing its screen) can't end the session that just moved here.
+      this.takeoverListeners.get(replaced)?.();
       try {
         ownerEntry[1].ws.send(
           JSON.stringify({
@@ -678,15 +696,63 @@ export class TerminalSessionManager {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     const payload = JSON.stringify(message);
+    const data =
+      (message as { type?: unknown; data?: unknown }).type === "data"
+        ? (message as { data?: unknown }).data
+        : undefined;
+    const drawn = typeof data === "string" ? data.length : 0;
     for (const participant of session.participants.values()) {
       if (participant.ws.readyState !== WebSocket.OPEN) continue;
       if (include && !include(participant)) continue;
       try {
         participant.ws.send(payload);
+        if (drawn) this.countSent(participant.ws, drawn);
       } catch {
         /* ignore individual send failures, keep broadcasting to the rest */
       }
     }
+  }
+
+  /** Runs when another socket of the same user takes this one's session over. */
+  onTakenOver(ws: WebSocket, listener: () => void): void {
+    this.takeoverListeners.set(ws, listener);
+  }
+
+  /** The socket's tab acks what its terminal drew; see ack(). */
+  enableFlowControl(ws: WebSocket): void {
+    if (!this.flow.has(ws)) {
+      this.flow.set(ws, { unacked: 0, lastAckAt: Date.now() });
+    }
+  }
+
+  /** The tab drew this many characters of output. */
+  ack(ws: WebSocket, chars: number): void {
+    const state = this.flow.get(ws);
+    if (!state || !Number.isFinite(chars) || chars <= 0) return;
+    state.unacked = Math.max(0, state.unacked - Math.floor(chars));
+    state.lastAckAt = Date.now();
+  }
+
+  private countSent(ws: WebSocket, chars: number): void {
+    const state = this.flow.get(ws);
+    if (!state) return;
+    if (state.unacked === 0) state.lastAckAt = Date.now();
+    state.unacked += chars;
+  }
+
+  /** The most output any acking tab of the session has not drawn yet. */
+  pendingDrawChars(sessionId: string): number {
+    const session = this.sessions.get(sessionId);
+    if (!session) return 0;
+    const now = Date.now();
+    let max = 0;
+    for (const participant of session.participants.values()) {
+      if (participant.ws.readyState !== WebSocket.OPEN) continue;
+      const state = this.flow.get(participant.ws);
+      if (!state || now - state.lastAckAt > FLOW_STALL_MS) continue;
+      max = Math.max(max, state.unacked);
+    }
+    return max;
   }
 
   /** The largest unsent backlog among a session's open sockets. */
@@ -702,17 +768,26 @@ export class TerminalSessionManager {
   }
 
   /**
-   * Pauses the shell while a viewer is backed up, so fast output like
-   * `yes` or a big cat cannot pile up in server memory. Call after a broadcast.
+   * Pauses the shell while a viewer is backed up (unsent bytes, or output
+   * its terminal has not drawn yet), so fast output like `yes` or a big cat
+   * cannot pile up in server or browser memory. Call after a broadcast.
    */
   applyBackpressure(sessionId: string, stream: ClientChannel): void {
     const session = this.sessions.get(sessionId);
     if (!session || session.drainTimer) return;
-    if (this.pendingSendBytes(sessionId) < SEND_HIGH_WATER_BYTES) return;
+    if (
+      this.pendingSendBytes(sessionId) < SEND_HIGH_WATER_BYTES &&
+      this.pendingDrawChars(sessionId) < FLOW_HIGH_WATER_CHARS
+    )
+      return;
     stream.pause();
     const timer = setInterval(() => {
       const live = this.sessions.get(sessionId);
-      if (live && this.pendingSendBytes(sessionId) > SEND_LOW_WATER_BYTES)
+      if (
+        live &&
+        (this.pendingSendBytes(sessionId) > SEND_LOW_WATER_BYTES ||
+          this.pendingDrawChars(sessionId) > FLOW_LOW_WATER_CHARS)
+      )
         return;
       clearInterval(timer);
       if (live) live.drainTimer = null;
@@ -826,7 +901,9 @@ export class TerminalSessionManager {
 
     this.maybePersistLog(session, true);
     if (session.recordingSink && session.recordingBytes === 0) {
-      void session.recordingSink.then((sink) => sink?.discard());
+      void session.recordingSink.then((sink) =>
+        runDetached(() => sink?.discard()),
+      );
     }
     session.dataListeners.clear();
 
@@ -918,12 +995,14 @@ export class TerminalSessionManager {
     const duration = Math.floor((endedAt - session.sessionStartedAt) / 1000);
 
     try {
-      await sink.persist({
-        endedAt,
-        durationSeconds: duration,
-        terminatedByOwner: session.terminatedByOwner,
-        terminationReason: session.terminationReason,
-      });
+      await runDetached(() =>
+        sink.persist({
+          endedAt,
+          durationSeconds: duration,
+          terminatedByOwner: session.terminatedByOwner,
+          terminationReason: session.terminationReason,
+        }),
+      );
     } catch (err) {
       this.log.warn("Failed to insert session recording row", {
         operation: "session_recording_insert_error",
@@ -1057,8 +1136,10 @@ export class TerminalSessionManager {
       .then(async () => {
         const sink = await pendingSink;
         if (!sink) return;
-        await sink.append(
-          firstWrite ? `${session.recordingHeader}${chunk}` : chunk,
+        await runDetached(() =>
+          sink.append(
+            firstWrite ? `${session.recordingHeader}${chunk}` : chunk,
+          ),
         );
       })
       .catch((err) => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+### Fixed
+
+- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout
+- Copy buttons work on servers opened over plain HTTP
+- Profile no longer asks for API keys for users who are not admins
+- Screen readers name the admin switches and the host editor's number and tag fields
+
 ## 1.0.1
 
 ### Added

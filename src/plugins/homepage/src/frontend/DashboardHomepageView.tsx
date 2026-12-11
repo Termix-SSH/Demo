@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, ExternalLink, Link, Pencil } from "lucide-react";
 import { useTranslation, type ShellApi } from "@termix-ssh/plugin-sdk/frontend";
 import { HomepageGrid } from "./HomepageGrid.js";
+import { copyToClipboard } from "@termix-ssh/plugin-sdk/ui";
 
 /** The homepage plugin's contribution to the dashboard's "dashboard.secondaryView" slot. */
 export function DashboardHomepageView({
@@ -14,9 +15,7 @@ export function DashboardHomepageView({
   const [editing, setEditing] = useState(false);
 
   const handleCopyLink = () => {
-    navigator.clipboard
-      .writeText(`${window.location.origin}?view=homepage`)
-      .catch(() => {});
+    void copyToClipboard(`${window.location.origin}?view=homepage`);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 1500);
   };

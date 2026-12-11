@@ -34,6 +34,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { groupHosts } from "./group-hosts";
+import { pluginIcon } from "../plugin-icon";
 
 // Past this many hosts a search box is worth the space.
 const SEARCH_FROM = 8;
@@ -195,7 +196,7 @@ function HostCard({ host }: { host: Host }) {
           {t("home.connect")}
         </Button>
         {tools.map((action) => {
-          const Icon = action.icon;
+          const Icon = pluginIcon(action.icon);
           const label = action.label?.(host) ?? t(action.titleKey);
           const items = action.items?.(host) ?? [];
           const trigger = (

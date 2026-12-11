@@ -45,6 +45,7 @@ import { useRailPins } from "../rail-pins";
 import { useFeatureSettings } from "../settings/FeatureSettingsSections";
 import { toggleHiddenRailTab, useHiddenRailTabs } from "./hidden-rail-tabs";
 import { RailBadge, RailStatus, type RailStatusTone } from "./RailBadge";
+import { pluginIcon } from "../plugin-icon";
 
 /** Core rail views; plugins add their own ids at runtime. */
 export type CoreRailView =
@@ -383,7 +384,7 @@ export function AppRail({
     (mainItems.find((item) => item.id === b)?.group ?? "tools");
 
   const renderItem = (item: RailItemDef) => {
-    const Icon = item.icon;
+    const Icon = pluginIcon(item.icon);
     const title = t(item.labelKey);
     const isTab = item.kind === "tab";
     const active = !isTab && sidebarOpen && railView === item.id;
@@ -565,7 +566,7 @@ export function AppRail({
               </button>
               {managing &&
                 hiddenItems.map((item) => {
-                  const Icon = item.icon;
+                  const Icon = pluginIcon(item.icon);
                   return (
                     <button
                       key={`hidden-${item.id}`}
@@ -712,7 +713,7 @@ export function AppRail({
                   )
                   .sort((a, b) => t(a.labelKey).localeCompare(t(b.labelKey)))
                   .map((item) => {
-                    const Icon = item.icon;
+                    const Icon = pluginIcon(item.icon);
                     const title = t(item.labelKey);
                     return (
                       <div

@@ -58,17 +58,7 @@ import {
   type NetworkTopologyEdge,
 } from "./network-topology-api";
 import { docsUrl } from "./docs";
-
-const AVAILABLE_COLORS = [
-  { value: "#ef4444", label: "red" },
-  { value: "#f97316", label: "orange" },
-  { value: "#eab308", label: "yellow" },
-  { value: "#22c55e", label: "green" },
-  { value: "#3b82f6", label: "blue" },
-  { value: "#a855f7", label: "purple" },
-  { value: "#ec4899", label: "pink" },
-  { value: "#6b7280", label: "gray" },
-];
+import { AVAILABLE_COLORS, highlightColor } from "./node-colors";
 
 type HostStatus = "online" | "offline" | "unknown";
 
@@ -144,24 +134,26 @@ function readCssVar(varName: string, fallback: string): string {
 const NODE_W = 220;
 const NODE_H = 88;
 
-function buildNodeSvg(
+export function buildNodeSvg(
   name: string,
   ip: string,
   tags: string[],
   status: string,
+  highlight: string | null = null,
 ): string {
   const key = JSON.stringify([
     name,
     ip,
     tags,
     status,
+    highlight,
     getHostStatusColorScheme(),
     window.devicePixelRatio,
   ]);
   let svg = nodeSvgCache.get(key);
   if (svg === undefined) {
     if (nodeSvgCache.size > 1000) nodeSvgCache.clear();
-    svg = renderNodeSvg(name, ip, tags, status);
+    svg = renderNodeSvg(name, ip, tags, status, highlightColor(highlight));
     nodeSvgCache.set(key, svg);
   }
   return svg;
@@ -172,6 +164,7 @@ function renderNodeSvg(
   ip: string,
   tags: string[],
   status: string,
+  highlight: string | null,
 ): string {
   const isOnline = status === "online";
   const isOffline = status === "offline";
@@ -188,7 +181,7 @@ function renderNodeSvg(
   }
 
   const bg = resolveCssVar("--card", "#1e1e20");
-  const border = resolveCssVar("--border", "#2a2a2c");
+  const border = highlight ?? resolveCssVar("--border", "#2a2a2c");
   const textPrimary = resolveCssVar("--card-foreground", "#f1f5f9");
   const textSecondary = resolveCssVar("--muted-foreground", "#94a3b8");
 
@@ -227,7 +220,7 @@ function renderNodeSvg(
       <rect x="${14 * s}" y="${10 * s}" width="${175 * s}" height="${20 * s}"/>
     </clipPath>
   </defs>
-  <rect x="0" y="0" width="${W}" height="${H}" rx="${3 * s}" fill="${bg}" stroke="${border}" stroke-width="${s}" filter="url(#shadow)"/>
+  <rect x="0" y="0" width="${W}" height="${H}" rx="${3 * s}" fill="${bg}" stroke="${border}" stroke-width="${(highlight ? 3 : 1) * s}" filter="url(#shadow)"/>
   <rect x="0" y="0" width="${5 * s}" height="${H}" rx="${3 * s}" fill="${statusColor}"/>
   <rect x="0" y="0" width="${5 * s}" height="${H}" fill="${statusColor}"/>
   <g transform="translate(${W - 20 * s} ${3 * s})">${serverIcon}</g>
@@ -513,6 +506,7 @@ export const NetworkGraphCard = React.memo(function NetworkGraphCard({
             ele.data("ip") || "",
             ele.data("tags") || [],
             ele.data("status") || "unknown",
+            highlightColor(ele.data("color")),
           ),
         "background-fit": "contain",
       })
@@ -688,6 +682,15 @@ export const NetworkGraphCard = React.memo(function NetworkGraphCard({
         debouncedSave();
       });
     }
+  };
+
+  const handleHighlight = (color: string | null) => {
+    hideMenu();
+    const node = cyRef.current?.$id(contextMenu.targetId);
+    if (!node || node.empty() || node.isParent()) return;
+    if (color) node.data("color", color);
+    else node.removeData("color");
+    debouncedSave();
   };
 
   const handleConnectAction = (appType: string) => {
@@ -918,6 +921,42 @@ export const NetworkGraphCard = React.memo(function NetworkGraphCard({
                   {t("networkGraph.removeFromGroup")}
                 </button>
               ) : null}
+              <div className="h-px bg-border mx-2 my-0.5" />
+              <div className="px-3 py-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
+                  {t("networkGraph.highlight")}
+                </p>
+                <div className="flex items-center gap-1">
+                  {AVAILABLE_COLORS.map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      onClick={() => handleHighlight(c.value)}
+                      className={`size-4 border transition-all ${
+                        highlightColor(
+                          cyRef.current
+                            ?.$id(contextMenu.targetId)
+                            .data("color"),
+                        ) === c.value
+                          ? "border-foreground"
+                          : "border-transparent"
+                      }`}
+                      style={{ backgroundColor: c.value }}
+                      title={t(`networkGraph.colors.${c.label}`)}
+                      aria-label={t(`networkGraph.colors.${c.label}`)}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => handleHighlight(null)}
+                    className="size-4 flex items-center justify-center border border-border text-muted-foreground hover:text-foreground"
+                    title={t("networkGraph.noHighlight")}
+                    aria-label={t("networkGraph.noHighlight")}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+              </div>
               <div className="h-px bg-border mx-2 my-0.5" />
               <button
                 onClick={() => handleContextAction("delete")}

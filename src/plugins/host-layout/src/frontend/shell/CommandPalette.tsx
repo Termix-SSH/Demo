@@ -54,6 +54,7 @@ import {
 } from "lucide-react";
 import { canOpenHostEditor } from "../sidebar/host-permissions";
 import { usePaletteDismiss } from "./use-palette-dismiss";
+import { pluginIcon } from "../plugin-icon";
 
 interface CommandPaletteProps {
   /** Opens settings, optionally at one section. */
@@ -374,7 +375,7 @@ export function CommandPalette({
                             )}
                           >
                             {hostActionsFor(hostActions, host).map((action) => {
-                              const Icon = action.icon;
+                              const Icon = pluginIcon(action.icon);
                               const label =
                                 action.label?.(host) ?? t(action.titleKey);
                               return (
@@ -400,7 +401,9 @@ export function CommandPalette({
                               "host",
                               host,
                             ).map((entry) => {
-                              const Icon = entry.icon;
+                              const Icon = entry.icon
+                                ? pluginIcon(entry.icon)
+                                : undefined;
                               return (
                                 <button
                                   key={entry.id}
@@ -453,7 +456,7 @@ export function CommandPalette({
                   heading={t(group.titleKey)}
                 >
                   {items.map((item) => {
-                    const Icon = item.icon;
+                    const Icon = item.icon ? pluginIcon(item.icon) : undefined;
                     const blocked = !!item.needsTarget && !activeTargetTab;
                     return (
                       <CommandItem
@@ -494,7 +497,7 @@ export function CommandPalette({
             {onOpenPanel && destinations.length > 0 && (
               <CommandGroup heading={t("commandPalette.navigation")}>
                 {destinations.map((item) => {
-                  const Icon = item.icon;
+                  const Icon = pluginIcon(item.icon);
                   return (
                     <CommandItem
                       key={`nav-${item.id}`}
@@ -519,7 +522,7 @@ export function CommandPalette({
             {quickActions.length > 0 && (
               <CommandGroup heading={t("commandPalette.quickActions")}>
                 {quickActions.map((action) => {
-                  const Icon = action.icon;
+                  const Icon = pluginIcon(action.icon);
                   return (
                     <CommandItem
                       key={action.id}
@@ -538,7 +541,7 @@ export function CommandPalette({
             {globalEntries.length > 0 && (
               <CommandGroup heading={t("commandPalette.pluginActions")}>
                 {globalEntries.map((entry) => {
-                  const Icon = entry.icon;
+                  const Icon = entry.icon ? pluginIcon(entry.icon) : undefined;
                   return (
                     <CommandItem
                       key={`plugin-${entry.id}`}
@@ -557,7 +560,7 @@ export function CommandPalette({
             {links.length > 0 && (
               <CommandGroup heading={t("commandPalette.links")}>
                 {links.map((link) => {
-                  const Icon = link.icon;
+                  const Icon = pluginIcon(link.icon);
                   return (
                     <CommandItem
                       key={link.id}

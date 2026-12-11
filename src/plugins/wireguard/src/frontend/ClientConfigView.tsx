@@ -1,7 +1,12 @@
 import { useMemo } from "react";
 import qrcode from "qrcode-generator";
 import { useToast, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, FormFooter, PanelShell } from "@termix-ssh/plugin-sdk/ui";
+import {
+  Button,
+  FormFooter,
+  PanelShell,
+  copyToClipboard,
+} from "@termix-ssh/plugin-sdk/ui";
 import type { ClientConfig } from "../shared/types";
 
 /** A QR code drawn as one SVG path. */
@@ -50,7 +55,7 @@ export function ClientConfigView({
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(config.config);
+      if (!(await copyToClipboard(config.config))) throw new Error();
       toast.success(t("clientConfig.copied"));
     } catch {
       toast.error(t("clientConfig.copyFailed"));

@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 import {
+  usePermission,
   useToast,
   useTranslation,
   type HostDraft,
 } from "@termix-ssh/plugin-sdk/frontend";
 import { Copy, Plus, RefreshCw, Terminal } from "lucide-react";
-import { Button, LoadingState, TOOLBAR_FIT } from "@termix-ssh/plugin-sdk/ui";
+import {
+  Button,
+  LoadingState,
+  TOOLBAR_FIT,
+  copyToClipboard,
+} from "@termix-ssh/plugin-sdk/ui";
 import { Input, PanelSearch } from "@termix-ssh/plugin-sdk/ui";
 import type { PluginHostRecord as Host } from "@termix-ssh/plugin-sdk/frontend";
 import { getTailscaleDevices } from "./tailscale-api";
@@ -34,10 +40,20 @@ function deviceIp(device: TailscaleDevice): string {
   );
 }
 
-export function TailscaleDevicesPanel({
-  onConnect,
-  onAddHost,
-}: TailscaleDevicesPanelProps) {
+export function TailscaleDevicesPanel(props: TailscaleDevicesPanelProps) {
+  const { t } = useTranslation();
+  const allowed = usePermission("devices.view");
+  if (!allowed) {
+    return (
+      <p className="p-3 text-xs text-muted-foreground">
+        {t("tailscale.devicesUnavailable")}
+      </p>
+    );
+  }
+  return <DeviceList {...props} />;
+}
+
+function DeviceList({ onConnect, onAddHost }: TailscaleDevicesPanelProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const [devices, setDevices] = useState<TailscaleDevice[]>([]);
@@ -66,10 +82,11 @@ export function TailscaleDevicesPanel({
   }
 
   function copyIp(ip: string) {
-    navigator.clipboard
-      ?.writeText(ip)
-      .then(() => toast.success(t("hosts.tailscaleIpCopied")))
-      .catch(() => toast.error(t("hosts.tailscaleIpCopyFailed")));
+    void copyToClipboard(ip).then((ok) =>
+      ok
+        ? toast.success(t("hosts.tailscaleIpCopied"))
+        : toast.error(t("hosts.tailscaleIpCopyFailed")),
+    );
   }
 
   function addHost(device: TailscaleDevice) {
@@ -117,6 +134,7 @@ export function TailscaleDevicesPanel({
           size="icon"
           className="size-6 text-muted-foreground hover:text-foreground"
           onClick={load}
+          aria-label={t("tailscale.refreshDevices")}
           disabled={loading}
         >
           <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} />

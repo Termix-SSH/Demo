@@ -56,6 +56,8 @@ import {
   PanelRight,
   MoreHorizontal,
 } from "lucide-react";
+import { PluginIcon } from "../plugin-icon";
+import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
@@ -135,6 +137,8 @@ export function TabBar({
     null,
   );
   const [renamingTabId, setRenamingTabId] = useState<string | null>(null);
+  const titleMaxPx = tabTitleMaxPx(useTabTitleWidth());
+  const titleStyle = titleMaxPx ? { maxWidth: titleMaxPx } : undefined;
   const [renameValue, setRenameValue] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
 
@@ -500,7 +504,11 @@ export function TabBar({
                   />
                 ) : (
                   tab.type !== "dashboard" && (
-                    <span className="min-w-0 truncate" title={tab.label}>
+                    <span
+                      className="min-w-0 truncate"
+                      style={titleStyle}
+                      title={tab.label}
+                    >
                       {tab.label}
                     </span>
                   )
@@ -543,7 +551,10 @@ export function TabBar({
                           className="flex items-center justify-center size-5 md:size-4 rounded-sm transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
                         >
                           {contribution.icon && (
-                            <contribution.icon className="size-3" />
+                            <PluginIcon
+                              icon={contribution.icon}
+                              className="size-3"
+                            />
                           )}
                         </button>
                       )}
@@ -602,7 +613,9 @@ export function TabBar({
                 >
                   {tabIcon(tab.type)}
                   {tab.type !== "dashboard" && (
-                    <span className="min-w-0 truncate">{tab.label}</span>
+                    <span className="min-w-0 truncate" style={titleStyle}>
+                      {tab.label}
+                    </span>
                   )}
                 </div>
               );
@@ -645,7 +658,10 @@ export function TabBar({
                       </span>
                     )}
                     {tabIcon(tab.type)}
-                    <span className="truncate">
+                    <span
+                      className="truncate"
+                      title={tab.type === "dashboard" ? undefined : tab.label}
+                    >
                       {tab.type === "dashboard"
                         ? t("nav.dashboard")
                         : tab.label}
@@ -755,6 +771,11 @@ export function TabBar({
           return (
             <div
               data-context-menu
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setContextTabId(null);
+                setContextPos(null);
+              }}
               style={{
                 position: "fixed",
                 left: Math.max(4, menuLeft),
@@ -818,7 +839,7 @@ export function TabBar({
                     }}
                   >
                     {contribution.icon && (
-                      <contribution.icon className="size-3" />
+                      <PluginIcon icon={contribution.icon} className="size-3" />
                     )}
                     {t(contribution.titleKey)}
                   </button>

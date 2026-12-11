@@ -1,5 +1,6 @@
 import type { Router } from "express";
 import type { PluginContext } from "@termix-ssh/plugin-sdk/backend";
+import { bindDetached } from "./detached.js";
 import { createTerminalLogger } from "./helpers.js";
 import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { createHistoryRepository } from "./history-repository.js";
@@ -44,6 +45,7 @@ async function optionalService<T extends object>(
 }
 
 export async function activate(ctx: PluginContext) {
+  bindDetached();
   const log = createTerminalLogger(ctx.log);
   ctx.settings.onValidate("admin", validateAdminSettings);
   ctx.settings.onValidate("user", validateUserSettings);

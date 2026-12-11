@@ -26,6 +26,7 @@ import {
   pluginSettingsFrom,
   withDefaultPluginSettings,
 } from "./host-defaults/quick-connect-defaults";
+import { PluginIcon } from "../plugin-icon";
 
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
@@ -355,7 +356,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                     : "border-border text-foreground hover:bg-muted"
                 }`}
               >
-                <action.icon className="size-3.5" />
+                <PluginIcon icon={action.icon} className="size-3.5" />
                 {t("newUi.sidebar.quickConnect.connectToAction", {
                   name: t(action.titleKey),
                 })}

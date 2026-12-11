@@ -24,6 +24,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { useMoreItems } from "./nav";
+import { pluginIcon } from "../plugin-icon";
 
 const ROW = "gap-2 rounded-none";
 const ICON = "size-3.5 shrink-0 text-muted-foreground";
@@ -219,7 +220,7 @@ function PaletteBody() {
             {globalEntries.length > 0 && (
               <CommandGroup heading={t("search.actions")}>
                 {globalEntries.map((entry) => {
-                  const Icon = entry.icon;
+                  const Icon = entry.icon ? pluginIcon(entry.icon) : undefined;
                   return (
                     <CommandItem
                       key={entry.id}
@@ -247,7 +248,7 @@ function PaletteBody() {
               return (
                 <CommandGroup key={group.id} heading={t(group.titleKey)}>
                   {items.map((item) => {
-                    const Icon = item.icon;
+                    const Icon = item.icon ? pluginIcon(item.icon) : undefined;
                     const blocked = !!item.needsTarget && !activeTarget;
                     return (
                       <CommandItem

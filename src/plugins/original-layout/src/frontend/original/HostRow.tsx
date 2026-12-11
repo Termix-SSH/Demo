@@ -58,6 +58,7 @@ import {
   useHostRowPrefs,
 } from "../sidebar/tree/host-bar-actions";
 import { canOpenHostEditor, canShareHost } from "../sidebar/host-permissions";
+import { pluginIcon } from "../plugin-icon";
 
 /** How many tools fit in the row's button group before the rest go in the menu. */
 export const MAX_ROW_BUTTONS = 3;
@@ -268,7 +269,7 @@ export function HostRow({
 
         <div className="flex shrink-0 items-center">
           {rowButtons.map((entry) => {
-            const Icon = entry.icon;
+            const Icon = pluginIcon(entry.icon);
             if (entry.items) {
               return (
                 <DropdownMenu key={entry.key} modal={false}>
@@ -322,7 +323,7 @@ export function HostRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" side="right" className="w-56">
               {menuEntries.map((entry) => {
-                const Icon = entry.icon;
+                const Icon = pluginIcon(entry.icon);
                 if (entry.items) {
                   return (
                     <DropdownMenuSub key={entry.key}>
@@ -348,7 +349,7 @@ export function HostRow({
                 );
               })}
               {menuItems.map((item) => {
-                const Icon = item.icon;
+                const Icon = item.icon ? pluginIcon(item.icon) : undefined;
                 return (
                   <DropdownMenuItem
                     key={item.id}

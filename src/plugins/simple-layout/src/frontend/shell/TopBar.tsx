@@ -28,6 +28,7 @@ import {
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { tabTitle, useMoreItems } from "./nav";
 import { setZen, useZen } from "./zen";
+import { PluginIcon } from "../plugin-icon";
 
 /** The desktop bar: brand, open tabs, and the few buttons that matter. */
 export function TopBar() {
@@ -133,7 +134,7 @@ export function TopBar() {
                   key={item.id}
                   onSelect={() => tabs.openSingleton(item.id)}
                 >
-                  <item.icon className="size-3.5" />
+                  <PluginIcon icon={item.icon} className="size-3.5" />
                   {railItemLabel(item.id, t)}
                 </DropdownMenuItem>
               ))}

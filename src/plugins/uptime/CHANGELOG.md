@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+### Fixed
+
+- Search and view controls fit on narrow screens
+
 ## 1.0.1
 
 ### Changed

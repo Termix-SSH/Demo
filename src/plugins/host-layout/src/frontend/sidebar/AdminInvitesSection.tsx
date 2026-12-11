@@ -6,6 +6,7 @@ import {
   useConfirm,
   roleLabel,
   type Role,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { Copy, Link2, Plus, Trash2 } from "lucide-react";
@@ -113,10 +114,9 @@ export function AdminInvitesSection({
   }
 
   function copy(link: string) {
-    void navigator.clipboard
-      ?.writeText(link)
-      .then(() => toast.success(t("admin.inviteCopied")))
-      .catch(() => {});
+    void copyToClipboard(link).then((ok) => {
+      if (ok) toast.success(t("admin.inviteCopied"));
+    });
   }
 
   const roleName = (id: number) => {

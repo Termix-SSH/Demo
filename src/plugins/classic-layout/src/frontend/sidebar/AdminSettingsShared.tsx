@@ -1,4 +1,5 @@
 import type React from "react";
+import { FakeSwitch } from "@termix-ssh/plugin-sdk/ui";
 import { ChevronDown } from "lucide-react";
 import { useSettingsEmbedded } from "../settings/settings-embed";
 
@@ -6,24 +7,21 @@ export function AdminToggle({
   on,
   onToggle,
   disabled = false,
+  label,
 }: {
   on: boolean;
   onToggle: () => void;
   disabled?: boolean;
+  /** Only needed outside a SettingRow. */
+  label?: string;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={onToggle}
+    <FakeSwitch
+      checked={on}
+      onChange={onToggle}
       disabled={disabled}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center border-2 transition-colors ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${on ? "bg-accent-brand border-accent-brand" : "bg-muted border-border"}`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-3 w-3 bg-background shadow-sm transition-transform ${on ? "translate-x-4" : "translate-x-0.5"}`}
-      />
-    </button>
+      aria-label={label}
+    />
   );
 }
 

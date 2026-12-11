@@ -276,6 +276,14 @@ export function updateControlStringMode(
   return { isActive, wasActive };
 }
 
+/** ESC[m, ESC[0m and ESC[0;0m all end every style. */
+function isResetSgr(seq: string): boolean {
+  return seq
+    .slice(2, -1)
+    .split(";")
+    .every((param) => /^0*$/.test(param));
+}
+
 function parseAnsiSegments(text: string): TextSegment[] {
   const segments: TextSegment[] = [];
   ANSI_REGEX.lastIndex = 0;
@@ -295,7 +303,7 @@ function parseAnsiSegments(text: string): TextSegment[] {
     segments.push({ isAnsi: true, content: seq });
     // Track the active SGR state so we can restore it after a highlight reset
     if (SGR_REGEX.test(seq)) {
-      activeSgr = seq === ANSI.reset ? "" : seq;
+      activeSgr = isResetSgr(seq) ? "" : seq;
     }
     lastIndex = ANSI_REGEX.lastIndex;
   }
@@ -451,6 +459,9 @@ function highlightLine(
       if (s.isAnsi) return s.content;
       const segmentStart = plainOffset;
       plainOffset += s.content.length;
+      // The server already styled this text (ls colors a folder named
+      // "complete" blue); keep its color.
+      if (s.activeSgr) return s.content;
       const localRanges = lineProtectedRanges
         .map((r) => ({
           start: r.start - segmentStart,

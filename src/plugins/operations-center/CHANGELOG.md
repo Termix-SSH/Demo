@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+### Fixed
+
+- Opening a tool from a host row shows that tool on the host page
+- Clickable host cards have space between them
+
 ## 1.2.0
 
 ### Added

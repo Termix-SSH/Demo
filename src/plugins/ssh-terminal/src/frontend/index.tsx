@@ -23,6 +23,7 @@ import type {
   TermixApp,
 } from "@termix-ssh/plugin-sdk/frontend";
 import { isElectron } from "@termix-ssh/plugin-sdk/ui";
+import { localTerminalRailItem } from "./local-terminal/rail-item";
 import { loadTerminal } from "./terminal/TerminalTabContent";
 import TerminalApp from "./terminal/TerminalApp";
 import {
@@ -292,15 +293,7 @@ export function activate(app: TermixApp): void {
       scope: "global",
       run: () => app.tabs.openSingletonTab("local-terminal"),
     });
-    app.registerRailItem({
-      id: "local-terminal",
-      icon: Laptop,
-      titleKey: "nav.localTerminal",
-      kind: "tab",
-      electronOnly: true,
-      hideable: true,
-      separatorAfter: true,
-    });
+    app.registerRailItem(localTerminalRailItem);
     app.registerPaletteEntry({
       id: "local-terminal",
       titleKey: "palette.localTerminal",

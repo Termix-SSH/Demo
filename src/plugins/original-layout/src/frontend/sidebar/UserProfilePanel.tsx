@@ -76,6 +76,12 @@ import {
   User,
 } from "lucide-react";
 import { NavigationVisibilityToggles } from "./NavigationVisibilityToggles";
+import {
+  TAB_TITLE_WIDTHS,
+  readTabTitleWidth,
+  saveTabTitleWidth,
+  type TabTitleWidth,
+} from "../shell/tab-title-width";
 import { DesktopAppSettings } from "./DesktopAppSettings";
 import { useSettingsEmbedded } from "../settings/settings-embed";
 import { toast } from "sonner";
@@ -596,6 +602,7 @@ export function UserProfilePanel({
   const [showTabNumbers, setShowTabNumbers] = useState(
     () => localStorage.getItem("showTabNumbers") === "true",
   );
+  const [tabTitleWidth, setTabTitleWidth] = useState(readTabTitleWidth);
   const [hiddenRailTabs, setHiddenRailTabs] = useState<Set<string>>(() => {
     try {
       const stored = localStorage.getItem("hiddenRailTabs");
@@ -623,6 +630,12 @@ export function UserProfilePanel({
         setAccountUsername(linked?.username || info.username);
         setAccountTotpEnabled(info.totp_enabled ?? false);
         setIsAdmin(Boolean(linked ? linked.isAdmin : info.is_admin));
+        // Only admins can list or make API keys.
+        if (linked ? linked.isAdmin : info.is_admin) {
+          getApiKeys()
+            .then(({ apiKeys: keys }) => setApiKeys(keys))
+            .catch(() => {});
+        }
         setUserRole(
           (linked ? linked.isAdmin : info.is_admin)
             ? t("newUi.sidebar.userProfile.roleAdministrator")
@@ -650,9 +663,6 @@ export function UserProfilePanel({
             .catch(() => {});
         }
       })
-      .catch(() => {});
-    getApiKeys()
-      .then(({ apiKeys: keys }) => setApiKeys(keys))
       .catch(() => {});
     getVersionInfo()
       .then((info) => {
@@ -1666,6 +1676,27 @@ export function UserProfilePanel({
                 }}
               />
             </SettingRow>
+            <SettingRow
+              label={t("newUi.sidebar.userProfile.tabTitleWidth")}
+              description={t("newUi.sidebar.userProfile.tabTitleWidthDesc")}
+            >
+              <Select2
+                value={tabTitleWidth}
+                aria-label={t("newUi.sidebar.userProfile.tabTitleWidth")}
+                onChange={(e) => {
+                  const next = e.target.value as TabTitleWidth;
+                  setTabTitleWidth(next);
+                  saveTabTitleWidth(next);
+                }}
+                className="w-28 px-2 py-1 text-xs bg-(--field) border border-border text-foreground outline-none focus:ring-1 focus:ring-ring"
+              >
+                {TAB_TITLE_WIDTHS.map((width) => (
+                  <option key={width} value={width}>
+                    {t(`newUi.sidebar.userProfile.tabTitleWidth_${width}`)}
+                  </option>
+                ))}
+              </Select2>
+            </SettingRow>
           </div>
 
           <div
@@ -1742,6 +1773,7 @@ export function UserProfilePanel({
       {/* API Keys */}
       <AccordionSection
         id="api-keys"
+        hidden={!isAdmin}
         label={t("newUi.sidebar.userProfile.sectionApiKeys")}
         icon={<Network className="size-3.5" />}
         open={isOpen("api-keys")}

@@ -58,6 +58,7 @@ import {
   type SettingsBand,
   type SettingsPage,
 } from "./settings-pages";
+import { pluginIcon } from "../plugin-icon";
 
 export interface SettingsTabProps {
   /** The page to open, from the tab's data. */
@@ -307,7 +308,7 @@ export function SettingsTab({
             />
             {items.map(({ page: item, match }, index) => {
               const on = item.id === page.id;
-              const Icon = item.icon;
+              const Icon = pluginIcon(item.icon);
               const otherHeading = index === firstOther && firstOther > 0 && (
                 <GroupHeading
                   key="other-apps"

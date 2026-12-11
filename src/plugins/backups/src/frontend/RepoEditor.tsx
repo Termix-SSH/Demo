@@ -16,6 +16,7 @@ import {
   TextAreaField,
   TextField,
   useConfirm,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import {
   REPO_KINDS,
@@ -412,8 +413,9 @@ export function RepoEditor({
                     size="sm"
                     variant="ghost"
                     onClick={() => {
-                      void navigator.clipboard?.writeText(shown);
-                      toast.success(t("repos.copied"));
+                      void copyToClipboard(shown).then((ok) => {
+                        if (ok) toast.success(t("repos.copied"));
+                      });
                     }}
                   >
                     <Copy className="size-3.5" />

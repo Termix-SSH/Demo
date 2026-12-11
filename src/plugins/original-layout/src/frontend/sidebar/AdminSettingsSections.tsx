@@ -167,6 +167,7 @@ export function AdminGeneralSettingsSection({
           </span>
           <div className="flex items-center gap-2">
             <Input
+              aria-label={t("admin.sessionTimeout")}
               type="number"
               min={1}
               max={720}

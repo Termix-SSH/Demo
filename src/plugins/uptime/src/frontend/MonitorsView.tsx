@@ -222,6 +222,7 @@ export function MonitorsView({
             value={query}
             onChange={setQuery}
             placeholder={t("list.search")}
+            className="flex-none sm:min-w-32 sm:flex-1"
             fill
           />
           <ViewToggle

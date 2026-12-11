@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0
+
+### Added
+
+- Tab Title Width setting: long tab titles end in an ellipsis at the chosen width and show in full on hover
+
+### Fixed
+
+- Right clicking a tab menu item closes the menu
+- Plugin apps, tabs and host actions with an icon Termix can't draw show the plugin icon instead of crashing the layout
+- Copy buttons work on servers opened over plain HTTP
+- Profile no longer asks for API keys for users who are not admins
+- Screen readers name the admin switches and the host editor's number and tag fields
+
 ## 1.0.1
 
 ### Added

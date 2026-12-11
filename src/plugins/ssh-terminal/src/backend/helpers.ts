@@ -8,7 +8,10 @@ import ssh2Pkg, {
   type SignCallback,
   type SigningRequestOptions,
 } from "ssh2";
-import type { PluginLogger } from "@termix-ssh/plugin-sdk/backend";
+import type {
+  HostIpFamily,
+  PluginLogger,
+} from "@termix-ssh/plugin-sdk/backend";
 
 const { AgentProtocol, BaseAgent } = ssh2Pkg;
 
@@ -176,18 +179,23 @@ export function isRetriableDnsError(error: unknown): boolean {
 
 type LookupResult = { address: string; family: number };
 
-// Prefer IPv4: ssh2 gets one address and has no fallback, and a name that
-// also has an AAAA record often points at a v6 address sshd is not bound to.
-export function pickSshAddress(result: LookupResult | LookupResult[]): string {
+export function pickSshAddress(
+  result: LookupResult | LookupResult[],
+  family: HostIpFamily = "prefer-ipv4",
+): string {
   const list = Array.isArray(result) ? result : [result];
-  if (list.length === 0)
+  const preferred = family === "ipv6" || family === "prefer-ipv6" ? 6 : 4;
+  const match = list.find((entry) => entry.family === preferred);
+  if (match) return match.address;
+  if (!list.length || family === "ipv4" || family === "ipv6")
     throw Object.assign(new Error("No address found"), { code: "ENOTFOUND" });
-  return (list.find((entry) => entry.family === 4) ?? list[0]).address;
+  return list[0].address;
 }
 
 /** Resolves a hostname up front, retrying transient container DNS failures. */
 export async function resolveHostForSshConnect(
   host: string,
+  family?: HostIpFamily,
   lookup: Lookup = dns.lookup,
   retryDelaysMs = SSH_DNS_RETRY_DELAYS_MS,
   wait: Sleep = sleep,
@@ -199,7 +207,10 @@ export async function resolveHostForSshConnect(
 
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const address = pickSshAddress(await lookup(normalized, { all: true }));
+      const address = pickSshAddress(
+        await lookup(normalized, { all: true }),
+        family,
+      );
       return {
         host: address,
         resolvedAddress: address,

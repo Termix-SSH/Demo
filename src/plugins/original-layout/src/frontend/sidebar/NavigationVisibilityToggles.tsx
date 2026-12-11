@@ -8,6 +8,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { PluginIcon } from "../plugin-icon";
 
 /**
  * Appearance > Sidebar > Navigation: one switch per rail destination,
@@ -56,7 +57,7 @@ export function NavigationVisibilityToggles({
             >
               <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground">
                 <span className="text-muted-foreground">
-                  <item.icon size={12} />
+                  <PluginIcon icon={item.icon} size={12} />
                 </span>
                 <span className="truncate">{t(item.labelKey)}</span>
               </span>

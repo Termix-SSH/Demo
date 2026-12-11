@@ -9,6 +9,7 @@ import {
   PanelList,
   WidgetTitle,
   LoadingState,
+  copyToClipboard,
 } from "@termix-ssh/plugin-sdk/ui";
 import {
   GRID_SIZE,
@@ -44,8 +45,8 @@ function SnippetsWidget({
 
   const max = config.maxItems > 0 ? config.maxItems : DEFAULT_MAX;
   const copy = async (snippet: Snippet) => {
-    await navigator.clipboard.writeText(snippet.content);
-    toast.success(t("widget.copied"));
+    if (await copyToClipboard(snippet.content))
+      toast.success(t("widget.copied"));
   };
 
   return (

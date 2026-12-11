@@ -236,6 +236,7 @@ export function AdminEditUserDialog({
               </span>
             </div>
             <AdminToggle
+              label={t("admin.userAdminAccess")}
               on={editUserTarget.isAdmin}
               onToggle={() => handleToggleAdmin(editUserTarget)}
             />

@@ -41,6 +41,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { visibleRows, type TreeRow } from "./tree-model";
 import { openCountByHost } from "./host-tools";
+import { pluginIcon } from "../plugin-icon";
 
 const EXPANDED_KEY = "host-layout.expanded";
 const INDENT = 14;
@@ -308,7 +309,7 @@ export function HostTree({
             </DropdownMenuItem>
             {plugins.length > 0 && <DropdownMenuSeparator />}
             {plugins.map((item) => {
-              const Icon = item.icon;
+              const Icon = item.icon ? pluginIcon(item.icon) : undefined;
               return (
                 <DropdownMenuItem
                   key={item.id}

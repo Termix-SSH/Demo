@@ -9,7 +9,7 @@ import remarkGfm from "remark-gfm";
 import { Check, Copy, SquareTerminal } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { cn } from "@termix-ssh/plugin-sdk/ui";
+import { cn, copyToClipboard } from "@termix-ssh/plugin-sdk/ui";
 import { toggleTask } from "./format";
 
 /** The plain text inside a rendered code element. */
@@ -35,7 +35,8 @@ function CodeBlock({
   const text = textOf(children).replace(/\n$/, "");
 
   const copy = () => {
-    void navigator.clipboard?.writeText(text).then(() => {
+    void copyToClipboard(text).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1200);
     });

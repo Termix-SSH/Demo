@@ -11,6 +11,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { NAV_BUTTONS, tabTitle, useMoreItems } from "./nav";
+import { PluginIcon } from "../plugin-icon";
 
 /** The phone navigation: four buttons, and a sheet for open tabs and plugin tools. */
 export function BottomBar() {
@@ -46,7 +47,7 @@ export function BottomBar() {
             className={`${button} ${isActive(item.id) ? "text-accent-brand" : "text-muted-foreground"}`}
             onClick={() => go(item.id)}
           >
-            <item.icon className="size-5" />
+            <PluginIcon icon={item.icon} className="size-5" />
             {t(item.labelKey)}
           </button>
         ))}
@@ -110,7 +111,7 @@ export function BottomBar() {
                   setOpen(false);
                 }}
               >
-                <item.icon className="size-4" />
+                <PluginIcon icon={item.icon} className="size-4" />
                 {railItemLabel(item.id, t)}
               </button>
             ))}

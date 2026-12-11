@@ -421,6 +421,8 @@ export const SETTINGS_SEARCH_INDEX: Record<string, string[]> = {
     "newUi.sidebar.userProfile.settingsUpdates",
     "newUi.sidebar.userProfile.showTabNumbers",
     "newUi.sidebar.userProfile.showTabNumbersDesc",
+    "newUi.sidebar.userProfile.tabTitleWidth",
+    "newUi.sidebar.userProfile.tabTitleWidthDesc",
     "newUi.sidebar.userProfile.themeLabel",
   ],
   "credential-list": [

@@ -19,6 +19,35 @@ export function terminalWheelAction(
   return modHeld ? "fast" : "default";
 }
 
+/** Wheel events closer together than this belong to one scroll gesture. */
+const WHEEL_GESTURE_GAP_MS = 250;
+
+/**
+ * Ctrl or Cmd counts for a wheel gesture only when it was held as the
+ * gesture began. A touchpad keeps sending wheel events for a while after
+ * the fingers lift, and pressing Ctrl then must not turn that tail into a
+ * zoom.
+ */
+export function createWheelGesture(gapMs = WHEEL_GESTURE_GAP_MS) {
+  let lastAt = -Infinity;
+  let ctrlAtStart = false;
+  let metaAtStart = false;
+  return (ev: WheelKeys, now = Date.now()): WheelKeys => {
+    if (now - lastAt > gapMs) {
+      ctrlAtStart = ev.ctrlKey;
+      metaAtStart = ev.metaKey;
+    }
+    lastAt = now;
+    // WheelEvent keys are prototype getters, so copy them by name.
+    return {
+      ctrlKey: ev.ctrlKey && ctrlAtStart,
+      metaKey: ev.metaKey && metaAtStart,
+      altKey: ev.altKey,
+      shiftKey: ev.shiftKey,
+    };
+  };
+}
+
 type WheelBuffer = { type: "normal" | "alternate"; baseY: number };
 
 /**

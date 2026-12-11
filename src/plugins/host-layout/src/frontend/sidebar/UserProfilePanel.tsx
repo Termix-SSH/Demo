@@ -623,6 +623,12 @@ export function UserProfilePanel({
         setAccountUsername(linked?.username || info.username);
         setAccountTotpEnabled(info.totp_enabled ?? false);
         setIsAdmin(Boolean(linked ? linked.isAdmin : info.is_admin));
+        // Only admins can list or make API keys.
+        if (linked ? linked.isAdmin : info.is_admin) {
+          getApiKeys()
+            .then(({ apiKeys: keys }) => setApiKeys(keys))
+            .catch(() => {});
+        }
         setUserRole(
           (linked ? linked.isAdmin : info.is_admin)
             ? t("newUi.sidebar.userProfile.roleAdministrator")
@@ -650,9 +656,6 @@ export function UserProfilePanel({
             .catch(() => {});
         }
       })
-      .catch(() => {});
-    getApiKeys()
-      .then(({ apiKeys: keys }) => setApiKeys(keys))
       .catch(() => {});
     getVersionInfo()
       .then((info) => {
@@ -1742,6 +1745,7 @@ export function UserProfilePanel({
       {/* API Keys */}
       <AccordionSection
         id="api-keys"
+        hidden={!isAdmin}
         label={t("newUi.sidebar.userProfile.sectionApiKeys")}
         icon={<Network className="size-3.5" />}
         open={isOpen("api-keys")}

@@ -42,6 +42,7 @@ export function activate(app: TermixApp): void {
     id: "tailscale",
     icon: Radar,
     titleKey: "nav.tailscale",
+    permission: "devices.view",
     after: "macros",
     order: 20,
   });

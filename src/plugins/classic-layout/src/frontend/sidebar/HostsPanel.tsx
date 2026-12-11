@@ -68,6 +68,7 @@ import { useArrangeLock } from "./use-arrange-lock";
 import { useHostPolicy } from "./use-host-policy";
 import { stripedRows } from "./striped-rows";
 import { slotMenuItems } from "./slot-menu-items";
+import { pluginIcon } from "../plugin-icon";
 
 type FilterState = HostSidebarFilterState;
 
@@ -779,7 +780,9 @@ export function HostsPanel({
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent className="text-xs min-w-[170px]">
                         {importMenuItems.map((item) => {
-                          const Icon = item.icon;
+                          const Icon = item.icon
+                            ? pluginIcon(item.icon)
+                            : undefined;
                           return (
                             <DropdownMenuItem
                               key={item.actionId}

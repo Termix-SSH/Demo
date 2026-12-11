@@ -2,7 +2,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ComponentType,
 } from "react";
@@ -38,7 +37,6 @@ import { getCatalog, type Catalog } from "./api";
 import { appliesTo, hostLabel, splitTags } from "./hosts";
 import { HostGrid } from "./tiles/HostGrid";
 import { EmbedSlot, useEmbedNodes } from "./tiles/embeds";
-import { FRESH_MS, useSectionRequest } from "./host-page-nav";
 import { useShellScroll } from "./shell-scroll";
 import { launchersFor } from "./host-launchers";
 
@@ -58,7 +56,9 @@ export function HostPage({ host, tab, isVisible, shell }: TabProps) {
   const sections = useHostSections();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const status = useHostStatus(Number(host?.id))?.status;
-  const wanted = (tab.data as { section?: string } | undefined)?.section;
+  const navigation = tab.data as
+    { section?: string; requestId?: string } | undefined;
+  const wanted = navigation?.section;
   const [section, setSection] = useState<string>(wanted ?? "overview");
   const [editMode, setEditMode] = useState(false);
   // The overview stays behind one spinner until its tiles have loaded.
@@ -76,18 +76,7 @@ export function HostPage({ host, tab, isVisible, shell }: TabProps) {
 
   useEffect(() => {
     if (wanted) setSection(wanted);
-  }, [wanted]);
-
-  // A tool button on the host row asked for a section of this page.
-  const request = useSectionRequest(host?.id);
-  const seenRequest = useRef<number | null>(null);
-  useEffect(() => {
-    if (!request || seenRequest.current === request.seq) return;
-    const first = seenRequest.current === null;
-    seenRequest.current = request.seq;
-    if (first && Date.now() - request.at > FRESH_MS) return;
-    setSection(request.section);
-  }, [request]);
+  }, [wanted, navigation?.requestId]);
 
   useEffect(() => {
     void getCatalog(language)

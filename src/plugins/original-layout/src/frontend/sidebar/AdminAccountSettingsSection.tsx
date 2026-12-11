@@ -23,7 +23,7 @@ function SettingRow({
         <span className="text-xs font-semibold">{title}</span>
         <span className="text-[10px] text-muted-foreground">{description}</span>
       </div>
-      <AdminToggle on={on} onToggle={onToggle} />
+      <AdminToggle on={on} onToggle={onToggle} label={title} />
     </div>
   );
 }

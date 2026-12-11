@@ -111,6 +111,7 @@ import {
 import { HostAuthOverrideModal } from "../../HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "../../../status-checks-off";
+import { pluginIcon } from "../../../plugin-icon";
 
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
@@ -566,7 +567,7 @@ export function HostItem({
   const connectionButtons = (
     <>
       {trayEntries.map((entry, index) => {
-        const Icon = entry.icon;
+        const Icon = pluginIcon(entry.icon);
         // A thin rule between host tools and the other ways to connect.
         const separator =
           index > 0 &&
@@ -720,7 +721,7 @@ export function HostItem({
         >
           {!pageOnly &&
             menuTopEntries.map((entry) => {
-              const Icon = entry.icon;
+              const Icon = pluginIcon(entry.icon);
               return entry.items ? (
                 <DropdownMenuSub key={entry.key}>
                   <DropdownMenuSubTrigger>
@@ -763,7 +764,7 @@ export function HostItem({
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {menuRestEntries.map((entry) => {
-                  const Icon = entry.icon;
+                  const Icon = pluginIcon(entry.icon);
                   return entry.items ? (
                     <DropdownMenuSub key={entry.key}>
                       <DropdownMenuSubTrigger>
@@ -944,7 +945,7 @@ export function HostItem({
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap">
               {pluginMenuItems.map((item) => {
-                const Icon = item.icon;
+                const Icon = item.icon ? pluginIcon(item.icon) : undefined;
                 return (
                   <DropdownMenuItem
                     key={item.id}
@@ -996,7 +997,7 @@ export function HostItem({
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                     {copyLinkActions.map((action) => {
-                      const Icon = action.icon;
+                      const Icon = pluginIcon(action.icon);
                       return (
                         <DropdownMenuItem
                           key={action.id}
@@ -1044,7 +1045,7 @@ export function HostItem({
                       </DropdownMenuRadioItem>
                       <DropdownMenuSeparator />
                       {clickable.map((entry) => {
-                        const Icon = entry.icon;
+                        const Icon = pluginIcon(entry.icon);
                         return (
                           <DropdownMenuRadioItem
                             key={entry.key}
@@ -1068,7 +1069,7 @@ export function HostItem({
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                     {rowEntries.map((entry) => {
-                      const Icon = entry.icon;
+                      const Icon = pluginIcon(entry.icon);
                       return (
                         <DropdownMenuCheckboxItem
                           key={entry.key}

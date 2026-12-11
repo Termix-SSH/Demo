@@ -24,6 +24,7 @@ import {
 } from "../sidebar/tree/host-bar-actions";
 import { stripedRows } from "../sidebar/striped-rows";
 import { useHostSidebarPreferences } from "../sidebar/tree/hooks/useHostSidebarPreferences";
+import { pluginIcon } from "../plugin-icon";
 
 const ROW_FIELDS: { key: keyof HostRowFields; dependsOnAddress?: boolean }[] = [
   { key: "showAddress" },
@@ -382,7 +383,7 @@ export function HostListSettings() {
             {t("hosts.connectBarDesc")} {t("hostTools.perHostHint")}
           </p>
           {actions.map((action) => {
-            const Icon = action.icon;
+            const Icon = pluginIcon(action.icon);
             return (
               <SettingRow
                 key={action.id}

@@ -15,10 +15,13 @@ import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
 const MAX_IMPORT_HOSTS = 100;
 
+const SHOWN_ERRORS = 3;
+
 interface ImportResult {
   success?: number;
   updated?: number;
   failed?: number;
+  errors?: string[];
 }
 
 /**
@@ -43,13 +46,26 @@ export function FileImportView({
   const [busy, setBusy] = useState(false);
 
   const done = (data: ImportResult) => {
-    toast.success(
-      t("hosts.importSummary", {
-        imported: data.success ?? 0,
-        updated: data.updated ?? 0,
-        failed: data.failed ?? 0,
-      }),
-    );
+    const summary = t("hosts.importSummary", {
+      imported: data.success ?? 0,
+      updated: data.updated ?? 0,
+      failed: data.failed ?? 0,
+    });
+    if (data.failed) {
+      // Say why the hosts failed, not only how many.
+      const errors = Array.isArray(data.errors) ? data.errors : [];
+      const lines = errors.slice(0, SHOWN_ERRORS);
+      if (errors.length > SHOWN_ERRORS) {
+        lines.push(
+          t("fileImport.moreErrors", { count: errors.length - SHOWN_ERRORS }),
+        );
+      }
+      const description = lines.join("; ") || undefined;
+      const nothingSaved = !data.success && !data.updated;
+      (nothingSaved ? toast.error : toast.warning)(summary, { description });
+    } else {
+      toast.success(summary);
+    }
     onImported();
     onClose();
   };
@@ -161,6 +177,9 @@ export function FileImportView({
                 {t("hosts.downloadSample")}
               </Button>
             )}
+            <Button size="sm" variant="ghost" disabled={busy} onClick={onClose}>
+              {t("fileImport.cancel")}
+            </Button>
           </div>
           <input
             ref={input}

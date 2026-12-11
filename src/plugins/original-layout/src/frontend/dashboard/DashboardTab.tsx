@@ -79,6 +79,7 @@ import {
   StatsStrip,
   type VersionStatus,
 } from "./dashboard-core-cards";
+import { pluginIcon } from "../plugin-icon";
 
 export { HostStatusList as HostStatusCard } from "./dashboard-core-cards";
 
@@ -810,7 +811,7 @@ export function DashboardTab({
     const card = byKey.get(key);
     if (!card) return null;
     const meta = metaFor(card.id);
-    const Icon = meta.icon;
+    const Icon = pluginIcon(meta.icon);
     return (
       <TileFrame
         // Darker than the dashboard, like v2.2.1. Plugin cards draw see-through.

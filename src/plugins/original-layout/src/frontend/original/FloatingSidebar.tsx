@@ -19,6 +19,7 @@ import { dockWidth } from "../shell/DockPanel";
 import { useHiddenRailTabs } from "../sidebar/hidden-rail-tabs";
 import { floatingPanel, outlineButton } from "./styles";
 import { UserMenu } from "./UserMenu";
+import { pluginIcon } from "../plugin-icon";
 
 /** Everything the old rail offered, minus the host list the sidebar already shows. */
 export function useSidebarApps(): RailItemDef[] {
@@ -55,7 +56,7 @@ function AppsMenu({ onOpenApp }: { onOpenApp: (item: RailItemDef) => void }) {
           <div key={band.group}>
             {index > 0 && <DropdownMenuSeparator />}
             {band.items.map((item) => {
-              const Icon = item.icon;
+              const Icon = pluginIcon(item.icon);
               return (
                 <DropdownMenuItem
                   key={item.id}
