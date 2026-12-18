@@ -19,7 +19,9 @@
 
 ## Overview
 
-This is the source for the public demo of [Termix](https://github.com/Termix-SSH/Termix), self-hosted, plugin-based server management. Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works.
+This is the public demo of [Termix](https://github.com/Termix-SSH/Termix). Connect to and look after your own servers from web, desktop and phone. Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works, and nothing you do leaves your browser.
+
+The demo is the real Termix interface with a fake server inside the page. It holds no copy of Termix code: the build reads it from a Termix checkout.
 
 <br />
 
@@ -73,7 +75,7 @@ For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
 
 ## Support
 
-The demo runs Termix, so bugs and ideas go in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose), or the plugin's own repo for a plugin problem. Add as much detail as you can, in English if possible.
+The demo runs Termix, so bugs and ideas go in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose). Add as much detail as you can, in English if possible.
 
 For discussions and questions, join the [Discord](https://discord.gg/jVQGdvHDrf) server.
 
