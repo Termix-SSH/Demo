@@ -5,4 +5,4 @@ import "./system";
 import "./rbac";
 import "./plugins";
 import "./operations";
-import "./plugins/index";
+import "./features/index";

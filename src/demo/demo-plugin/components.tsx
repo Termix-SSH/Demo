@@ -1,14 +1,14 @@
-import { ExternalLink, Info, RotateCcw } from "lucide-react";
-import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
-import { Button, SettingRow, useConfirm } from "@termix-ssh/plugin-sdk/ui";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { kit } from "@/components/kit-looks";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { resetDemo } from "../backend/store";
 
 export function LoginHint() {
   const { t } = useTranslation();
   return (
-    <p className="flex items-start gap-2 border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0 text-accent-brand" />
-      <span>{t("loginHint")}</span>
+    <p className={`p-2 text-small text-fg-dim ${kit.lineBox}`}>
+      {t("loginHint")}
     </p>
   );
 }
@@ -16,39 +16,41 @@ export function LoginHint() {
 export function ResetSetting() {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const reset = async () => {
+    const ok = await confirm({
+      title: t("resetConfirmTitle"),
+      description: t("resetConfirmDescription"),
+      confirmLabel: t("resetButton"),
+      destructive: true,
+    });
+    if (ok) resetDemo();
+  };
   return (
-    <div className="flex flex-col gap-4">
-      <SettingRow label={t("aboutTitle")} description={t("aboutDescription")}>
-        <Button variant="outline" size="sm" asChild>
-          <a
-            href="https://github.com/Termix-SSH/Termix"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <ExternalLink className="size-3.5" />
-            {t("getTermix")}
-          </a>
-        </Button>
-      </SettingRow>
-      <SettingRow label={t("resetTitle")} description={t("resetDescription")}>
-        <Button
-          variant="outline"
-          size="sm"
-          className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={async () => {
-            const ok = await confirm({
-              title: t("resetConfirmTitle"),
-              description: t("resetConfirmDescription"),
-              confirmLabel: t("resetButton"),
-              destructive: true,
-            });
-            if (ok) resetDemo();
-          }}
-        >
-          <RotateCcw className="size-3.5" />
-          {t("resetButton")}
-        </Button>
-      </SettingRow>
+    <div className="flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 p-2 ${kit.lineBox}`}>
+        <span className="text-small font-strong">{t("aboutTitle")}</span>
+        <span className="text-small text-fg-dim">{t("aboutDescription")}</span>
+        <div>
+          <Button asChild>
+            <a
+              href="https://github.com/Termix-SSH/Termix"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("getTermix")}
+            </a>
+          </Button>
+        </div>
+      </div>
+      <div className={`flex flex-col gap-2 p-2 ${kit.lineBox}`}>
+        <span className="text-small font-strong">{t("resetTitle")}</span>
+        <span className="text-small text-fg-dim">{t("resetDescription")}</span>
+        <div>
+          <Button variant="danger" onClick={() => void reset()}>
+            {t("resetButton")}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

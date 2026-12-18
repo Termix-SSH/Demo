@@ -5,7 +5,7 @@
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "types": ["vite/client"],
+    "typeRoots": ["./.core/node_modules/@types"],
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "moduleResolution": "bundler",
@@ -22,17 +22,17 @@
     "noUncheckedSideEffectImports": false,
     "allowUnreachableCode": true,
     "paths": {
-      "@termix-ssh/plugin-sdk/frontend": ["./src/sdk/frontend.ts"],
-      "@termix-ssh/plugin-sdk/ui": ["./src/ui/plugin-host/sdk-ui.ts"],
-      "@termix-ssh/plugin-sdk/host-scripts": [
-        "./src/sdk/host-scripts/index.ts"
-      ],
-      "@termix-ssh/plugin-sdk/*": ["./src/sdk/*.ts"],
-      "@/types": ["./src/types/index.ts"],
-      "@/types/*": ["./src/types/*"],
-      "@/*": ["./src/ui/*"]
+      "@core/*": ["./.core/*"],
+      "@/types": ["./.core/src/types/index.ts"],
+      "@/types/*": ["./.core/src/types/*"],
+      "@/*": ["./.core/src/ui/*"],
+      "react": ["./.core/node_modules/@types/react"],
+      "react/*": ["./.core/node_modules/@types/react/*"],
+      "i18next": ["./.core/node_modules/i18next"],
+      "axios": ["./.core/node_modules/axios"],
+      "lucide-react": ["./.core/node_modules/lucide-react"],
+      "qrcode": ["./.core/node_modules/qrcode"]
     }
   },
-  "include": ["src/demo", "src/main.tsx", "src/ui", "src/types"],
-  "exclude": ["src/ui/plugin-host/testing-*.tsx"]
+  "include": ["src/demo", "./.core/src/vite-env.d.ts"]
 }

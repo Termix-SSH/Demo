@@ -1,13 +1,8 @@
-import { RotateCcw } from "lucide-react";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import { resetDemo } from "../backend/store";
 import { LoginHint, ResetSetting } from "./components";
 
-/**
- * The demo's own bits, added through the same plugin API the real plugins
- * use so nothing in the copied Termix code has to change.
- */
-
+/** The demo's own bits, added through the same app API the features use. */
 export function activate(app: TermixApp): void {
   app.registerLoginMethod({
     id: "demo-hint",
@@ -19,7 +14,6 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "reset-demo",
     titleKey: "paletteReset",
-    icon: RotateCcw,
     keywords: ["reset", "demo", "start over"],
     scope: "global",
     run: async (shell) => {

@@ -1,73 +1,100 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
 import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, type Plugin } from "vite";
+import svgr from "vite-plugin-svgr";
 
 const root = import.meta.dirname;
-const termixVersion = (() => {
-  try {
-    const pkg = JSON.parse(
-      fs.readFileSync(path.resolve(root, "src/synced/info.json"), "utf8"),
-    ) as { version?: string };
-    return pkg.version ?? "0.0.0";
-  } catch {
-    return "0.0.0";
-  }
-})();
+// scripts/core.mjs makes this link before every dev, build and typecheck.
+const coreLink = path.join(root, ".core");
+const core = fs.realpathSync(coreLink);
+const demoSrc = path.join(root, "src");
 
-/** In dev the app asks for plugin assets under /__termix_api/<port>/. */
-function pluginAssets(): Plugin {
+const { localeSplit } = (await import(
+  path.join(core, "scripts/vite-locale-split.mjs")
+)) as { localeSplit: (dir: string) => Plugin };
+
+const coreVersion = (
+  JSON.parse(fs.readFileSync(path.join(core, "package.json"), "utf8")) as {
+    version?: string;
+  }
+).version;
+
+/** The demo's own files import packages from core's node_modules. */
+function packagesFromCore(): Plugin {
+  const anchor = path.join(core, "package.json");
   return {
-    name: "termix-demo-plugin-assets",
+    name: "demo-packages-from-core",
+    enforce: "pre",
+    async resolveId(source, importer, options) {
+      if (!importer || !importer.startsWith(demoSrc)) return null;
+      if (/^[./\0]/.test(source) || /^@(core)?\//.test(source)) return null;
+      return this.resolve(source, anchor, { ...options, skipSelf: true });
+    },
+  };
+}
+
+/** Tailwind only looks under the demo, so tell it where core's classes are. */
+function tailwindSources(): Plugin {
+  const entry = path.join(core, "src/ui/index.css");
+  return {
+    name: "demo-tailwind-sources",
+    enforce: "pre",
+    transform(code, id) {
+      if (id.split("?")[0] !== entry) return null;
+      return `${code}\n@source "${path.join(core, "src")}";\n@source "${demoSrc}";\n`;
+    },
+  };
+}
+
+/** Core's public folder is served and copied as it is. The demo has no service worker cache. */
+function demoServiceWorker(): Plugin {
+  const body =
+    "self.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));\n";
+  return {
+    name: "demo-service-worker",
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        const match = req.url?.match(
-          /^\/__termix_api\/\d+(\/plugin-assets\/[^?]*)(\?.*)?$/,
-        );
-        if (match) req.url = match[1] + (match[2] ?? "");
-        next();
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split("?")[0] !== "/sw.js") return next();
+        res.setHeader("Content-Type", "text/javascript");
+        res.end(body);
       });
+    },
+    closeBundle() {
+      const dist = path.join(root, "dist");
+      if (fs.existsSync(dist)) fs.writeFileSync(path.join(dist, "sw.js"), body);
     },
   };
 }
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), tailwindcss(), pluginAssets()],
+  publicDir: path.join(core, "public"),
+  plugins: [
+    packagesFromCore(),
+    tailwindSources(),
+    react(),
+    tailwindcss(),
+    svgr(),
+    localeSplit(core),
+    demoServiceWorker(),
+  ],
   define: {
-    "import.meta.env.VITE_APP_VERSION": JSON.stringify(termixVersion),
-  },
-  build: {
-    chunkSizeWarningLimit: 2000,
+    "import.meta.env.VITE_APP_VERSION": JSON.stringify(coreVersion ?? "0.0.0"),
   },
   resolve: {
     alias: [
       {
-        find: "@termix-ssh/plugin-sdk/frontend",
-        replacement: path.resolve(root, "src/sdk/frontend.ts"),
+        find: /^(react|react-dom)(\/.*)?$/,
+        replacement: path.join(core, "node_modules/$1$2"),
       },
-      {
-        find: "@termix-ssh/plugin-sdk/ui",
-        replacement: path.resolve(root, "src/ui/plugin-host/sdk-ui.ts"),
-      },
-      {
-        find: /^@termix-ssh\/plugin-sdk\/host-scripts$/,
-        replacement: path.resolve(root, "src/sdk/host-scripts/index.ts"),
-      },
-      {
-        find: /^@termix-ssh\/plugin-sdk\/(.*)$/,
-        replacement: path.resolve(root, "src/sdk") + "/$1.ts",
-      },
-      {
-        find: /^@\/types$/,
-        replacement: path.resolve(root, "src/types/index.ts"),
-      },
-      {
-        find: /^@\/types\//,
-        replacement: path.resolve(root, "src/types") + "/",
-      },
-      { find: /^@\//, replacement: path.resolve(root, "src/ui") + "/" },
+      { find: /^@core\//, replacement: core + "/" },
+      { find: /^@\/types$/, replacement: path.join(core, "src/types") },
+      { find: /^@\/types\//, replacement: path.join(core, "src/types") + "/" },
+      { find: /^@\//, replacement: path.join(core, "src/ui") + "/" },
     ],
   },
+  server: { fs: { allow: [root, core] } },
+  build: { chunkSizeWarningLimit: 2000 },
 });

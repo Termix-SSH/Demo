@@ -126,3 +126,15 @@ export const TMUX_SESSIONS: TmuxSessionSeed[] = [
 export function findTmuxSession(name: string): TmuxSessionSeed | undefined {
   return TMUX_SESSIONS.find((s) => s.name === name);
 }
+
+/** What a terminal attached to a tmux session shows first. */
+export function tmuxScreen(sessionName: string, cols = 120): string | null {
+  const session = findTmuxSession(sessionName);
+  if (!session) return null;
+  const pane = session.windows[0]?.panes[0];
+  const body = (pane?.output ?? []).join("\r\n");
+  const left = `[${session.name}] ${session.windows.map((w, i) => `${i}:${w.name}${i === 0 ? "*" : ""}`).join(" ")}`;
+  const right = `"${pane?.title ?? ""}" ${new Date().toTimeString().slice(0, 5)}`;
+  const gap = Math.max(1, cols - left.length - right.length);
+  return `\x1b[2J\x1b[H${body}\x1b[999;1H\x1b[30;42m${left}${" ".repeat(gap)}${right}\x1b[0m\x1b[H\x1b[${pane?.output.length ?? 1};${(pane?.output.at(-1)?.length ?? 0) + 1}H`;
+}

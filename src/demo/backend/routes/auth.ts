@@ -246,3 +246,22 @@ post("/users/api-keys", (req) => {
   };
 });
 del("/users/api-keys/:id", (req) => apiKeys.remove(req.params.id));
+get("/users/api-keys/mine", () => ({ apiKeys: apiKeys.all() }));
+post("/users/api-keys/mine", (req) => {
+  const body = (req.body ?? {}) as { name?: string; expiresAt?: string };
+  const id = apiKeys.nextId();
+  const key = {
+    id,
+    name: body.name || "API key",
+    userId: DEMO_USER_ID,
+    username: currentUsername(),
+    tokenPrefix: `tmx_${Math.random().toString(36).slice(2, 8)}`,
+    createdAt: new Date().toISOString(),
+    expiresAt: body.expiresAt ?? null,
+    lastUsedAt: null,
+    isActive: true,
+  };
+  apiKeys.insert(key);
+  return { ...key, token: `${key.tokenPrefix}_demo_only_not_a_real_key` };
+});
+del("/users/api-keys/mine/:id", (req) => apiKeys.remove(req.params.id));

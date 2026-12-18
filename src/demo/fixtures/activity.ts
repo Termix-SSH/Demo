@@ -12,7 +12,7 @@ const recent: Array<[string, number, string, number]> = [
   ["rdp", 11, "workshop-pc", 130],
   ["tunnel", 9, "pihole", 190],
   ["terminal", 13, "edge-ams", 300],
-  ["tmux_monitor", 1, "web-01", 420],
+  ["terminal", 1, "web-01", 420],
 ];
 
 export const DEMO_ACTIVITY = recent.map(

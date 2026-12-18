@@ -2,8 +2,8 @@
 // graph runs shared chunks first, which would let core create its axios
 // instances before the fake backend is in place.
 void import("./install")
-  .then(() => import("./plugins"))
-  .then(({ configureDemoPlugins }) => {
-    configureDemoPlugins();
-    return import("../main.tsx");
+  .then(() => import("./features"))
+  .then(({ configureDemoFeatures }) => {
+    configureDemoFeatures();
+    return import("@core/src/main.tsx");
   });

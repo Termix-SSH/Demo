@@ -18,7 +18,7 @@ const RESET = "\x1b[0m";
 const BLUE = "\x1b[1;34m";
 const GREEN = "\x1b[1;32m";
 const CYAN = "\x1b[1;36m";
-const DIM = "\x1b[2m";
+const DIM = "\x1b[90m";
 
 function pad(text: string, width: number): string {
   return text.length >= width ? text : text + " ".repeat(width - text.length);

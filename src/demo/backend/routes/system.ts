@@ -9,7 +9,7 @@ import {
   sanitizeUiPreferences,
 } from "@/types/ui-preferences";
 import type { ResolvedHostDefault } from "@/types/host-defaults";
-import info from "../../../synced/info.json";
+import info from "@core/package.json";
 
 const bootedAt = Date.now() - 1000 * 60 * 60 * 52;
 
@@ -33,6 +33,29 @@ put("/user-preferences", (req) => {
   userPreferences.update((prev) => ({ ...prev, ...updates }));
   return { success: true, ...updates };
 });
+
+// Theme: the demo opens dark, the user can switch.
+const defaultTheme = value<string | null>("look-default-theme", () => "dark");
+const ownLook = value<Record<string, unknown>>("look-own", () => ({}));
+get("/user-preferences/look", () => ({
+  themeId: (userPreferences.get().themeId as string | undefined) ?? null,
+  defaults: { theme: defaultTheme.get() },
+  themes: [],
+  own: ownLook.get().theme ?? null,
+  density: ownLook.get().density ?? "normal",
+  safeMode: false,
+}));
+put("/user-preferences/look/own", (req) => {
+  ownLook.update((prev) => ({ ...prev, ...(req.body as object) }));
+  return {
+    own: ownLook.get().theme ?? null,
+    density: ownLook.get().density ?? "normal",
+  };
+});
+put("/user-preferences/look/defaults", (req) => ({
+  theme: defaultTheme.set((req.body as { theme: string | null }).theme),
+}));
+get("/host/policy", () => ({ manualCreate: true, credentialStorage: true }));
 
 // Open tabs, so "reopen tabs on login" has something to restore.
 const openTabs = collection<{ id: string } & Record<string, unknown>>(
