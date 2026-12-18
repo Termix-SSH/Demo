@@ -53,6 +53,12 @@ export function prepareCore() {
   if (!fs.existsSync(path.join(real, "node_modules/react"))) {
     run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], real);
   }
+  // Core imports the SDK from its built dist (types too), which a fresh checkout lacks.
+  if (
+    !fs.existsSync(path.join(real, "packages/plugin-sdk/dist/desktop.d.ts"))
+  ) {
+    run("npm", ["run", "build", "--workspace", "@termix-ssh/plugin-sdk"], real);
+  }
   return real;
 }
 
