@@ -1,4 +1,5 @@
-import { del, get, HttpError, post, put } from "../../router";
+import { rawFetch } from "../../fetch";
+import { del, get, post, put } from "../../router";
 import { collection, value } from "../../store";
 
 const P = "/plugin-api/homepage";
@@ -292,10 +293,10 @@ get(`${P}/rss`, () => [
 ]);
 get(`${P}/proxy`, () => ({ status: "ok", value: 42 }));
 
-// Link icons come from other sites, which the demo never contacts.
-get("/plugin-api/homepage/favicon", () => {
-  throw new HttpError(404, { error: "No icons in the demo" });
-});
-get("/plugins/homepage/image", () => {
-  throw new HttpError(404, { error: "No images in the demo" });
-});
+// Use the local app icon for demo links.
+function demoIcon(): Promise<Response> {
+  return fetch(new URL("favicon.ico", document.baseURI));
+}
+
+get(`${P}/favicon`, async () => (await demoIcon()).blob());
+rawFetch((path) => path === "/plugins/homepage/image", demoIcon);

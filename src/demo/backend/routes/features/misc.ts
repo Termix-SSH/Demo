@@ -65,6 +65,10 @@ const passkeys = collection("passkeys", () => [
   },
 ]);
 get("/plugin-api/webauthn/second-factor", () => ({ enabled: false, keys: 0 }));
+get("/plugin-api/sso/providers", () => ({
+  providers: [],
+  newRedirectUri: new URL("plugin-api/sso/callback", document.baseURI).href,
+}));
 get("/plugin-api/sso/links", () => ({ allowed: false, providers: [] }));
 get("/plugin-api/webauthn/credentials", () => ({
   credentials: passkeys.all(),

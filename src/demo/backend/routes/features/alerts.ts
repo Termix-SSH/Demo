@@ -1,6 +1,7 @@
 import { del, get, HttpError, post, put } from "../../router";
 import { collection } from "../../store";
-import { rawFetch } from "../../fetch";
+import { sse } from "../../sse";
+import { demoJobs, onDemoJob } from "../../jobs";
 import { isRecording } from "../../recording";
 
 const P = "/plugin-api/alerts";
@@ -281,19 +282,9 @@ del(`${P}/rules/:id`, (req) => {
 
 // The live stream: the unread count on connect, then a fresh alert now and
 // then so the toaster and badge have something to do.
-const streams = new Set<ReadableStreamDefaultController<Uint8Array>>();
-const encoder = new TextEncoder();
+const streams = new Set<(event: string, data: unknown) => void>();
 function broadcast(event: string, data: unknown) {
-  const chunk = encoder.encode(
-    `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
-  );
-  for (const controller of streams) {
-    try {
-      controller.enqueue(chunk);
-    } catch {
-      streams.delete(controller);
-    }
-  }
+  for (const send of streams) send(event, data);
 }
 
 const LIVE: Array<
@@ -351,41 +342,21 @@ function pushLive() {
   broadcast("unread", { count: unreadCount() });
 }
 
-rawFetch(
-  (path) => path === `${P}/stream`,
-  async (_path, init) => {
-    let own: ReadableStreamDefaultController<Uint8Array> | null = null;
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        own = controller;
-        streams.add(controller);
-        controller.enqueue(
-          encoder.encode(
-            `event: unread\ndata: ${JSON.stringify({ count: unreadCount() })}\n\n`,
-          ),
-        );
-        if (!liveTimer && !isRecording()) {
-          setTimeout(pushLive, 45_000);
-          liveTimer = setInterval(pushLive, 150_000);
-        }
-      },
-      cancel() {
-        if (own) streams.delete(own);
-      },
-    });
-    init?.signal?.addEventListener("abort", () => {
-      if (own) {
-        streams.delete(own);
-        try {
-          own.close();
-        } catch {
-          // Already closed.
-        }
-      }
-    });
-    return new Response(body, {
-      status: 200,
-      headers: { "Content-Type": "text/event-stream" },
-    });
+sse(
+  (path) => path === "/events" || path === `${P}/stream`,
+  (send, _close, path) => {
+    streams.add(send);
+    send("unread", { count: unreadCount() });
+    const stopJobs =
+      path === "/events" ? onDemoJob((job) => send("jobs", [job])) : undefined;
+    if (path === "/events") send("jobs-snapshot", demoJobs());
+    if (!liveTimer && !isRecording()) {
+      setTimeout(pushLive, 45_000);
+      liveTimer = setInterval(pushLive, 150_000);
+    }
+    return () => {
+      streams.delete(send);
+      stopJobs?.();
+    };
   },
 );

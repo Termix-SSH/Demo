@@ -1,16 +1,12 @@
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { kit } from "@/components/kit-looks";
+import { Card } from "@/components/card";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { resetDemo } from "../backend/store";
 
 export function LoginHint() {
   const { t } = useTranslation();
-  return (
-    <p className={`p-2 text-small text-fg-dim ${kit.lineBox}`}>
-      {t("loginHint")}
-    </p>
-  );
+  return <Card className="text-small text-fg-dim">{t("loginHint")}</Card>;
 }
 
 export function ResetSetting() {
@@ -27,10 +23,9 @@ export function ResetSetting() {
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className={`flex flex-col gap-2 p-2 ${kit.lineBox}`}>
-        <span className="text-small font-strong">{t("aboutTitle")}</span>
-        <span className="text-small text-fg-dim">{t("aboutDescription")}</span>
-        <div>
+      <Card
+        title={t("aboutTitle")}
+        actions={
           <Button asChild>
             <a
               href="https://github.com/Termix-SSH/Termix"
@@ -40,17 +35,20 @@ export function ResetSetting() {
               {t("getTermix")}
             </a>
           </Button>
-        </div>
-      </div>
-      <div className={`flex flex-col gap-2 p-2 ${kit.lineBox}`}>
-        <span className="text-small font-strong">{t("resetTitle")}</span>
-        <span className="text-small text-fg-dim">{t("resetDescription")}</span>
-        <div>
+        }
+      >
+        <p className="text-small text-fg-dim">{t("aboutDescription")}</p>
+      </Card>
+      <Card
+        title={t("resetTitle")}
+        actions={
           <Button variant="danger" onClick={() => void reset()}>
             {t("resetButton")}
           </Button>
-        </div>
-      </div>
+        }
+      >
+        <p className="text-small text-fg-dim">{t("resetDescription")}</p>
+      </Card>
     </div>
   );
 }

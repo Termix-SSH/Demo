@@ -20,6 +20,11 @@ export const instanceSettings = value("instance-settings", () => ({
   passwordLoginAllowed: true,
   passwordResetAllowed: true,
   externalAutoProvision: true,
+  externalSignupApproval: false,
+  adminHostBypass: false,
+  credentialStorage: true,
+  trustOnFirstUse: false,
+  forceHttps: false,
   secondFactorAfterExternalLogin: false,
   sessionTimeoutHours: 24,
   logLevel: "info",
@@ -155,6 +160,38 @@ setting(
   (hosts) => ({ hosts }),
   "hosts",
 );
+
+setting(
+  "/users/external-signup-approval",
+  "externalSignupApproval",
+  (enabled) => ({ enabled }),
+  "enabled",
+);
+setting(
+  "/users/admin-host-bypass",
+  "adminHostBypass",
+  (enabled) => ({ enabled }),
+  "enabled",
+);
+setting(
+  "/users/credential-storage",
+  "credentialStorage",
+  (enabled) => ({ enabled }),
+  "enabled",
+);
+setting(
+  "/users/host-key-policy",
+  "trustOnFirstUse",
+  (trustOnFirstUse) => ({ trustOnFirstUse }),
+  "trustOnFirstUse",
+);
+setting(
+  "/users/https-settings",
+  "forceHttps",
+  (forceHttps) => ({ forceHttps, tlsEnabled: false }),
+  "forceHttps",
+);
+get("/users/invites", () => ({ invites: [] }));
 
 post("/users/change-password", () => ({ success: true }));
 post("/users/initiate-reset", () => ({ success: true }));

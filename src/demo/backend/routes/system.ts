@@ -1,7 +1,7 @@
-import { del, get, patch, post, put } from "../router";
+import { del, get, HttpError, patch, post, put } from "../router";
 import { collection, value } from "../store";
 import { hosts } from "./hosts";
-import { currentUsername } from "./auth";
+import { currentUsername, session } from "./auth";
 import { DEMO_USER_ID } from "../../fixtures/hosts";
 import { DEMO_ACTIVITY, DEMO_AUDIT_LOGS } from "../../fixtures/activity";
 import {
@@ -9,17 +9,74 @@ import {
   sanitizeUiPreferences,
 } from "@/types/ui-preferences";
 import type { ResolvedHostDefault } from "@/types/host-defaults";
+import { parseThemeFile, type ThemeFile } from "@/theme/theme-file";
+import type {
+  RequestInfoResponse,
+  ServerPart,
+} from "@/diagnostics/diagnostics-api";
 import info from "@core/package.json";
 
 const bootedAt = Date.now() - 1000 * 60 * 60 * 52;
+
+const requestInfo = (): RequestInfoResponse["request"] => ({
+  method: "GET",
+  protocol: window.location.protocol.slice(0, -1),
+  headerNames: [],
+  cookieNames: session.get() ? ["jwt"] : [],
+  authCookie: Boolean(session.get()),
+  authHeader: false,
+  forwarded: { hops: 0, proto: null, hostDiffers: false, port: null },
+  clientIp: "",
+  proxySigns: [],
+  userAgent: null,
+});
+const demoLogs = () => ({
+  boot: [],
+  recent: [],
+  latest: 0,
+  droppedBefore: null,
+});
+get(
+  "/diagnostics/request",
+  () =>
+    ({
+      version: info.version,
+      serverTime: new Date().toISOString(),
+      safeMode: false,
+      request: requestInfo(),
+    }) satisfies RequestInfoResponse,
+);
+get("/diagnostics/server", (req): ServerPart => ({
+  server: { version: info.version, demo: true },
+  plugins: { plugins: [], skipped: [] },
+  sections: [],
+  logs: req.query.logs === "0" ? null : demoLogs(),
+  request: requestInfo(),
+}));
+get("/diagnostics/logs", demoLogs);
 
 // Preferences
 const uiPreferences = value("ui-preferences", () => defaultUiPreferences());
 get("/ui-preferences", () => ({ preferences: uiPreferences.get() }));
 put("/ui-preferences", (req) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
-  const incoming = (body.preferences ?? body) as object;
-  const merged = sanitizeUiPreferences({ ...uiPreferences.get(), ...incoming });
+  const incoming = (body.preferences ?? body) as Record<string, unknown>;
+  const previous = uiPreferences.get();
+  const overrides: Record<string, unknown> =
+    incoming.overrides === null ? {} : { ...previous.overrides };
+  for (const [area, patch] of Object.entries(incoming.overrides ?? {})) {
+    if (patch === null) {
+      delete overrides[area];
+    } else if (patch && typeof patch === "object") {
+      overrides[area] = { ...(overrides[area] as object), ...patch };
+    }
+  }
+  const merged = sanitizeUiPreferences({
+    ...previous,
+    ...incoming,
+    overrides,
+    onboarding: { ...previous.onboarding, ...(incoming.onboarding as object) },
+  });
   return { success: true, preferences: uiPreferences.set(merged) };
 });
 
@@ -27,7 +84,10 @@ export const userPreferences = value<Record<string, unknown>>(
   "user-preferences",
   () => ({ reopenTabsOnLogin: false, confirmTabClose: true }),
 );
-get("/user-preferences", () => userPreferences.get());
+get("/user-preferences", () => ({
+  storageMode: "cloud",
+  ...userPreferences.get(),
+}));
 put("/user-preferences", (req) => {
   const updates = (req.body ?? {}) as Record<string, unknown>;
   userPreferences.update((prev) => ({ ...prev, ...updates }));
@@ -37,10 +97,14 @@ put("/user-preferences", (req) => {
 // Theme: the demo opens dark, the user can switch.
 const defaultTheme = value<string | null>("look-default-theme", () => "dark");
 const ownLook = value<Record<string, unknown>>("look-own", () => ({}));
+const sharedThemes = collection<{ id: string; theme: ThemeFile }>(
+  "look-shared-themes",
+  () => [],
+);
 get("/user-preferences/look", () => ({
   themeId: (userPreferences.get().themeId as string | undefined) ?? null,
   defaults: { theme: defaultTheme.get() },
-  themes: [],
+  themes: sharedThemes.all(),
   own: ownLook.get().theme ?? null,
   density: ownLook.get().density ?? "normal",
   safeMode: false,
@@ -55,6 +119,29 @@ put("/user-preferences/look/own", (req) => {
 put("/user-preferences/look/defaults", (req) => ({
   theme: defaultTheme.set((req.body as { theme: string | null }).theme),
 }));
+put("/user-preferences/look/themes/:id", (req) => {
+  const id = req.params.id;
+  const parsed = parseThemeFile(req.body);
+  if (parsed.ok === false) throw new HttpError(400, { error: parsed.error });
+  const theme = parsed.theme;
+  if (!sharedThemes.patch(id, { theme })) sharedThemes.insert({ id, theme });
+  return { themes: sharedThemes.all() };
+});
+del("/user-preferences/look/themes/:id", (req) => {
+  sharedThemes.remove(req.params.id);
+  return { themes: sharedThemes.all() };
+});
+get("/plugin-api/sync/overview", () => ({
+  sites: 0,
+  reachable: 0,
+  unreachable: 0,
+  hosts: 0,
+  online: 0,
+  offline: 0,
+}));
+get("/plugin-api/sync/sites", () => ({ sites: [] }));
+get("/plugin-api/sync/roles", () => ({ roles: [] }));
+get("/plugin-api/sync/web/accounts", () => ({ ring: false, accounts: [] }));
 get("/host/policy", () => ({ manualCreate: true, credentialStorage: true }));
 
 // Open tabs, so "reopen tabs on login" has something to restore.

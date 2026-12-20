@@ -1,3 +1,6 @@
+import type { TransferProgressResponse } from "@/features/file-manager/api/transfer-api";
+import type { PublicJob } from "@/types/jobs/types";
+import { publishDemoJob } from "../../jobs";
 import { del, get, HttpError, post, put } from "../../router";
 import { collection, value } from "../../store";
 import * as fs from "../../fs";
@@ -24,7 +27,7 @@ function resolve(sessionId: string, path: string | undefined): string {
   const { username } = session(sessionId);
   const home = homeFor(username);
   if (!path || path === "." || path === "~") return home;
-  return normalize(home, path.replace(/^~(?=\/|$)/, home));
+  return normalize(home, path.replace(/^(?:~|\$HOME)(?=\/|$)/, home));
 }
 
 function months(iso: string): { text: string; ts: number } {
@@ -81,6 +84,7 @@ post(`${P}/connect`, (req) => {
     sessionId: string;
     hostId?: number;
     username?: string;
+    quick?: { username?: string };
   };
   if (body.hostId && DEMO_OFFLINE_HOSTS.has(body.hostId)) {
     throw new HttpError(500, {
@@ -98,7 +102,8 @@ post(`${P}/connect`, (req) => {
   const host = body.hostId ? hosts.find(body.hostId) : undefined;
   sessions.set(body.sessionId, {
     hostId: body.hostId ?? 0,
-    username: body.username || host?.username || "deploy",
+    username:
+      body.quick?.username || body.username || host?.username || "deploy",
   });
   return ok("SSH connection established", {
     connectionLogs: [
@@ -415,7 +420,7 @@ for (const [kind, store] of Object.entries(lists)) {
   });
 }
 
-get(`${P}/activeTransfers`, () => []);
+get(`${P}/activeTransfers`, () => ({ transfers: [] }));
 get(`${P}/transfer-recent`, () => []);
 post(`${P}/dirSizes`, (req) => {
   const { paths = [] } = req.body as { paths?: string[] };
@@ -430,8 +435,123 @@ post(`${P}/transferMethodPreview`, () => ({
   method: "direct",
   reason: "Both hosts can reach each other",
 }));
-post(`${P}/transferToHost`, () => ({
-  success: true,
-  transferId: `x${Date.now()}`,
-}));
+function transferItem(
+  from: string,
+  to: string,
+  move: boolean,
+  overwrite: boolean,
+) {
+  if (!fs.stat(from) || !fs.isDir(parentOf(to))) return false;
+  // Demo hosts share a filesystem, so the same path is already in place.
+  if (from === to) return true;
+  if (to.startsWith(`${from}/`) || from.startsWith(`${to}/`)) return false;
+  if (fs.stat(to)) {
+    if (!overwrite) return false;
+    fs.remove(to);
+  }
+  if (move) fs.move(from, to);
+  else fs.copy(from, to);
+  return true;
+}
+
+post(`${P}/transferItems`, (req) => {
+  const { sessionId, directory, operation, items } = req.body as {
+    sessionId: string;
+    directory: string;
+    operation: "copy" | "move";
+    items: Array<{ source: string; name: string; overwrite: boolean }>;
+  };
+  const dest = resolve(sessionId, directory);
+  return {
+    results: items.map(({ source, name, overwrite }) =>
+      transferItem(
+        resolve(sessionId, source),
+        normalize(dest, name),
+        operation === "move",
+        overwrite,
+      ),
+    ),
+  };
+});
+
+const transfers = new Map<string, TransferProgressResponse>();
+get(`${P}/transferStatus/:id`, (req) => {
+  const status = transfers.get(req.params.id);
+  if (!status) throw new HttpError(404, { error: "Transfer not found" });
+  return status;
+});
+post(`${P}/transferToHost`, (req) => {
+  const { sourceSessionId, sourcePaths, destSessionId, destPath, move } =
+    req.body as {
+      sourceSessionId: string;
+      sourcePaths: string[];
+      destSessionId: string;
+      destPath: string;
+      move?: boolean;
+    };
+  const fromHost = session(sourceSessionId).hostId;
+  const toHost = session(destSessionId).hostId;
+  const target = resolve(destSessionId, destPath);
+  const transferId = `demo-transfer-${transfers.size + 1}`;
+  const startedAt = Date.now();
+  const job: PublicJob = {
+    id: transferId,
+    kind: move ? "file-move" : "file-copy",
+    title: {
+      key: move ? "jobs.title.movingItems" : "jobs.title.copyingItems",
+      params: { count: sourcePaths.length },
+    },
+    detail: null,
+    hostIds: [...new Set([fromHost, toHost])],
+    percent: 0,
+    progress: null,
+    etaSeconds: null,
+    state: "running",
+    startedAt: new Date(startedAt).toISOString(),
+    endedAt: null,
+    can: { stop: false, retry: false, cleanup: false },
+    link: { tabType: "files", hostId: toHost, data: { initialPath: destPath } },
+    seen: false,
+  };
+  const status: TransferProgressResponse = {
+    transferId,
+    phase: "transferring",
+    status: "running",
+    totalItems: sourcePaths.length,
+    startedAt,
+  };
+  transfers.set(transferId, status);
+  publishDemoJob(job);
+  const failedPaths = sourcePaths.filter((path) => {
+    const source = resolve(sourceSessionId, path);
+    const useDirectory =
+      sourcePaths.length > 1 || fs.isDir(source) || fs.isDir(target);
+    const destination = useDirectory
+      ? normalize(target, baseName(source))
+      : target;
+    return !transferItem(source, destination, !!move, true);
+  });
+  const itemsCompleted = sourcePaths.length - failedPaths.length;
+  const result = failedPaths.length
+    ? itemsCompleted
+      ? "partial"
+      : "error"
+    : "success";
+  transfers.set(transferId, {
+    ...status,
+    status: result,
+    failedPaths,
+    itemsCompleted,
+  });
+  publishDemoJob({
+    ...job,
+    state: result === "error" ? "failed" : "done",
+    percent: Math.round(
+      (itemsCompleted / Math.max(1, sourcePaths.length)) * 100,
+    ),
+    endedAt: new Date().toISOString(),
+    seen: result === "success",
+  });
+  return { transferId };
+});
 post(`${P}/transferCancel/:id`, () => ({ success: true }));

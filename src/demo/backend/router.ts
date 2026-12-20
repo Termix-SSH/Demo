@@ -91,6 +91,11 @@ export function normalizePath(url: string): {
   path = path.replace(/^\/__termix_api\/\d+/, "");
   const base = new URL(document.baseURI).pathname.replace(/\/$/, "");
   if (base && path.startsWith(base + "/")) path = path.slice(base.length);
+  // File protocol fixtures share the demo filesystem.
+  path = path.replace(
+    /^(\/plugin-api\/file-manager)\/(?:ftp|webdav|smb)(?=\/)/,
+    "$1",
+  );
   const query: Record<string, string> = {};
   parsed.searchParams.forEach((value, key) => {
     query[key] = value;

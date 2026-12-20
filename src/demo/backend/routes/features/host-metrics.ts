@@ -2,6 +2,7 @@ import { get, HttpError, post } from "../../router";
 import { value } from "../../store";
 import { hosts } from "../hosts";
 import { DEMO_OFFLINE_HOSTS } from "../../../fixtures/hosts";
+import type { LiveSample } from "@/types/host-metrics/metrics";
 import { isRecording } from "../../recording";
 import {
   defaultColSpanFor,
@@ -367,6 +368,49 @@ function checkHost(id: string) {
 get(`${P}/metrics/:id`, (req) => {
   checkHost(req.params.id);
   return metricsFor(Number(req.params.id));
+});
+get(`${P}/host-metrics/managers/live/:id`, (req) => {
+  const hostId = Number(req.params.id);
+  if (DEMO_OFFLINE_HOSTS.has(hostId)) {
+    return { unsupported: true, minIntervalS: 2 };
+  }
+  const { cpu, memory, network, processes, uptime, gpu } = metricsFor(hostId);
+  const memTotalKb = Math.round(memory.totalGiB * 2 ** 20);
+  const memUsedKb = Math.round(memory.usedGiB * 2 ** 20);
+  const memCachedKb = Math.round((memTotalKb - memUsedKb) / 3);
+  return {
+    minIntervalS: 2,
+    cpu: cpu.percent,
+    cores: Array.from({ length: cpu.cores }, (_, i) =>
+      wave(hostId, i, cpu.percent, 12),
+    ),
+    coreIds: Array.from({ length: cpu.cores }, (_, i) => `cpu${i}`),
+    memTotalKb,
+    memUsedKb,
+    memCachedKb,
+    memFreeKb: memTotalKb - memUsedKb - memCachedKb,
+    swapTotalKb: 0,
+    swapUsedKb: 0,
+    load: cpu.load,
+    net: network.interfaces.map((i) => ({
+      name: i.name,
+      rxBps: i.rxRateBps,
+      txBps: i.txRateBps,
+    })),
+    count: processes.total,
+    running: processes.running,
+    procs: processes.top.map((proc) => ({
+      pid: Number(proc.pid),
+      name: proc.command,
+      cpu: Number(proc.cpu),
+      memKb: Math.round((Number(proc.mem) / 100) * memTotalKb),
+      state: "S",
+      ppid: Number(proc.pid) === 1 ? 0 : 1,
+    })),
+    uptime: uptime.seconds,
+    gpu,
+    gpuAt: Date.now(),
+  } satisfies LiveSample;
 });
 post(`${P}/metrics/start/:id`, (req) => {
   if (DEMO_OFFLINE_HOSTS.has(Number(req.params.id))) {

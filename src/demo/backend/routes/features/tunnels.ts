@@ -1,3 +1,4 @@
+import type { X11App } from "@/features/tunnels/api";
 import { del, get, HttpError, patch, post, put } from "../../router";
 import { collection, value } from "../../store";
 import { rawFetch } from "../../fetch";
@@ -5,6 +6,27 @@ import { hosts } from "../hosts";
 import { serverTunnelName } from "@/types/tunnels/tunnel-naming";
 
 const P = "/plugin-api/tunnels";
+
+const x11Apps = collection("x11-apps", () => [] as X11App[]);
+get(`${P}/x11/apps`, () => ({ configured: true, apps: x11Apps.all() }));
+post(`${P}/x11/apps`, (req) => {
+  const { hostId, command } = req.body as { hostId: number; command: string };
+  const host = hosts.find(hostId);
+  if (!host) throw new HttpError(404, { error: "Host not found" });
+  return x11Apps.insert({
+    id: `demo-x11-${Date.now()}-${x11Apps.all().length}`,
+    hostId,
+    hostName: host.name ?? host.ip,
+    command,
+    startedAt: new Date().toISOString(),
+    running: true,
+    exitCode: null,
+    output: "",
+  });
+});
+del(`${P}/x11/apps/:id`, (req) => {
+  x11Apps.patch(req.params.id, { running: false, exitCode: 0 });
+});
 
 type Status = {
   connected: boolean;

@@ -118,6 +118,7 @@ get("/rbac/permissions/me", () => ({
   permissions: ["*", ...allPermissions()],
   isAdmin: true,
 }));
+get("/rbac/access-review", () => ({ shares: [], total: 0 }));
 get("/rbac/roles", () => ({ roles: roles.all() }));
 post("/rbac/roles", (req) => {
   const body = req.body as {

@@ -1,4 +1,4 @@
-import { del, get, patch, post, put } from "../router";
+import { del, get, HttpError, patch, post, put } from "../router";
 import { value } from "../store";
 import { rawFetch } from "../fetch";
 import { hosts } from "./hosts";
@@ -130,44 +130,46 @@ const publicPlugins = () =>
 get("/plugin-api/core/plugins/public", publicPlugins);
 get("/plugins/public", publicPlugins);
 
-// Nothing to install here: the registry is empty and nothing is downloaded.
-const REGISTRY_URL =
-  "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/community/index.json";
+// Registry choices stay in the browser. The demo never downloads a plugin.
+const REGISTRY_BASE =
+  "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main";
+const official = {
+  id: "official",
+  url: `${REGISTRY_BASE}/official/index.json`,
+};
+const community = {
+  id: "community",
+  url: `${REGISTRY_BASE}/community/index.json`,
+};
+const communityChoice = value("community-registry", () => ({
+  enabled: false,
+  answered: false,
+}));
+
 get("/plugins/registry", () => ({
-  registry: {
-    id: "community",
-    url: REGISTRY_URL,
-    lastCheckedAt: new Date().toISOString(),
-    error: null,
-  },
+  registry: { ...official, lastCheckedAt: null, error: null },
   registries: [
-    {
-      id: "community",
-      name: "Termix Community Plugins",
-      tier: "community",
-      url: REGISTRY_URL,
-      lastCheckedAt: new Date().toISOString(),
-      error: null,
-      plugins: 0,
-    },
+    { ...official, name: "Termix", tier: "official", plugins: 0 },
+    ...(communityChoice.get().enabled
+      ? [{ ...community, name: "Community", tier: "community", plugins: 0 }]
+      : []),
   ],
   managedByServer: false,
   plugins: [],
 }));
 get("/plugins/registries", () => ({
-  registries: [
-    {
-      id: "community",
-      name: "Termix Community Plugins",
-      tier: "community",
-      url: REGISTRY_URL,
-      enabled: true,
-      lastCheckedAt: new Date().toISOString(),
-      error: null,
-      plugins: 0,
-    },
-  ],
+  managedByServer: false,
+  official,
+  community: { ...community, ...communityChoice.get() },
+  custom: [],
 }));
+patch("/plugins/registries/community", (req) => {
+  const { enabled } = (req.body ?? {}) as { enabled?: boolean };
+  if (typeof enabled !== "boolean") {
+    throw new HttpError(400, { error: "Expected an enabled flag" });
+  }
+  communityChoice.set({ enabled, answered: true });
+});
 get("/plugins/update-check", () => ({ version: null, blocked: [] }));
 get("/plugins/processes", () => ({
   core: { rssMb: 180 },

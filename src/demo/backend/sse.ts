@@ -40,7 +40,8 @@ export function sse(
           }
         };
         cleanup = open(send, close, path) || undefined;
-        init?.signal?.addEventListener("abort", close);
+        if (init?.signal?.aborted) close();
+        else init?.signal?.addEventListener("abort", close, { once: true });
       },
       cancel() {
         closed = true;

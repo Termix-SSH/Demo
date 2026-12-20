@@ -7,7 +7,11 @@ import { latency } from "./adapter";
  */
 
 const BACKEND_PREFIXES = [
+  "/diagnostics",
+  "/events",
   "/users",
+  "/user-preferences",
+  "/ui-preferences",
   "/plugins",
   "/plugin-api/",
   "/plugin-assets/",
