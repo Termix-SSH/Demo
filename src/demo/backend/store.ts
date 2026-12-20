@@ -22,8 +22,13 @@ try {
 const pending = new Map<string, unknown>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
-function flush(): void {
+function clearFlushTimer(): void {
+  if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
+}
+
+function flush(): void {
+  clearFlushTimer();
   for (const [key, value] of pending) {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value));
@@ -33,6 +38,8 @@ function flush(): void {
   }
   pending.clear();
 }
+
+window.addEventListener("pagehide", flush);
 
 function schedule(key: string, value: unknown): void {
   pending.set(key, value);
@@ -110,6 +117,8 @@ export function collection<T extends { id: string | number }>(
 
 /** Wipes everything the demo and the app stored and starts over. */
 export function resetDemo(): void {
+  clearFlushTimer();
+  pending.clear();
   try {
     localStorage.clear();
     sessionStorage.clear();
