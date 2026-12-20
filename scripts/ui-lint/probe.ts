@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Frame, Page, Request } from "playwright";
 import { settle, type Noise } from "../audit-lib";
+import { within } from "./checks";
 
 const DETECT = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "detect.js"),
@@ -126,13 +127,6 @@ const READ = `(() => {
 })()`;
 
 const STOP = `(() => { const s = globalThis.__uiLintWatch; if (s && s.observer) s.observer.disconnect(); return true; })()`;
-
-function within<T>(work: Promise<T>, fallback: T, ms = 4000): Promise<T> {
-  return Promise.race([
-    work.catch(() => fallback),
-    new Promise<T>((r) => setTimeout(() => r(fallback), ms)),
-  ]);
-}
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -413,6 +407,7 @@ export async function probeScreen(
             .screenshot({ path: join(opts.outDir, file), clip, timeout: 5000 })
             .then(() => true),
           false,
+          4000,
         );
         if (ok) issues[issues.length - 1].crop = file;
         issues[issues.length - 1].rect = {

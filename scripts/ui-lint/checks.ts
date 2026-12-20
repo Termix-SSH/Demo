@@ -47,15 +47,22 @@ export interface Issue {
 }
 
 /** A frame that hangs must not stop the walk. */
-export function within<T>(
+export async function within<T>(
   work: Promise<T>,
   fallback: T,
   ms = 6000,
 ): Promise<T> {
-  return Promise.race([
-    work.catch(() => fallback),
-    new Promise<T>((r) => setTimeout(() => r(fallback), ms)),
-  ]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work.catch(() => fallback),
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Visible plugin frames on the page (not background ones), with their plugin id. */

@@ -14,6 +14,7 @@ import {
   pluginFrames,
   runtimeIssues,
   staticChecks,
+  within,
   type Issue,
 } from "../checks";
 import { probeScreen } from "../probe";
@@ -92,6 +93,12 @@ async function lint(file: string, category: string, width?: number) {
 }
 
 const names = (issues: Issue[]) => issues.map((i) => i.name).sort();
+
+test("a completed check clears its deadline", async (context) => {
+  const clear = context.mock.method(globalThis, "clearTimeout");
+  assert.equal(await within(Promise.resolve("ready"), "timeout"), "ready");
+  assert.equal(clear.mock.callCount(), 1);
+});
 
 describe("ui-lint detectors", () => {
   test("touching-or-overlapping", async () => {
