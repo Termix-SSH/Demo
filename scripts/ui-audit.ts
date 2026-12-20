@@ -10,7 +10,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium, type Page } from "playwright";
-import { skipSetup } from "./audit-lib";
+import {
+  login,
+  openPalette,
+  paletteItems,
+  paletteOption,
+  settle,
+} from "./audit-lib";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -31,53 +37,6 @@ const PASS = arg("pass") ?? "test123";
 const ONLY = arg("only")?.toLowerCase();
 const LIST = process.argv.includes("--list");
 
-async function settle(page: Page, ms = 800) {
-  await page.waitForTimeout(ms);
-}
-
-async function login(page: Page) {
-  await page.goto(URL_BASE);
-  await settle(page, 2500);
-  const user = page.locator("#login-user");
-  if (await user.count()) {
-    await user.first().fill(USER);
-    await page.locator("#login-pass").fill(PASS);
-    await page.keyboard.press("Enter");
-  }
-  await page
-    .locator('[data-slot="tab-stage"], main, #root > *')
-    .first()
-    .waitFor();
-  await settle(page, 4000);
-  await skipSetup(page);
-}
-
-async function openPalette(page: Page) {
-  const input = page.locator("[cmdk-input]").first();
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Control+k");
-  try {
-    await input.waitFor({ timeout: 2500 });
-  } catch {
-    await page.mouse.click(20, 20);
-    await input.waitFor({ timeout: 5000 });
-  }
-  await settle(page, 300);
-}
-
-async function paletteItems(page: Page, query = "") {
-  await openPalette(page);
-  if (query) await page.keyboard.type(query);
-  await settle(page, 600);
-  const items = await page
-    .locator("[cmdk-item]")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => (node.textContent ?? "").trim().replace(/\s+/g, " ")),
-    );
-  await page.keyboard.press("Escape");
-  return items;
-}
-
 const CHECK = readFileSync(
   join(import.meta.dirname, "ui-audit-check.js"),
   "utf8",
@@ -94,10 +53,10 @@ async function main() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
-  await login(page);
+  await login(page, URL_BASE, USER, PASS);
   const items = await paletteItems(page);
   if (LIST) {
-    console.log(items.join("\n"));
+    console.log(items.map(({ label }) => label).join("\n"));
     await browser.close();
     return;
   }
@@ -105,15 +64,15 @@ async function main() {
   const skip =
     /^(Reconnect|Split|GitHub|Discord|Report a bug|Documentation|Add New Host|Add Credential)|\d+\/\d+\/\d+|@/;
   const targets = items
-    .map((item, index) => ({ item, index }))
+    .map(({ id, label: item }, index) => ({ id, item, index }))
     .filter(
       ({ item }) =>
         !skip.test(item) && (!ONLY || item.toLowerCase().includes(ONLY)),
     );
-  for (const { item, index } of targets) {
+  for (const { id, item, index } of targets) {
     try {
       await openPalette(page);
-      await page.locator("[cmdk-item]").nth(index).click();
+      await paletteOption(page, id).click();
       await settle(page, 4000);
       const file = `${String(index).padStart(2, "0")}-${item.replace(/[^a-z0-9]+/gi, "-").slice(0, 50)}`;
       await page.screenshot({ path: join(outDir!, `${file}.png`) });

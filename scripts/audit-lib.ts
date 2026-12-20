@@ -60,7 +60,9 @@ export function setupButton(page: Page) {
 
 export async function skipSetup(page: Page, waitMs = 90_000) {
   const skip = setupButton(page);
-  const rail = page.locator("[data-rail-item]").first();
+  const pages = page
+    .getByRole("button", { name: "Pages", exact: true })
+    .first();
   const end = Date.now() + waitMs;
   while (Date.now() < end) {
     if (await skip.count()) {
@@ -68,7 +70,7 @@ export async function skipSetup(page: Page, waitMs = 90_000) {
       await settle(page, 2500);
       continue;
     }
-    if (await rail.count()) {
+    if (await pages.count()) {
       // The setup can open just after the shell draws.
       await settle(page, 3000);
       if (!(await skip.count())) return;
@@ -78,28 +80,36 @@ export async function skipSetup(page: Page, waitMs = 90_000) {
   }
 }
 
+export function paletteOption(page: Page, id?: string) {
+  const overlay = page.getByTestId("find-overlay");
+  return id === undefined
+    ? overlay.getByRole("option")
+    : overlay.locator(`[data-find-item=${JSON.stringify(id)}]`);
+}
+
 export async function openPalette(page: Page) {
-  const input = page.locator("[cmdk-input]").first();
+  const input = page
+    .getByTestId("find-overlay")
+    .getByPlaceholder("Find anything");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
-  try {
-    await input.waitFor({ timeout: 2500 });
-  } catch {
-    await page.mouse.click(5, 5);
-    await page.keyboard.press("Control+k");
-    await input.waitFor({ timeout: 5000 });
-  }
+  await input.waitFor({ timeout: 5000 });
   await settle(page, 300);
 }
 
-export async function paletteItems(page: Page) {
+export type PaletteItem = { id: string; label: string };
+
+export async function paletteItems(page: Page): Promise<PaletteItem[]> {
   await openPalette(page);
   await settle(page, 800);
-  const items = await page
-    .locator("[cmdk-item]")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => (node.textContent ?? "").trim().replace(/\s+/g, " ")),
-    );
+  const items = await paletteOption(page).evaluateAll((nodes) =>
+    nodes
+      .filter((node) => node.getAttribute("aria-disabled") !== "true")
+      .map((node) => ({
+        id: node.getAttribute("data-find-item") ?? "",
+        label: (node.textContent ?? "").trim().replace(/\s+/g, " "),
+      })),
+  );
   await page.keyboard.press("Escape");
   return items;
 }

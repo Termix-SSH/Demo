@@ -15,6 +15,8 @@ import {
   login as signIn,
   openPalette,
   paletteItems,
+  paletteOption,
+  type PaletteItem,
   settle,
   SKIP,
   slug,
@@ -173,14 +175,14 @@ async function runSize(width: number, height: number, report: string[]) {
     "",
   );
 
-  let items: string[] = [];
+  let items: PaletteItem[] = [];
   try {
     items = await paletteItems(page);
   } catch (error) {
     report.push(`- palette did not open: ${String(error).slice(0, 120)}`, "");
   }
   const targets = items
-    .map((item, index) => ({ item, index }))
+    .map(({ id, label: item }, index) => ({ id, item, index }))
     .filter(
       ({ item }) =>
         !SKIP.test(item) &&
@@ -188,10 +190,10 @@ async function runSize(width: number, height: number, report: string[]) {
         !process.argv.includes("--hosts-only"),
     );
   const deep = width === 1920 || process.argv.includes("--click");
-  for (const { item, index } of targets) {
+  for (const { id, item, index } of targets) {
     try {
       await openPalette(page);
-      await page.locator("[cmdk-item]").nth(index).click();
+      await paletteOption(page, id).click();
       await settle(page, 4000);
       const problems = await shoot(
         page,
