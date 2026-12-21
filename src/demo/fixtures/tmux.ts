@@ -15,9 +15,6 @@ export interface TmuxSessionSeed {
   windows: Array<{ name: string; panes: TmuxPaneSeed[] }>;
 }
 
-const now = Math.floor(Date.now() / 1000);
-export const TMUX_CREATED = now - 86400 * 4;
-
 export const TMUX_SESSIONS: TmuxSessionSeed[] = [
   {
     name: "deploy",
