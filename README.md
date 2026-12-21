@@ -19,9 +19,22 @@
 
 ## Overview
 
-This is the public demo of [Termix](https://github.com/Termix-SSH/Termix). Connect to and look after your own servers from web, desktop and phone. Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works, and nothing you do leaves your browser.
+This is the public demo of [Termix](https://github.com/Termix-SSH/Termix). Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works, and nothing you do ever leaves your browser.
 
-The demo is the real Termix interface with a fake server inside the page. It holds no copy of Termix code: the build reads it from a Termix checkout.
+It's the real Termix interface running against a fake server inside the page, so you can click around everything without setting anything up. There's no copy of the Termix code in here, the build pulls it from a Termix checkout.
+
+<br />
+
+## Running it locally
+
+You need Node 24.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173/ and sign in with any username and password. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
 <br />
 
@@ -75,9 +88,9 @@ For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
 
 ## Support
 
-The demo runs Termix, so bugs and ideas go in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose). Add as much detail as you can, in English if possible.
+The demo is just Termix, so report bugs or ideas in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose).
 
-For discussions and questions, join the [Discord](https://discord.gg/jVQGdvHDrf) server.
+Questions? Join the [Discord](https://discord.gg/jVQGdvHDrf) server.
 
 <br />
 

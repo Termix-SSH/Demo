@@ -1,6 +1,6 @@
 # Contributing
 
-This is the public demo of [Termix](https://github.com/Termix-SSH/Termix), live at [demo.termix.site](https://demo.termix.site/). Connect to and look after your own servers from web, desktop and phone.
+This is the public demo of [Termix](https://github.com/Termix-SSH/Termix), live at [demo.termix.site](https://demo.termix.site/). Connect to and manage your servers from web, desktop and phone.
 
 ## Prerequisites
 
