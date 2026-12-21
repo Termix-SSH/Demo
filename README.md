@@ -19,7 +19,7 @@
 
 ## Overview
 
-This is the public demo of [Termix](https://github.com/Termix-SSH/Termix). Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works, and nothing you do ever leaves your browser.
+This is the public demo of [Termix](https://github.com/Termix-SSH/Termix). Try it at [demo.termix.site](https://demo.termix.site/). Nothing you do there ever leaves your browser.
 
 It's the real Termix interface running against a fake server inside the page, so you can click around everything without setting anything up. There's no copy of the Termix code in here, the build pulls it from a Termix checkout.
 
@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173/ and sign in with any username and password. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+Then open http://localhost:5173/ . [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
 <br />
 
