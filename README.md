@@ -25,7 +25,7 @@ It's the real Termix interface running against a fake server inside the page, so
 
 <br />
 
-## Running it locally
+## Development
 
 You need Node 24.
 
