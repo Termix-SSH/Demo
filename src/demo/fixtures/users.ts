@@ -48,6 +48,21 @@ export const DEMO_USERS = [
   },
 ];
 
+export const DEMO_LOGINS = [
+  { minutes: 2, device: "Chrome on Windows", ip: "192.0.2.14" },
+  { minutes: 1200, device: "Termix Desktop on macOS", ip: "192.0.2.20" },
+  { minutes: 1450, device: "Firefox on Linux", ip: "203.0.113.77", bad: true },
+  { minutes: 2900, device: "Chrome on Windows", ip: "192.0.2.14" },
+].map(({ minutes, device, ip, bad }, index) => ({
+  id: 4 - index,
+  createdAt: ago(minutes),
+  success: !bad,
+  method: "password",
+  ipAddress: ip,
+  device,
+  reason: bad ? "wrong_password" : null,
+}));
+
 export const DEMO_SESSIONS = [
   {
     id: "s-current",

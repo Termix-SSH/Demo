@@ -1,7 +1,12 @@
 import { del, get, HttpError, patch, post } from "../router";
 import { collection, value } from "../store";
 import { DEMO_USER_ID } from "../../fixtures/hosts";
-import { DEMO_USERS, DEMO_SESSIONS, DEMO_API_KEYS } from "../../fixtures/users";
+import {
+  DEMO_USERS,
+  DEMO_SESSIONS,
+  DEMO_API_KEYS,
+  DEMO_LOGINS,
+} from "../../fixtures/users";
 
 /**
  * Any username and password signs in. The account is always the admin, so
@@ -15,6 +20,10 @@ export const session = value<{ username: string } | null>(
 export const users = collection("users", () => DEMO_USERS);
 export const sessions = collection("sessions", () => DEMO_SESSIONS);
 export const apiKeys = collection("api-keys", () => DEMO_API_KEYS);
+const passwordRules = value("password-rules", () => ({
+  minLength: 8,
+  checkBreached: false,
+}));
 export const instanceSettings = value("instance-settings", () => ({
   registrationAllowed: true,
   passwordLoginAllowed: true,
@@ -194,8 +203,12 @@ setting(
 get("/users/invites", () => ({ invites: [] }));
 
 post("/users/change-password", () => ({ success: true }));
-post("/users/initiate-reset", () => ({ success: true }));
-post("/users/verify-reset-code", () => ({ success: true, tempToken: "demo" }));
+post("/users/initiate-reset", () => ({ success: true, byEmail: true }));
+post("/users/verify-reset-code", () => ({
+  success: true,
+  tempToken: "demo",
+  deletesData: false,
+}));
 post("/users/complete-reset", () => ({ success: true }));
 
 get("/users/list", (req) => {
@@ -254,6 +267,14 @@ del("/users/delete-account", () => {
   });
 });
 post("/users/admin/reset-password", () => ({ success: true }));
+
+get("/users/password-rules", () => passwordRules.get());
+patch("/users/password-rules", (req) => {
+  passwordRules.set({ ...passwordRules.get(), ...(req.body as object) });
+  return passwordRules.get();
+});
+get("/users/me/login-history", () => ({ entries: DEMO_LOGINS }));
+get("/users/admin/:id/login-history", () => ({ entries: DEMO_LOGINS }));
 
 get("/users/sessions", () => ({ sessions: sessions.all() }));
 del("/users/sessions/:id", (req) => sessions.remove(req.params.id));
