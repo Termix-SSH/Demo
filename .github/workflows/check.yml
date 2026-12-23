@@ -37,3 +37,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
+      - name: UI lint tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:ui-lint

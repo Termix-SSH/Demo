@@ -84,6 +84,15 @@ automatically on commit.
    ```
 6. Open a pull request with a clear description.
 
+## Tests and license
+
+Every pull request and every push to the main or dev branch runs the type check, lint, format check, build and UI lint tests
+(`npm run test:ui-lint`, needs `npx playwright install chromium` once). A new check in the UI lint comes with a test.
+
+By contributing you agree that your work is licensed under Apache 2.0 and that you have the right to give it, as
+[GitHub's terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license)
+say.
+
 ## Support
 
 The demo runs Termix, so bugs and ideas go in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose). Add as much detail as you can, in English if possible. You can also ask in the [Discord](https://discord.gg/jVQGdvHDrf) server.
