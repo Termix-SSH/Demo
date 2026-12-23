@@ -25,6 +25,9 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Lockfile lint and osv-scanner
+        uses: Termix-SSH/Termix-Registry/.github/actions/supply-chain@main
+
       - run: npm ci --ignore-scripts
         env:
           HUSKY: 0
