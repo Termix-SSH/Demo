@@ -291,8 +291,8 @@ get("/version", () => ({
     name: `Termix ${info.version}`,
     published_at: releasedAt,
     html_url: `https://github.com/Termix-SSH/Termix/releases/tag/v${info.version}`,
+    prerelease: false,
   },
-  cached: true,
 }));
 get("/version/channel", () => ({
   channel: updateChannel.get(),
