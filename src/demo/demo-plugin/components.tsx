@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { resetDemo } from "../backend/store";
 
 export function LoginHint() {
