@@ -4,6 +4,7 @@ import { hosts } from "./hosts";
 import { currentUsername, session } from "./auth";
 import { DEMO_USER_ID } from "../../fixtures/hosts";
 import { DEMO_ACTIVITY, DEMO_AUDIT_LOGS } from "../../fixtures/activity";
+import { COMMUNITY_THEMES } from "../../fixtures/themes";
 import {
   defaultUiPreferences,
   sanitizeUiPreferences,
@@ -107,8 +108,24 @@ get("/user-preferences/look", () => ({
   themes: sharedThemes.all(),
   own: ownLook.get().theme ?? null,
   density: ownLook.get().density ?? "normal",
+  community: ownLook.get().community ?? null,
   safeMode: false,
 }));
+get("/user-preferences/look/community", () => ({
+  themes: COMMUNITY_THEMES.map(({ id, preview, theme }) => ({
+    id,
+    name: theme.name,
+    author: theme.author,
+    base: theme.base,
+    preview,
+    sha256: "",
+  })),
+}));
+get("/user-preferences/look/community/:id", (req) => {
+  const found = COMMUNITY_THEMES.find((entry) => entry.id === req.params.id);
+  if (!found) throw new HttpError(404, { error: "No such theme" });
+  return { theme: found.theme };
+});
 put("/user-preferences/look/own", (req) => {
   ownLook.update((prev) => ({ ...prev, ...(req.body as object) }));
   return {
@@ -131,15 +148,51 @@ del("/user-preferences/look/themes/:id", (req) => {
   sharedThemes.remove(req.params.id);
   return { themes: sharedThemes.all() };
 });
-get("/plugin-api/sync/overview", () => ({
-  sites: 0,
-  reachable: 0,
-  unreachable: 0,
-  hosts: 0,
-  online: 0,
-  offline: 0,
-}));
-get("/plugin-api/sync/sites", () => ({ sites: [] }));
+// Two other Termix servers this one shows the hosts of.
+const site = (
+  id: number,
+  name: string,
+  baseUrl: string,
+  hostCount: number,
+) => ({
+  id,
+  name,
+  baseUrl,
+  shareRoles: [] as number[],
+  status: "ok" as "ok" | "pending" | "error",
+  lastError: null as string | null,
+  lastSeenAt: new Date(Date.now() - 120_000).toISOString(),
+  hostCount,
+});
+const sites = collection("sync-sites", () => [
+  site(1, "Office", "https://termix.office.example.com", 14),
+  site(2, "Colo rack", "https://termix.colo.example.com", 8),
+]);
+get("/plugin-api/sync/overview", () => {
+  const total = sites.all().reduce((sum, item) => sum + item.hostCount, 0);
+  return {
+    sites: sites.all().length,
+    reachable: sites.all().length,
+    unreachable: 0,
+    hosts: total,
+    online: Math.max(total - 2, 0),
+    offline: Math.min(total, 2),
+  };
+});
+get("/plugin-api/sync/sites", () => ({ sites: sites.all() }));
+post("/plugin-api/sync/sites", (req) => {
+  const { name, baseUrl } = req.body as { name: string; baseUrl: string };
+  return { site: sites.insert(site(sites.nextId(), name, baseUrl, 3)) };
+});
+put("/plugin-api/sync/sites/:id", (req) => {
+  const { name, baseUrl } = req.body as { name: string; baseUrl: string };
+  return { site: sites.patch(req.params.id, { name, baseUrl }) };
+});
+post("/plugin-api/sync/sites/:id/refresh", () => ({ success: true }));
+del("/plugin-api/sync/sites/:id", (req) => {
+  sites.remove(req.params.id);
+  return { success: true };
+});
 get("/plugin-api/sync/roles", () => ({ roles: [] }));
 get("/plugin-api/sync/web/accounts", () => ({ ring: false, accounts: [] }));
 get("/host/policy", () => ({ manualCreate: true, credentialStorage: true }));
@@ -216,7 +269,7 @@ const updateChannel = value<"stable" | "beta">(
   "update-channel",
   () => "stable",
 );
-const releasedAt = "2026-10-08T12:00:00.000Z";
+const releasedAt = "2026-12-20T18:00:00.000Z";
 function release(version: string, prerelease = false) {
   return {
     version,
@@ -231,7 +284,6 @@ function release(version: string, prerelease = false) {
 get("/version", () => ({
   status: "up_to_date",
   channel: updateChannel.get(),
-  version: info.version,
   localVersion: info.version,
   remoteVersion: info.version,
   latest_release: {

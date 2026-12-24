@@ -1,5 +1,13 @@
 import { del, get, HttpError, patch, post, put } from "../router";
 import { collection, value } from "../store";
+import { toTrash } from "../trash";
+import {
+  availability,
+  buildSegments,
+  DAY_MS,
+  outages,
+  type HistoryChange,
+} from "@/types/host-status/history";
 import {
   DEMO_FOLDERS,
   DEMO_HOSTS,
@@ -154,13 +162,24 @@ put("/host/db/host/:id", (req) => {
   return publicHost(hosts.find(existing.id)!);
 });
 del("/host/db/host/:id", (req) => {
+  const host = hosts.find(req.params.id);
+  const trashId =
+    host && req.query.forGood !== "true"
+      ? toTrash({
+          kind: "host",
+          name: host.name,
+          detail: `${host.username}@${host.ip}:${host.port}`,
+          folder: host.folder || null,
+          record: host,
+        })
+      : null;
   hosts.remove(req.params.id);
   for (const child of hosts.all()) {
     if (String(child.parentHostId) === req.params.id) {
       hosts.patch(child.id, { parentHostId: null });
     }
   }
-  return { message: "Host deleted" };
+  return { message: "SSH host deleted", trashId };
 });
 del("/host/db/host/:id/credential", (req) => {
   hosts.patch(req.params.id, { credentialId: undefined, authType: "password" });
@@ -285,8 +304,19 @@ put("/host/folders/reorder", (req) => {
 });
 del("/host/folders/:name/hosts", (req) => {
   const doomed = hosts.all().filter((h) => h.folder === req.params.name);
+  const trashId =
+    doomed.length && req.query.forGood !== "true"
+      ? toTrash({
+          kind: "folder",
+          name: req.params.name,
+          detail: null,
+          folder: null,
+          hosts: doomed.length,
+          record: doomed,
+        })
+      : null;
   doomed.forEach((h) => hosts.remove(h.id));
-  return { deletedCount: doomed.length };
+  return { deletedCount: doomed.length, trashId };
 });
 
 // Tags
@@ -315,6 +345,58 @@ put("/host/status/settings", (req) => {
 });
 post("/host/status/refresh", () => ({ message: "Status checks restarted" }));
 get("/host/status/:id", (req) => statusFor(Number(req.params.id)));
+
+// Online history: ninety days with a few short outages.
+function historyFor(id: number, now = Date.now()) {
+  const from = now - 90 * DAY_MS;
+  const changes: HistoryChange[] = [{ at: from, state: "online" }];
+  for (const daysAgo of [61 - id, 33 - id, 3 + (id % 4)]) {
+    const at = now - daysAgo * DAY_MS;
+    const minutes = 12 + ((id * daysAgo) % 40);
+    changes.push({ at, state: "offline" });
+    changes.push({ at: at + minutes * 60_000, state: "online" });
+  }
+  if (DEMO_OFFLINE_HOSTS.has(id)) {
+    changes.push({ at: now - 5 * 3_600_000, state: "offline" });
+  }
+  changes.sort((a, b) => a.at - b.at);
+  const segments = buildSegments(changes, from, now);
+  const percent = (days: number) =>
+    availability(segments, now - days * DAY_MS, now).percent;
+  return {
+    from,
+    to: now,
+    keptDays: 90,
+    segments,
+    outages: outages(segments),
+    percent: { "7": percent(7), "30": percent(30), "90": percent(90) },
+  };
+}
+const HISTORY = "/plugin-api/host-status/history";
+get(HISTORY, (req) => {
+  const days = (
+    ["7", "90"].includes(req.query.days) ? req.query.days : "30"
+  ) as "7" | "30" | "90";
+  const ids = String(req.query.hostIds ?? "")
+    .split(",")
+    .map(Number)
+    .filter((id) => id > 0);
+  return {
+    percent: Object.fromEntries(
+      ids.map((id) => [id, historyFor(id).percent[days]]),
+    ),
+  };
+});
+get(`${HISTORY}/:id`, (req) => historyFor(Number(req.params.id)));
+get(`${HISTORY}/:id/csv`, (req) =>
+  [
+    "from,to,state",
+    ...historyFor(Number(req.params.id)).segments.map(
+      (s) =>
+        `${new Date(s.from).toISOString()},${new Date(s.to).toISOString()},${s.state}`,
+    ),
+  ].join("\r\n"),
+);
 
 // Sidebar preferences
 const hostSidebar = value("host-sidebar", () =>

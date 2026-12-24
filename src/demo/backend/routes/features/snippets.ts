@@ -1,5 +1,15 @@
 import { del, get, HttpError, post, put } from "../../router";
-import { collection } from "../../store";
+import { collection, value } from "../../store";
+import { DEMO_OFFLINE_HOSTS } from "../../../fixtures/hosts";
+import type {
+  SnippetRun,
+  SnippetSecret,
+} from "@/features/snippets/snippets-api";
+import type {
+  ScheduleInput,
+  SnippetSchedule,
+  SnippetVersion,
+} from "@/types/snippets/schedules";
 import { users } from "../auth";
 import { hosts } from "../hosts";
 import { isRecording } from "../../recording";
@@ -266,3 +276,213 @@ del(`${P}/:id/access/:accessId`, (req) => {
   access.remove(req.params.accessId);
   return { success: true };
 });
+
+// Earlier versions
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * 864e5).toISOString();
+const versions = collection<SnippetVersion & { snippetId: number }>(
+  "snippet-versions",
+  () => [
+    {
+      id: 1,
+      snippetId: 2,
+      content: "cd ~/app && docker-compose up -d",
+      description: "Restart the app",
+      changedBy: "demo",
+      changedAt: daysAgo(60),
+    },
+    {
+      id: 2,
+      snippetId: 2,
+      content: "cd ~/app && docker compose pull && docker compose up -d",
+      description: "Pull new images and restart",
+      changedBy: "demo",
+      changedAt: daysAgo(30),
+    },
+    {
+      id: 3,
+      snippetId: 1,
+      content: "docker image prune -f",
+      description: "Frees space from old images",
+      changedBy: "demo",
+      changedAt: daysAgo(45),
+    },
+  ],
+);
+get(`${P}/:id/versions`, (req) => ({
+  versions: versions
+    .all()
+    .filter((v) => String(v.snippetId) === req.params.id)
+    .sort((a, b) => b.changedAt.localeCompare(a.changedAt)),
+}));
+post(`${P}/:id/versions/:versionId/restore`, (req) => {
+  const version = versions.find(req.params.versionId);
+  if (!version) throw new HttpError(404, { error: "Version not found" });
+  return snippets.patch(req.params.id, {
+    content: version.content,
+    description: version.description,
+    updatedAt: new Date().toISOString(),
+  });
+});
+
+// Schedules
+const tomorrowAt = (hour: number) => {
+  const next = new Date();
+  next.setDate(next.getDate() + 1);
+  next.setHours(hour, 0, 0, 0);
+  return next.toISOString();
+};
+const schedules = collection<SnippetSchedule>("snippet-schedules", () => [
+  {
+    id: 1,
+    snippetId: 4,
+    target: { type: "folder", folder: "Production" },
+    repeat: { kind: "daily", hour: 6, minute: 0 },
+    zone: "America/Chicago",
+    inputValues: {},
+    timeLimitMinutes: 10,
+    enabled: true,
+    nextRunAt: tomorrowAt(6),
+    lastRunAt: daysAgo(0.3),
+    lastState: "ok",
+    lastError: null,
+    newerVersion: false,
+  },
+  {
+    id: 2,
+    snippetId: 1,
+    target: { type: "hosts", hostIds: [1, 2] },
+    repeat: { kind: "weekly", days: [0], hour: 4, minute: 30 },
+    zone: "America/Chicago",
+    inputValues: {},
+    timeLimitMinutes: 30,
+    enabled: true,
+    nextRunAt: tomorrowAt(4),
+    lastRunAt: daysAgo(4),
+    lastState: "ok",
+    lastError: null,
+    newerVersion: true,
+  },
+]);
+get(`${P}/schedules`, (req) => ({
+  schedules: schedules
+    .all()
+    .filter(
+      (x) =>
+        !req.query.snippetId || String(x.snippetId) === req.query.snippetId,
+    ),
+}));
+post(`${P}/schedules`, (req) =>
+  schedules.insert({
+    ...(req.body as ScheduleInput),
+    id: schedules.nextId(),
+    nextRunAt: tomorrowAt(6),
+    lastRunAt: null,
+    lastState: null,
+    lastError: null,
+    newerVersion: false,
+  }),
+);
+put(`${P}/schedules/:id`, (req) =>
+  schedules.patch(req.params.id, req.body as Partial<SnippetSchedule>),
+);
+post(`${P}/schedules/:id/use-latest`, (req) =>
+  schedules.patch(req.params.id, { newerVersion: false }),
+);
+del(`${P}/schedules/:id`, (req) => {
+  schedules.remove(req.params.id);
+  return { success: true };
+});
+
+// Runs on many hosts
+function runOn(
+  id: string,
+  snippetId: number,
+  hostIds: number[],
+  startedAt: string,
+  scheduleId?: number,
+): SnippetRun {
+  return {
+    id,
+    jobId: `job-${id}`,
+    snippetId,
+    snippetName: snippets.find(snippetId)?.name ?? "",
+    startedAt,
+    endedAt: new Date(Date.parse(startedAt) + 9_000).toISOString(),
+    state: "done",
+    ...(scheduleId ? { scheduleId } : {}),
+    hosts: hostIds.map((hostId) => ({
+      hostId,
+      hostName: hosts.find(hostId)?.name ?? "",
+      state: DEMO_OFFLINE_HOSTS.has(hostId) ? "failed" : "ok",
+      exitCode: DEMO_OFFLINE_HOSTS.has(hostId) ? null : 0,
+      output: DEMO_OFFLINE_HOSTS.has(hostId) ? "" : "Done",
+      error: DEMO_OFFLINE_HOSTS.has(hostId) ? "Host is offline" : null,
+      durationMs: DEMO_OFFLINE_HOSTS.has(hostId) ? null : 1200 + hostId * 90,
+    })),
+  };
+}
+const runs = value<SnippetRun[]>("snippet-runs", () => [
+  runOn("demo-run-2", 4, [1, 2, 3], daysAgo(0.3), 1),
+  runOn("demo-run-1", 1, [1, 2], daysAgo(4), 2),
+]);
+get(`${P}/runs`, () => ({ runs: runs.get() }));
+get(`${P}/runs/:id`, (req) => {
+  const run = runs.get().find((r) => r.id === req.params.id);
+  if (!run) throw new HttpError(404, { error: "Run not found" });
+  return run;
+});
+post(`${P}/runs`, (req) => {
+  const { snippetId, hostIds = [] } = req.body as {
+    snippetId: number;
+    hostIds?: number[];
+  };
+  const run = runOn(
+    `demo-run-${Date.now()}`,
+    snippetId,
+    hostIds,
+    new Date().toISOString(),
+  );
+  runs.update((all) => [run, ...all]);
+  return { runId: run.id, jobId: run.jobId };
+});
+
+// Saved values for snippet fields. The values never come back.
+const secrets = collection<SnippetSecret>("snippet-secrets", () => [
+  {
+    id: 1,
+    name: "registry-token",
+    description: "Pull access to the private registry",
+    createdAt: stamp,
+    updatedAt: stamp,
+  },
+]);
+get(`${P}/secrets`, () => secrets.all());
+post(`${P}/secrets`, (req) => {
+  const { name, description = null } = req.body as SnippetSecret;
+  const now = new Date().toISOString();
+  return secrets.insert({
+    id: secrets.nextId(),
+    name,
+    description,
+    createdAt: now,
+    updatedAt: now,
+  });
+});
+put(`${P}/secrets/:id`, (req) => {
+  const { name, description } = req.body as SnippetSecret;
+  return secrets.patch(req.params.id, {
+    ...(name ? { name } : {}),
+    ...(description !== undefined ? { description } : {}),
+    updatedAt: new Date().toISOString(),
+  });
+});
+del(`${P}/secrets/:id`, (req) => {
+  secrets.remove(req.params.id);
+  return { success: true };
+});
+post(`${P}/secrets/resolve`, (req) => ({
+  values: Object.fromEntries(
+    ((req.body as { names?: string[] }).names ?? []).map((n) => [n, "demo"]),
+  ),
+}));

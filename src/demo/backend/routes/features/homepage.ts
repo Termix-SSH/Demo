@@ -273,19 +273,19 @@ get(`${P}/ping`, (req) => {
 });
 get(`${P}/rss`, () => [
   {
-    title: "Termix 26.10.0",
+    title: "Termix 27.1.0",
     link: "https://github.com/Termix-SSH/Termix/releases",
     pubDate: new Date(Date.now() - 864e5).toISOString(),
-    description: "Plugins, the Manage tab, onboarding",
+    description: "Every tool built in and the new layout",
   },
   {
-    title: "Termix 2.9.1",
+    title: "Termix 26.12.0",
     link: "https://github.com/Termix-SSH/Termix/releases",
     pubDate: new Date(Date.now() - 20 * 864e5).toISOString(),
     description: null,
   },
   {
-    title: "Termix 2.9.0",
+    title: "Termix 26.11.0",
     link: "https://github.com/Termix-SSH/Termix/releases",
     pubDate: new Date(Date.now() - 35 * 864e5).toISOString(),
     description: null,

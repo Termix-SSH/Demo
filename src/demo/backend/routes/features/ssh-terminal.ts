@@ -37,6 +37,58 @@ get(`${P}/client-settings`, () => ({
   user: {},
 }));
 put(`${P}/user-settings`, () => ({ success: true }));
+
+// The history screen: everything, newest first, with when it ran.
+function historyEntries(filter: {
+  text?: string;
+  hostId?: string | number;
+  since?: string;
+  until?: string;
+}) {
+  const all = Object.entries(history.get()).flatMap(([hostId, list]) =>
+    list.map((command, i) => ({
+      id: Number(hostId) * 1000 + i,
+      hostId: Number(hostId),
+      command,
+      executedAt: new Date(
+        Date.now() - (list.length - i) * 47 * 60_000 - Number(hostId) * 60_000,
+      ).toISOString(),
+    })),
+  );
+  const wanted = filter.text?.toLowerCase();
+  return all
+    .filter(
+      (e) =>
+        (!wanted || e.command.toLowerCase().includes(wanted)) &&
+        (!filter.hostId || e.hostId === Number(filter.hostId)) &&
+        (!filter.since || e.executedAt >= filter.since) &&
+        (!filter.until || e.executedAt <= filter.until),
+    )
+    .sort((a, b) => b.executedAt.localeCompare(a.executedAt));
+}
+get(`${P}/command-history`, (req) => {
+  const entries = historyEntries(req.query);
+  return { entries: entries.slice(0, 200), next: null, total: entries.length };
+});
+get(`${P}/command-history/secrets`, () => ({ count: 0 }));
+post(`${P}/command-history/secrets`, () => ({ deleted: 0 }));
+post(`${P}/command-history/delete-matching`, (req) => {
+  const doomed = historyEntries(req.body as { text?: string });
+  history.update((all) =>
+    Object.fromEntries(
+      Object.entries(all).map(([hostId, list]) => [
+        hostId,
+        list.filter(
+          (command) =>
+            !doomed.some(
+              (e) => e.hostId === Number(hostId) && e.command === command,
+            ),
+        ),
+      ]),
+    ),
+  );
+  return { deleted: doomed.length };
+});
 get(`${P}/command-history/:hostId`, (req) =>
   [...(history.get()[req.params.hostId] ?? [])].reverse(),
 );

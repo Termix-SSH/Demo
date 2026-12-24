@@ -10,3 +10,5 @@ import "./remote-desktop";
 import "./misc";
 import "./summaries";
 import "./extras";
+import "./recordings";
+import "./proxmox";

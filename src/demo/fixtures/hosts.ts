@@ -65,6 +65,10 @@ export const DEMO_HOSTS = [
     credentialId: 1,
     sortOrder: 0,
     notes: "Primary public web node. Sits behind the load balancer.",
+    customFields: [
+      { name: "Rack", value: "A3" },
+      { name: "Owner", value: "Platform team" },
+    ],
     features: {
       docker: {
         enableDocker: true,
@@ -147,6 +151,10 @@ export const DEMO_HOSTS = [
   }),
   host({
     id: 3,
+    customFields: [
+      { name: "Rack", value: "B1" },
+      { name: "Owner", value: "Data team" },
+    ],
     name: "db-primary",
     username: "postgres",
     ip: "10.0.12.40",

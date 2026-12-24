@@ -1,5 +1,7 @@
-import { get, HttpError, post } from "../../router";
-import { value } from "../../store";
+import { del, get, HttpError, post } from "../../router";
+import { collection, value } from "../../store";
+import type { LayoutTemplate } from "@/types/host-metrics/layout-templates";
+import { RANGE_BUCKETS, type CompareRange } from "@/types/host-metrics/series";
 import { hosts } from "../hosts";
 import { DEMO_OFFLINE_HOSTS } from "../../../fixtures/hosts";
 import type { LiveSample } from "@/types/host-metrics/metrics";
@@ -785,4 +787,91 @@ post(`${P}/host-metrics/managers/:resource/:id/:action`, () => ({
   output: isRecording()
     ? ""
     : "Done. This is a demo, so nothing changed on a real host.",
+}));
+
+// Fleet views: compare, export, waiting updates and layout templates.
+get(`${P}/metrics/compare`, (req) => {
+  const ids = String(req.query.hostIds ?? "")
+    .split(",")
+    .map(Number)
+    .filter((id) => id > 0 && !DEMO_OFFLINE_HOSTS.has(id));
+  const range = (req.query.range || "24h") as CompareRange;
+  const { spanMs, bucketMs } = RANGE_BUCKETS[range];
+  const metric = req.query.metric || "cpu";
+  const end = Math.ceil(Date.now() / bucketMs) * bucketMs;
+  const ts = Array.from(
+    { length: Math.round(spanMs / bucketMs) },
+    (_, i) => end - spanMs + i * bucketMs,
+  );
+  const base = (id: number) => {
+    const p = PROFILE[id] ?? { cpu: 20, mem: 40, disk: 30 };
+    if (metric === "memory") return p.mem;
+    if (metric === "disk") return p.disk;
+    if (metric === "swap") return 4 + (id % 5);
+    if (metric.startsWith("net_")) return 400_000 + id * 90_000;
+    return p.cpu;
+  };
+  return {
+    ts: ts.map((at) => new Date(at).toISOString()),
+    series: ids.map((id) => ({
+      hostId: id,
+      values: ts.map(
+        (at) =>
+          Math.round(
+            base(id) * (1 + 0.18 * Math.sin(at / 1_800_000 + id)) * 10,
+          ) / 10,
+      ),
+    })),
+  };
+});
+get(`${P}/metrics/export/:id`, () =>
+  ["time,cpu,memory,disk", `${new Date().toISOString()},12.4,41.0,37.0`].join(
+    "\r\n",
+  ),
+);
+get(`${P}/updates/summary`, () =>
+  hosts
+    .all()
+    .filter((h) => !DEMO_OFFLINE_HOSTS.has(h.id) && PROFILE[h.id])
+    .map((h) => ({
+      hostId: h.id,
+      pending: h.id === 1 ? 7 : h.id === 3 ? 2 : 0,
+      security: h.id === 1 ? 2 : 0,
+      rebootNeeded: h.id === 3,
+      checkedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    })),
+);
+get(`${P}/export`, () => ({ version: 1, preferences: [], templates: [] }));
+
+const templates = collection<LayoutTemplate>("metrics-templates", () => [
+  {
+    id: 1,
+    name: "Web servers",
+    layout: {
+      columns: 2,
+      cards: [],
+    } as unknown as HostMetricsLayout,
+  },
+]);
+const T = `${P}/host-metrics/layout-templates`;
+get(T, () => ({ templates: templates.all() }));
+get(`${T}/hosts`, () => ({
+  hosts: hosts
+    .all()
+    .map((h) => ({ id: h.id, name: h.name, folder: h.folder ?? null })),
+}));
+post(T, (req) =>
+  templates.insert({
+    ...(req.body as Omit<LayoutTemplate, "id">),
+    id: templates.nextId(),
+  }),
+);
+del(`${T}/:id`, (req) => {
+  templates.remove(Number(req.params.id));
+});
+post(`${T}/:id/apply`, (req) => ({
+  results: (req.body as { hostIds: number[] }).hostIds.map((hostId) => ({
+    hostId,
+    applied: true,
+  })),
 }));

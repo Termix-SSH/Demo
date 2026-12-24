@@ -10,6 +10,8 @@ function credential(seed: {
   tags?: string[];
   usageCount?: number;
   pin?: boolean;
+  secretChangedAt?: string;
+  secretReminder?: string;
 }) {
   const isKey = seed.authType === "key";
   return {
@@ -25,7 +27,10 @@ function credential(seed: {
     keyType: isKey ? "ssh-ed25519" : undefined,
     detectedKeyType: isKey ? "ssh-ed25519" : undefined,
     hasCertPublicKey: false,
-    lastUsed: "2026-10-07T18:40:00.000Z",
+    lastUsed: "2026-12-22T18:40:00.000Z",
+    secretChangedAt: created,
+    secretReminder: undefined as string | undefined,
+    certPublicKey: undefined as string | undefined,
     createdAt: created,
     updatedAt: created,
     ...seed,
@@ -78,6 +83,7 @@ export const DEMO_CREDENTIALS = [
     username: "admin",
     authType: "password",
     description: "Emergency console login. Rotate after use.",
+    secretReminder: "90",
     tags: ["emergency"],
   }),
 ];

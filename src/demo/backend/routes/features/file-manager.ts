@@ -4,6 +4,7 @@ import { publishDemoJob } from "../../jobs";
 import { del, get, HttpError, post, put } from "../../router";
 import { collection, value } from "../../store";
 import * as fs from "../../fs";
+import type { TaskEvent } from "@/features/file-manager/api/tasks-api";
 import { hosts } from "../hosts";
 import { DEMO_OFFLINE_HOSTS } from "../../../fixtures/hosts";
 import {
@@ -555,3 +556,70 @@ post(`${P}/transferToHost`, (req) => {
   return { transferId };
 });
 post(`${P}/transferCancel/:id`, () => ({ success: true }));
+
+// Search and follow report in batches that the app polls for.
+interface Task {
+  events: TaskEvent[];
+  done: boolean;
+}
+const tasks = new Map<string, Task>();
+let taskCounter = 0;
+function startTask(events: TaskEvent[], done = true) {
+  const taskId = `demo-task-${++taskCounter}`;
+  tasks.set(taskId, { events, done });
+  return { taskId };
+}
+
+function walkFiles(dir: string, out: TaskEvent[], depth = 0) {
+  for (const entry of fs.list(dir) ?? []) {
+    const path = `${dir === "/" ? "" : dir}/${entry.name}`;
+    const directory = entry.type === "directory";
+    out.push({ kind: directory ? "directory" : "file", path });
+    if (directory && depth < 6) walkFiles(path, out, depth + 1);
+  }
+}
+
+post(`${P}/search`, (req) => {
+  const { sessionId, path, query, mode } = req.body as Record<string, string>;
+  const all: TaskEvent[] = [];
+  walkFiles(resolve(sessionId, path), all);
+  const wanted = query.toLowerCase();
+  const found =
+    mode === "contents"
+      ? all.flatMap((file) =>
+          (fs.read(file.path!) ?? "")
+            .split("\n")
+            .flatMap((text, i): TaskEvent[] =>
+              text.toLowerCase().includes(wanted)
+                ? [{ kind: "match", path: file.path, line: i + 1, text }]
+                : [],
+            ),
+        )
+      : all.filter((file) =>
+          file.path!.split("/").pop()!.toLowerCase().includes(wanted),
+        );
+  return startTask(found.slice(0, 500));
+});
+post(`${P}/follow`, (req) => {
+  const { sessionId, path } = req.body as Record<string, string>;
+  const data = fs.read(resolve(sessionId, path)) ?? "";
+  return startTask([{ kind: "text", data }], false);
+});
+post(`${P}/findBytes`, () => startTask([]));
+post(`${P}/tasks/poll`, async (req) => {
+  const { taskId, after = 0 } = req.body as { taskId: string; after?: number };
+  const task = tasks.get(taskId);
+  if (!task) throw new HttpError(404, { error: "Task not found" });
+  // The real server holds a poll until there is something to say.
+  if (!task.done && after >= task.events.length) {
+    await new Promise((done) => setTimeout(done, 5000));
+  }
+  return {
+    events: task.events.slice(after),
+    cursor: task.events.length,
+    done: task.done,
+  };
+});
+post(`${P}/tasks/stop`, (req) => {
+  tasks.delete((req.body as { taskId: string }).taskId);
+});

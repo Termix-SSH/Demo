@@ -1,6 +1,9 @@
 import { del, get, HttpError, post, put } from "../../router";
 import { socket } from "../../sockets";
 import { value } from "../../store";
+import type { ContainerSpec } from "@/types/docker-create";
+import type { DiskUsage } from "@/types/docker-disk";
+import type { StackVersionInfo } from "@/features/docker/types";
 import { hosts } from "../hosts";
 import { FakeShell } from "../../shell";
 import { DEMO_OFFLINE_HOSTS } from "../../../fixtures/hosts";
@@ -304,9 +307,15 @@ get(`${P}/ssh/status`, (req) => ({
 get(`${P}/validate/:sessionId`, (req) => {
   const hostId = sessionHost(req.params.sessionId);
   const runtime = hosts.find(hostId)?.pluginSettings?.docker?.containerRuntime;
+  const features = {
+    create: true,
+    diskUse: true,
+    buildCache: runtime !== "podman",
+    restartPolicy: runtime !== "podman",
+  };
   return runtime === "podman"
-    ? { available: true, version: "5.2.2", runtime: "podman" }
-    : { available: true, version: "27.3.1", runtime: "docker" };
+    ? { available: true, version: "5.2.2", runtime: "podman", features }
+    : { available: true, version: "27.3.1", runtime: "docker", features };
 });
 get(`${P}/containers/:sessionId`, (req) => {
   const hostId = sessionHost(req.params.sessionId);
@@ -754,3 +763,244 @@ get(`${P}/tree`, (req) => {
       .map(({ name, state, status }) => ({ name, state, status })),
   };
 });
+
+// New containers, restart policy and registry logins
+put(`${P}/containers/:sessionId/:id/restart-policy`, (req) => {
+  find(req.params.sessionId, req.params.id);
+  return { success: true };
+});
+get(`${P}/image-defaults/:sessionId`, (req) => {
+  sessionHost(req.params.sessionId);
+  return {
+    present: true,
+    ports: [{ container: "80", protocol: "tcp" }],
+    volumes: ["/data"],
+    env: [{ key: "TZ", value: "America/Chicago" }],
+    command: "",
+    user: "",
+  };
+});
+post(`${P}/create/:sessionId`, (req) => {
+  const hostId = sessionHost(req.params.sessionId);
+  const { spec, start } = req.body as { spec: ContainerSpec; start: boolean };
+  const id = Math.random().toString(16).slice(2, 14).padEnd(12, "0");
+  containers.update((all) => [
+    ...all,
+    c(
+      hostId,
+      id,
+      spec.name || "new-container",
+      spec.image,
+      start ? "running" : "exited",
+      spec.ports.map((p) => `${p.host}->${p.container}/${p.protocol}`).join(),
+      0,
+      spec.command,
+    ),
+  ]);
+  return { success: true, containerId: id };
+});
+
+const logins = value<{ registry: string; credentialId: number }[]>(
+  "docker-registry-logins",
+  () => [{ registry: "ghcr.io", credentialId: 1 }],
+);
+get(`${P}/registries/:sessionId`, () => ({ logins: logins.get() }));
+post(`${P}/registries/:sessionId`, () => ({ success: true }));
+del(`${P}/registries/:sessionId`, (req) => {
+  logins.update((all) => all.filter((l) => l.registry !== req.query.registry));
+  return { success: true };
+});
+
+// Disk use and the old images kept for going back
+const MB = 1_000_000;
+get(`${P}/disk/:sessionId`, (req): DiskUsage => {
+  const hostId = sessionHost(req.params.sessionId);
+  const mine = containers.get().filter((x) => x.hostId === hostId);
+  const images = [
+    ...mine.map((x, i) => ({
+      id: `sha256:${x.id}`,
+      repository: x.image.split(":")[0],
+      tag: x.image.split(":")[1] ?? "latest",
+      size: (90 + i * 73) * MB,
+      uniqueSize: (60 + i * 41) * MB,
+      containers: 1,
+      kept: false,
+    })),
+    {
+      id: "sha256:0b7a91c2d4e5",
+      repository: "<none>",
+      tag: "<none>",
+      size: 412 * MB,
+      uniqueSize: 180 * MB,
+      containers: 0,
+      kept: false,
+    },
+  ];
+  const volumes = [
+    { name: "stack_pgdata", size: 2_140 * MB, links: 1, named: true },
+    { name: "stack_grafana", size: 86 * MB, links: 1, named: true },
+    { name: "9f31c0a7b2", size: 340 * MB, links: 0, named: false },
+  ];
+  const total = (list: { size: number }[]) =>
+    list.reduce((sum, x) => sum + x.size, 0);
+  return {
+    images,
+    containers: mine.map((x, i) => ({
+      id: x.id,
+      name: x.name,
+      image: x.image,
+      size: (2 + i * 5) * MB,
+      status: x.status,
+      running: x.state === "running",
+    })),
+    volumes,
+    summary: {
+      images: {
+        size: total(images),
+        reclaimable: 412 * MB,
+        count: images.length,
+      },
+      containers: { size: 40 * MB, reclaimable: 7 * MB, count: mine.length },
+      volumes: {
+        size: total(volumes),
+        reclaimable: 340 * MB,
+        count: volumes.length,
+      },
+      buildCache: { size: 1_230 * MB, reclaimable: 1_230 * MB, count: 18 },
+    },
+  };
+});
+post(`${P}/disk/:sessionId/prune`, () => ({
+  success: true,
+  freed: "412 MB",
+  removed: ["sha256:0b7a91c2d4e5"],
+}));
+
+get(`${P}/rollbacks/:sessionId`, (req) => ({
+  rollbacks:
+    sessionHost(req.params.sessionId) === 1
+      ? [
+          {
+            name: "app",
+            image: "ghcr.io/example/app:2.4.1",
+            oldImage: "ghcr.io/example/app:2.4.0",
+            compose: true,
+            updatedAt: Date.now() - 2 * 864e5,
+            expiresAt: Date.now() + 5 * 864e5,
+          },
+        ]
+      : [],
+}));
+post(`${P}/rollbacks/:sessionId/:name/restore`, () => ({ success: true }));
+del(`${P}/rollbacks/:sessionId/:name`, () => ({ success: true }));
+
+// Images, volumes and networks
+get(`${P}/images/:sessionId`, (req) => {
+  const hostId = sessionHost(req.params.sessionId);
+  return containers
+    .get()
+    .filter((x) => x.hostId === hostId)
+    .map((x, i) => ({
+      id: `sha256:${x.id}`,
+      repository: x.image.split(":")[0],
+      tag: x.image.split(":")[1] ?? "latest",
+      size: `${90 + i * 73}MB`,
+      created: `${2 + i} weeks ago`,
+      inUse: true,
+    }));
+});
+get(`${P}/volumes/:sessionId`, () => [
+  {
+    name: "stack_pgdata",
+    driver: "local",
+    mountpoint: "/var/lib/docker/volumes/stack_pgdata/_data",
+    inUse: true,
+  },
+  {
+    name: "stack_grafana",
+    driver: "local",
+    mountpoint: "/var/lib/docker/volumes/stack_grafana/_data",
+    inUse: true,
+  },
+]);
+get(`${P}/networks/:sessionId`, () => [
+  { id: "a1f0c3d9e8b7", name: "bridge", driver: "bridge", builtIn: true },
+  { id: "b2e1d4c0f9a8", name: "host", driver: "host", builtIn: true },
+  {
+    id: "c3d2e5f1a0b9",
+    name: "stack_default",
+    driver: "bridge",
+    builtIn: false,
+  },
+]);
+get(`${P}/inspect/:sessionId/:kind`, (req) => [
+  { Name: req.query.name, Kind: req.params.kind, Created: created(14) },
+]);
+post(`${P}/resources/:sessionId/:action`, () => ({
+  success: true,
+  message: "Done",
+}));
+
+// Earlier compose files
+const stackVersions = (): StackVersionInfo[] => [
+  {
+    id: 3,
+    kind: "compose",
+    origin: "save",
+    savedBy: "demo",
+    createdAt: new Date(Date.now() - 2 * 864e5).toISOString(),
+  },
+  {
+    id: 2,
+    kind: "env",
+    origin: "save",
+    savedBy: "demo",
+    createdAt: new Date(Date.now() - 9 * 864e5).toISOString(),
+  },
+  {
+    id: 1,
+    kind: "compose",
+    origin: "create",
+    savedBy: "demo",
+    createdAt: new Date(Date.now() - 30 * 864e5).toISOString(),
+  },
+];
+function oldFile(stack: Stack, id: string) {
+  const version = stackVersions().find((v) => String(v.id) === id);
+  if (!version) throw new HttpError(404, { error: "Version not found" });
+  const current = version.kind === "env" ? stack.env : stack.compose;
+  return {
+    id: version.id,
+    kind: version.kind,
+    content: current.split("\n").slice(0, -3).join("\n") + "\n",
+    current,
+  };
+}
+get(`${P}/stacks/:sessionId/:name/history`, (req) => {
+  findStack(req.params.sessionId, req.params.name);
+  return { canEdit: true, versions: stackVersions() };
+});
+get(`${P}/stacks/:sessionId/:name/history/:version`, (req) =>
+  oldFile(findStack(req.params.sessionId, req.params.name), req.params.version),
+);
+post(`${P}/stacks/:sessionId/:name/history/:version/restore`, (req) => {
+  const stack = findStack(req.params.sessionId, req.params.name);
+  const file = oldFile(stack, req.params.version);
+  setStack(
+    stack,
+    file.kind === "env" ? { env: file.content } : { compose: file.content },
+  );
+  return { success: true, kind: file.kind };
+});
+
+// Stacks from a Git repository. No stack here is one until the user makes it.
+post(`${P}/stacks/:sessionId/git`, (req) => {
+  const hostId = sessionHost(req.params.sessionId);
+  const { name } = req.body as { name: string };
+  stacks.update((all) => [
+    ...all,
+    { hostId, name, compose: "services:\n", env: "", services: [] },
+  ]);
+  return { success: true, name };
+});
+post(`${P}/stacks/:sessionId/git-check`, () => ({ updates: [] }));

@@ -89,6 +89,29 @@ post("/users/internal/auto-session", () => {
   throw new HttpError(403, { error: "Not a desktop" });
 });
 
+const profile = value("profile", () => ({
+  displayName: "Demo User" as string | null,
+  email: "demo@example.com" as string | null,
+}));
+patch("/users/me/profile", (req) => {
+  const { username } = requireSession();
+  const { displayName, email } = (req.body ?? {}) as {
+    displayName?: string | null;
+    email?: string | null;
+  };
+  const saved = profile.update((prev) => ({
+    displayName:
+      displayName === undefined ? prev.displayName : displayName || null,
+    email: email === undefined ? prev.email : email || null,
+  }));
+  return {
+    userId: DEMO_USER_ID,
+    username,
+    display_name: saved.displayName,
+    email: saved.email,
+  };
+});
+
 get("/users/me", () => {
   const { username } = requireSession();
   return {
@@ -100,6 +123,9 @@ get("/users/me", () => {
     totp_enabled: false,
     data_unlocked: true,
     linked: null,
+    display_name: profile.get().displayName,
+    email: profile.get().email,
+    restriction: null,
   };
 });
 get("/users/me/token", () => ({ token: "demo-token" }));

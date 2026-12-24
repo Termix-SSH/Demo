@@ -1,6 +1,9 @@
 import "./auth";
 import "./hosts";
 import "./credentials";
+import "./host-tools";
+import "./login-change";
+import "./admin";
 import "./system";
 import "./rbac";
 import "./plugins";

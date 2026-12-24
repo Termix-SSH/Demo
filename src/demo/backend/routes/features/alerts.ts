@@ -3,6 +3,8 @@ import { collection } from "../../store";
 import { sse } from "../../sse";
 import { demoJobs, onDemoJob } from "../../jobs";
 import { isRecording } from "../../recording";
+import { hosts } from "../hosts";
+import type { MaintenanceWindow } from "@/types/alerts/types";
 
 const P = "/plugin-api/alerts";
 
@@ -102,8 +104,8 @@ const SEED: AlertItem[] = [
     "termix",
     "announcement",
     "info",
-    "Termix 26.10.0 is out",
-    "Plugins, a new Manage tab, onboarding and more.",
+    "Termix 27.1.0 is out",
+    "Every tool built in, the new layout, Arabic and Hebrew and more.",
     600,
     true,
     { url: "https://github.com/Termix-SSH/Termix/releases" },
@@ -138,6 +140,12 @@ const channels = collection("alerts-channels", () => [
     createdAt: ago(8000),
     usable: true,
     config: { server: "https://ntfy.sh", topic: "termix-demo" },
+    quiet: {
+      days: [0, 1, 2, 3, 4, 5, 6],
+      from: "22:00",
+      to: "07:00",
+      zone: "America/Chicago",
+    },
   },
   {
     id: 3,
@@ -147,6 +155,14 @@ const channels = collection("alerts-channels", () => [
     createdAt: ago(7000),
     usable: true,
     config: { to: "oncall@example.com" },
+    summary: {
+      every: "daily",
+      day: 1,
+      time: "08:00",
+      zone: "America/Chicago",
+      urgent: true,
+      sendEmpty: false,
+    },
   },
 ]);
 const rules = collection("alerts-rules", () => [
@@ -157,6 +173,9 @@ const rules = collection("alerts-rules", () => [
     minSeverity: "critical",
     channelIds: [1, 2],
     enabled: true,
+    repeatMinutes: 15,
+    repeatCount: 3,
+    escalateChannelId: 3,
   },
   {
     id: 2,
@@ -165,6 +184,9 @@ const rules = collection("alerts-rules", () => [
     minSeverity: "warning",
     channelIds: [1],
     enabled: true,
+    repeatMinutes: 0,
+    repeatCount: 0,
+    escalateChannelId: null,
   },
   {
     id: 3,
@@ -173,6 +195,9 @@ const rules = collection("alerts-rules", () => [
     minSeverity: "info",
     channelIds: [3],
     enabled: false,
+    repeatMinutes: 0,
+    repeatCount: 0,
+    escalateChannelId: null,
   },
 ]);
 
@@ -279,6 +304,98 @@ del(`${P}/rules/:id`, (req) => {
   rules.remove(req.params.id);
   return { success: true };
 });
+
+// Maintenance windows
+type Window = Omit<MaintenanceWindow, "active" | "until"> & {
+  hostName: string | null;
+};
+const windows = collection<Window>("alerts-maintenance", () => [
+  {
+    id: 1,
+    hostId: 5,
+    folder: null,
+    reason: "Memory upgrade",
+    startsAt: ago(20),
+    endsAt: ago(-100),
+    repeat: null,
+    createdBy: "demo",
+    createdAt: ago(20),
+    hostName: "cache-01",
+  },
+  {
+    id: 2,
+    hostId: null,
+    folder: "Homelab",
+    reason: "Weekly updates",
+    startsAt: null,
+    endsAt: null,
+    repeat: { days: [0], from: "02:00", to: "04:00", zone: "America/Chicago" },
+    createdBy: "demo",
+    createdAt: ago(20_000),
+    hostName: null,
+  },
+]);
+function viewWindow(row: Window) {
+  const active = Boolean(row.endsAt && Date.parse(row.endsAt) > Date.now());
+  return {
+    ...row,
+    active,
+    until: active ? row.endsAt : null,
+    canRemove: true,
+  };
+}
+get(`${P}/maintenance`, () => windows.all().map(viewWindow));
+get(`${P}/maintenance/hosts`, () =>
+  windows
+    .all()
+    .map(viewWindow)
+    .filter((w) => w.active && w.hostId !== null)
+    .map((w) => ({
+      hostId: w.hostId,
+      windowId: w.id,
+      until: w.until,
+      by: w.createdBy,
+      reason: w.reason,
+    })),
+);
+post(`${P}/maintenance`, (req) => {
+  const body = req.body as {
+    hostId?: number;
+    folder?: string;
+    minutes?: number;
+    until?: string;
+    repeat?: MaintenanceWindow["repeat"];
+    reason?: string;
+  };
+  const now = new Date().toISOString();
+  const endsAt = body.minutes
+    ? new Date(Date.now() + body.minutes * 60_000).toISOString()
+    : (body.until ?? null);
+  return viewWindow(
+    windows.insert({
+      id: windows.nextId(),
+      hostId: body.hostId ?? null,
+      folder: body.folder ?? null,
+      reason: body.reason ?? null,
+      startsAt: endsAt ? now : null,
+      endsAt,
+      repeat: body.repeat ?? null,
+      createdBy: "demo",
+      createdAt: now,
+      hostName: body.hostId ? (hosts.find(body.hostId)?.name ?? null) : null,
+    }),
+  );
+});
+del(`${P}/maintenance/:id`, (req) => {
+  windows.remove(req.params.id);
+  return { success: true };
+});
+
+// Browsers that get alerts
+get(`${P}/browsers`, () => []);
+get(`${P}/browsers/key`, () => ({
+  key: "BDemoOnlyPublicKeyThatSendsNothing0000000000000000000000000000000000000000000000000000",
+}));
 
 // The live stream: the unread count on connect, then a fresh alert now and
 // then so the toaster and badge have something to do.

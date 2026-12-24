@@ -85,18 +85,23 @@ const b64url = (bytes: Uint8Array) =>
 
 // Recordings use a virtual authenticator, so adding a key works there. The
 // public demo would save a real passkey on the visitor's device, so not there.
-post("/plugin-api/webauthn/register/options", (req) => {
+const STEPS = "/plugins/webauthn/passkey-steps";
+const newKeyName = value("passkey-step-name", () => "Passkey");
+
+post(`${STEPS}/register/options`, (req) => {
   if (!isRecording()) {
     throw new HttpError(400, {
       error: "Passkeys cannot be added in the demo.",
     });
   }
-  const { userVerification } = (req.body ?? {}) as {
-    userVerification?: string;
+  const { extra } = (req.body ?? {}) as {
+    extra?: { name?: string; userVerification?: string };
   };
+  newKeyName.set(extra?.name || "Passkey");
   return {
-    challengeId: `challenge-${Date.now()}`,
-    options: {
+    ticket: `ticket-${Date.now()}`,
+    type: "create",
+    publicKey: {
       challenge: b64url(crypto.getRandomValues(new Uint8Array(32))),
       rp: { name: "Termix", id: location.hostname },
       user: {
@@ -113,25 +118,23 @@ post("/plugin-api/webauthn/register/options", (req) => {
       excludeCredentials: [],
       authenticatorSelection: {
         residentKey: "preferred",
-        userVerification: userVerification ?? "preferred",
+        userVerification: extra?.userVerification ?? "preferred",
       },
     },
   };
 });
-post("/plugin-api/webauthn/register/verify", (req) => {
-  const { name } = (req.body ?? {}) as { name?: string };
+post(`${STEPS}/register/finish`, () => {
   passkeys.insert({
     id: passkeys.nextId(),
-    name: name || "Passkey",
+    name: newKeyName.get(),
     deviceType: "singleDevice",
     backedUp: false,
     transports: ["usb"],
     createdAt: new Date().toISOString(),
     lastUsedAt: new Date().toISOString(),
   });
-  return { success: true };
+  return { ok: true };
 });
-
 // Usage statistics. Nothing is sent from the demo; the preview is a sample.
 const telemetryOn = () => adminSetting("telemetry", "enabled") === true;
 get("/plugin-api/telemetry/usage/config", () => ({ track: false }));

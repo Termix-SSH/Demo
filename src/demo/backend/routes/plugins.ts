@@ -3,6 +3,7 @@ import { value } from "../store";
 import { rawFetch } from "../fetch";
 import { hosts } from "./hosts";
 import demoManifest from "../../demo-plugin/manifest.json";
+import type { RegistryPluginEntry } from "@/api/plugins-api";
 
 export const DEMO_PLUGIN_ID = "termix-demo";
 
@@ -142,21 +143,106 @@ const community = {
   url: `${REGISTRY_BASE}/community/index.json`,
 };
 const communityChoice = value("community-registry", () => ({
-  enabled: false,
-  answered: false,
+  enabled: true,
+  answered: true,
 }));
 
-get("/plugins/registry", () => ({
-  registry: { ...official, lastCheckedAt: null, error: null },
-  registries: [
-    { ...official, name: "Termix", tier: "official", plugins: 0 },
-    ...(communityChoice.get().enabled
-      ? [{ ...community, name: "Community", tier: "community", plugins: 0 }]
-      : []),
-  ],
-  managedByServer: false,
-  plugins: [],
-}));
+// Made up, so Browse has something to look through.
+function listing(
+  id: string,
+  name: string,
+  icon: string,
+  category: string,
+  downloads: number,
+  description: string,
+): RegistryPluginEntry {
+  return {
+    id,
+    registryId: community.id,
+    registryName: "Community",
+    tier: "community",
+    name,
+    description,
+    author: "example",
+    category,
+    icon,
+    repository: `https://github.com/example/termix-${id}`,
+    versions: [
+      {
+        version: "1.2.0",
+        compatible: true,
+        capabilities: ["hosts:read", "ssh:connect", "ui:surface"],
+        publishedAt: "2026-11-30T16:00:00.000Z",
+        size: 184_000,
+      },
+    ],
+    latestVersion: "1.2.0",
+    installed: false,
+    installedVersion: null,
+    updateAvailable: false,
+    addedCapabilities: [],
+    pinnedVersion: null,
+    autoUpdate: false,
+    bundled: false,
+    downloads,
+  };
+}
+const COMMUNITY_PLUGINS = [
+  listing(
+    "cron-editor",
+    "Cron Editor",
+    "Clock",
+    "Productivity",
+    1840,
+    "Read and edit crontabs with the next run times spelled out.",
+  ),
+  listing(
+    "zfs-pools",
+    "ZFS Pools",
+    "HardDrive",
+    "Infrastructure",
+    1210,
+    "Pool health, scrubs and snapshots for hosts that run ZFS.",
+  ),
+  listing(
+    "wireguard-peers",
+    "WireGuard Peers",
+    "Network",
+    "Networking",
+    960,
+    "See which peers are connected and add new ones with a QR code.",
+  ),
+  listing(
+    "log-tail",
+    "Log Tail",
+    "ScrollText",
+    "Terminal",
+    730,
+    "Follow several log files from several hosts in one tab.",
+  ),
+];
+
+get("/plugins/registry", () => {
+  const plugins = communityChoice.get().enabled ? COMMUNITY_PLUGINS : [];
+  return {
+    registry: { ...official, lastCheckedAt: null, error: null },
+    registries: [
+      { ...official, name: "Termix", tier: "official", plugins: 0 },
+      ...(communityChoice.get().enabled
+        ? [
+            {
+              ...community,
+              name: "Community",
+              tier: "community",
+              plugins: plugins.length,
+            },
+          ]
+        : []),
+    ],
+    managedByServer: false,
+    plugins,
+  };
+});
 get("/plugins/registries", () => ({
   managedByServer: false,
   official,
@@ -185,6 +271,11 @@ get("/plugins/processes", () => ({
 get("/plugins/after-update", () => ({ afterUpdate: null }));
 get("/plugins/developer-mode", () => ({ enabled: false }));
 put("/plugins/developer-mode", () => ({ enabled: false }));
+post("/plugins/:id/install", () => {
+  throw new HttpError(400, {
+    error: "Plugins cannot be installed in the demo.",
+  });
+});
 post("/plugins/update-all", () => ({
   updated: [],
   needsReview: [],

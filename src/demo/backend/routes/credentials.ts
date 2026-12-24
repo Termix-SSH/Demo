@@ -1,5 +1,7 @@
 import { del, get, HttpError, post, put } from "../router";
 import { credentials, hosts } from "./hosts";
+import { toTrash } from "../trash";
+import { DEMO_OFFLINE_HOSTS } from "../../fixtures/hosts";
 
 type CredentialRecord = ReturnType<typeof credentials.all>[number] &
   Record<string, unknown>;
@@ -78,13 +80,24 @@ put("/credentials/:id", (req) => {
   return publicCredential(credentials.find(existing.id) as CredentialRecord);
 });
 del("/credentials/:id", (req) => {
+  const record = credentials.find(req.params.id);
+  const trashId =
+    record && req.query.forGood !== "true"
+      ? toTrash({
+          kind: "credential",
+          name: record.name,
+          detail: record.username,
+          folder: record.folder || null,
+          record,
+        })
+      : null;
   credentials.remove(req.params.id);
   for (const host of hosts.all()) {
     if (String(host.credentialId) === req.params.id) {
       hosts.patch(host.id, { credentialId: undefined });
     }
   }
-  return { message: "Credential deleted" };
+  return { message: "Credential deleted", trashId };
 });
 put("/credentials/folders/rename", (req) => {
   const { oldName, newName } = req.body as { oldName: string; newName: string };
@@ -99,45 +112,58 @@ put("/credentials/reorder", (req) => {
   for (const entry of order) credentials.patch(entry.id, entry as never);
   return { updated: order.length };
 });
-post("/host/db/host/:hostId/apply-credential", (req) => {
+const DEMO_PUBLIC_KEY =
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoOnlyGeneratedKey demo@termix";
+
+function ownCredential(id: string) {
+  const record = credentials.find(id) as CredentialRecord | undefined;
+  if (!record) throw new HttpError(404, { error: "Credential not found" });
+  return record;
+}
+
+post("/credentials/:id/apply-to-host/:hostId", (req) => {
   hosts.patch(req.params.hostId, {
-    credentialId: Number((req.body as { credentialId?: number })?.credentialId),
+    credentialId: Number(req.params.id),
     authType: "credential",
   });
 });
-post("/credentials/detect-key-type", () => ({
-  success: true,
-  keyType: "ssh-ed25519",
-}));
-post("/credentials/detect-public-key-type", () => ({
-  success: true,
-  keyType: "ssh-ed25519",
-}));
-post("/credentials/validate-key-pair", () => ({
-  isValid: true,
-  privateKeyType: "ssh-ed25519",
-  publicKeyType: "ssh-ed25519",
-}));
-post("/credentials/generate-public-key", () => ({
-  success: true,
-  publicKey:
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoOnlyDerivedPublicKey demo@termix",
-  keyType: "ssh-ed25519",
-}));
-post("/credentials/generate-key-pair", (req) => {
-  const { keyType = "ssh-ed25519" } = (req.body ?? {}) as { keyType?: string };
+post("/credentials/:id/duplicate", (req) => {
+  const source = ownCredential(req.params.id);
+  const record = write({
+    ...source,
+    ...(req.body as Record<string, unknown>),
+    id: credentials.nextId(),
+    createdAt: new Date().toISOString(),
+  });
+  credentials.insert(record as never);
+  return publicCredential(record);
+});
+post("/credentials/keys/generate", (req) => {
+  const { type = "ssh-ed25519" } = (req.body ?? {}) as { type?: string };
   return {
-    success: true,
-    keyType,
+    keyType: type,
     privateKey:
-      "-----BEGIN OPENSSH PRIVATE KEY-----\nThis is a demo. No real key material is generated here.\n-----END OPENSSH PRIVATE KEY-----",
-    publicKey: `${keyType} AAAAC3NzaC1lZDI1NTE5AAAAIDemoOnlyGeneratedKey demo@termix`,
+      "This is a demo. No real key material is generated here, so this text will not sign in to anything.",
+    publicKey: DEMO_PUBLIC_KEY.replace("ssh-ed25519", type),
   };
 });
-post("/credentials/:id/deploy-to-host", () => ({
-  success: true,
-  message: "Key added to authorized_keys",
+post("/credentials/keys/public", () => ({ publicKey: DEMO_PUBLIC_KEY }));
+post("/credentials/:id/deploy", (req) => {
+  ownCredential(req.params.id);
+  return { ok: true, added: true };
+});
+
+// Weak keys and reused passwords, like the server finds them.
+get("/credentials/health", () => ({
+  "3": { warnings: ["reused"], reusedOn: 3 },
+  "4": { warnings: ["weak-rsa"] },
 }));
+post("/credentials/:id/test/:hostId", (req) =>
+  DEMO_OFFLINE_HOSTS.has(Number(req.params.hostId))
+    ? { ok: false, reason: "timeout" }
+    : { ok: true },
+);
+
 get("/host/db/host/:id/with-credentials", (req) => {
   const host = hosts.find(req.params.id);
   if (!host) throw new HttpError(404, { error: "Host not found" });
@@ -150,22 +176,3 @@ get("/host/db/host/:id/with-credentials", (req) => {
   };
 });
 get("/host/db/host/:id/password", () => ({ value: null }));
-post("/host/db/host/:hostId/migrate-to-credential", (req) => {
-  const host = hosts.find(req.params.hostId);
-  if (!host) throw new HttpError(404, { error: "Host not found" });
-  const { credentialName } = req.body as { credentialName: string };
-  const id = credentials.nextId();
-  credentials.insert({
-    ...credentials.all()[0],
-    id,
-    name: credentialName,
-    username: host.username,
-    authType: host.authType === "key" ? "key" : "password",
-    folder: host.folder,
-    description: "",
-    tags: [],
-    createdAt: new Date().toISOString(),
-  } as never);
-  hosts.patch(host.id, { credentialId: id, authType: "credential" });
-  return { success: true, credentialId: id };
-});
