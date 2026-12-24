@@ -92,6 +92,8 @@ export async function openPalette(page: Page) {
     .getByTestId("find-overlay")
     .getByPlaceholder("Find anything");
   await page.keyboard.press("Escape");
+  // A focused terminal would take Ctrl+K for itself.
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
   await page.keyboard.press("Control+k");
   await input.waitFor({ timeout: 5000 });
   await settle(page, 300);

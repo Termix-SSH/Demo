@@ -243,6 +243,8 @@ async function runSize(width: number, height: number, report: string[]) {
         if (ONLY && !process.argv.includes("--hosts-only") && !matches(title))
           continue;
         try {
+          // Close what the last button opened, or it covers the row.
+          await page.keyboard.press("Escape");
           await row.hover();
           await row.locator(`button[title="${title}"]`).first().click();
           await settle(page, 5000);
