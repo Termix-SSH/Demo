@@ -21,6 +21,15 @@ const coreVersion = (
   }
 ).version;
 
+/**
+ * Core splits its English strings so its first load stays small. That needs
+ * core's own chunking, without it the later strings run before i18next starts
+ * and get lost. The demo ships them all up front.
+ */
+function allStrings(): Plugin {
+  return { ...localeSplit(core), configResolved: undefined };
+}
+
 /** The demo's own files import packages from core's node_modules. */
 function packagesFromCore(): Plugin {
   const anchor = path.join(core, "package.json");
@@ -77,7 +86,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     svgr(),
-    localeSplit(core),
+    allStrings(),
     demoServiceWorker(),
   ],
   define: {
