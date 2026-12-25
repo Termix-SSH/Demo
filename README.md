@@ -88,7 +88,7 @@ For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
 
 ## Support
 
-The demo is just Termix, so report bugs or ideas in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose).
+The demo is just Termix, so report bugs or feature requests in the [Termix repo](https://github.com/Termix-SSH/Termix/issues/new/choose).
 
 Questions? Join the [Discord](https://discord.gg/jVQGdvHDrf) server.
 
