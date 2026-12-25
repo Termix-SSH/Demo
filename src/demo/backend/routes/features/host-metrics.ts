@@ -386,7 +386,7 @@ get(`${P}/host-metrics/managers/live/:id`, (req) => {
     cores: Array.from({ length: cpu.cores }, (_, i) =>
       wave(hostId, i, cpu.percent, 12),
     ),
-    coreIds: Array.from({ length: cpu.cores }, (_, i) => `cpu${i}`),
+    coreIds: Array.from({ length: cpu.cores }, (_, i) => String(i)),
     memTotalKb,
     memUsedKb,
     memCachedKb,

@@ -146,7 +146,7 @@ get("/plugin-api/host-metrics/health/summary", () => [
         id: "disk",
         name: "Disk usage",
         level: "warn",
-        detail: "/srv/share is at 81%",
+        detail: "81%",
         ts: iso(2),
       },
     ],

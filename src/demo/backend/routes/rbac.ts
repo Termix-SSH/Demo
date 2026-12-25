@@ -69,7 +69,7 @@ const roles = collection("roles", () => [
   {
     id: 1,
     name: "admin",
-    displayName: "Administrator",
+    displayName: "rbac.roles.admin",
     description: "Everything, including users and plugins",
     isSystem: true,
     permissions: ["*"],
@@ -79,7 +79,7 @@ const roles = collection("roles", () => [
   {
     id: 2,
     name: "user",
-    displayName: "User",
+    displayName: "rbac.roles.user",
     description: "Their own hosts and credentials",
     isSystem: true,
     permissions: [

@@ -64,7 +64,7 @@ function drawWindows(ctx: CanvasRenderingContext2D, w: number, h: number) {
   icons.forEach((label, i) => {
     const x = 24;
     const y = 20 + i * 92;
-    ctx.fillStyle = i === 2 ? "#f39044" : i === 3 ? "#f2c94c" : "#dfe8f7";
+    ctx.fillStyle = i === 2 ? "#3574f0" : i === 3 ? "#f2c94c" : "#dfe8f7";
     roundRect(ctx, x + 10, y, 44, 40, 6);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
@@ -148,7 +148,7 @@ function drawWindows(ctx: CanvasRenderingContext2D, w: number, h: number) {
     "#e6e6e6",
     "#f2c94c",
     "#2fa0f2",
-    "#f39044",
+    "#3574f0",
     "#4ade80",
   ];
   apps.forEach((color, i) => {
@@ -256,7 +256,7 @@ function drawMac(ctx: CanvasRenderingContext2D, w: number, h: number) {
     "#a855f7",
     "#0ea5e9",
     "#111827",
-    "#f39044",
+    "#3574f0",
     "#e5e7eb",
   ];
   const size = Math.min(48, (dockW - 20) / appColors.length - 10);
