@@ -49,6 +49,17 @@ function key(target: Target): string {
   return `${target.address}:${target.port}:${target.credentials.username}`;
 }
 
+function cookieToken(response: Response): string {
+  for (const value of response.headers.getSetCookie()) {
+    const [pair] = value.split(";");
+    const at = pair.indexOf("=");
+    if (at > 0 && pair.slice(0, at).trim() === COOKIE) {
+      return pair.slice(at + 1).trim();
+    }
+  }
+  return "";
+}
+
 async function login(target: Target, io: DriverIo): Promise<string> {
   const response = await send(
     target,
@@ -65,7 +76,8 @@ async function login(target: Target, io: DriverIo): Promise<string> {
   );
   if (!response.ok) throw new DriverError(describeStatus(response.status));
   const body = obj(await json(response));
-  const token = str(obj(body.data).token);
+  // Firmware with multi-user accounts sends the token only as a cookie
+  const token = str(obj(body.data).token) || cookieToken(response);
   if (Number(body.code) !== 0 || !token) {
     throw new DriverError("The KVM refused the login");
   }
@@ -263,6 +275,7 @@ export const nanokvm: Driver = {
       media: true,
       paste: false,
       snapshot: true,
+      gpio: false,
     },
     powerActions: ["on", "graceful-shutdown", "off", "reset"],
   },

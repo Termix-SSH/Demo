@@ -53,6 +53,7 @@ export function registerRoutes(
   const consolePerm = ctx.rbac.require("console") as never;
   const media = ctx.rbac.require("media") as never;
   const manage = ctx.rbac.require("manage") as never;
+  const gpio = ctx.rbac.require("gpio") as never;
   const actor = () => ctx.currentActor() as string;
 
   async function hostAllows(hostId: number, level: Level): Promise<boolean> {
@@ -612,6 +613,113 @@ export function registerRoutes(
         String(req.body?.url ?? ""),
         String(req.body?.name ?? ""),
       );
+      res.json({ ok: true });
+    }),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/ip-kvm/devices/{id}/gpio:
+   *   get:
+   *     summary: Read the GPIO menu of a KVM, like the ports of a KVM switch
+   *     tags:
+   *       - IP-KVM
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     responses:
+   *       200:
+   *         description: The menu layout and the state of every channel
+   */
+  router.get(
+    "/devices/:id/gpio",
+    gpio,
+    safe(async (req, res) => {
+      const device = await load(req, "connect");
+      res.json({ gpio: await service.gpio(device.id) });
+    }),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/ip-kvm/devices/{id}/gpio/switch:
+   *   post:
+   *     summary: Turn a GPIO output on or off
+   *     tags:
+   *       - IP-KVM
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               channel:
+   *                 type: string
+   *               state:
+   *                 type: boolean
+   *     responses:
+   *       200:
+   *         description: Switched
+   */
+  router.post(
+    "/devices/:id/gpio/switch",
+    gpio,
+    safe(async (req, res) => {
+      const device = await load(req, "edit");
+      if (typeof req.body?.state !== "boolean") {
+        throw new ServiceError("Bad state");
+      }
+      await service.gpioSwitch(
+        device.id,
+        String(req.body?.channel ?? ""),
+        req.body.state,
+      );
+      res.json({ ok: true });
+    }),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/ip-kvm/devices/{id}/gpio/pulse:
+   *   post:
+   *     summary: Press a GPIO output for its set time, like a KVM switch port button
+   *     tags:
+   *       - IP-KVM
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               channel:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: Pressed
+   */
+  router.post(
+    "/devices/:id/gpio/pulse",
+    gpio,
+    safe(async (req, res) => {
+      const device = await load(req, "edit");
+      await service.gpioPulse(device.id, String(req.body?.channel ?? ""));
       res.json({ ok: true });
     }),
   );

@@ -237,6 +237,7 @@ export const jetkvm: Driver = {
       media: false,
       paste: false,
       snapshot: false,
+      gpio: false,
     },
     powerActions: [],
   },

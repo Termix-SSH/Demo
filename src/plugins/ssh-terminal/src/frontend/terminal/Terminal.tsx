@@ -31,7 +31,7 @@ import {
   type FullCopy,
 } from "./tmux-full-copy";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
-import { WebLinksAddon } from "@xterm/addon-web-links";
+import { MultiLineWebLinksAddon } from "./terminal-links";
 import { SearchAddon } from "@xterm/addon-search";
 import {
   deleteCommandFromHistory,
@@ -3265,7 +3265,7 @@ const TerminalInner = forwardRef<TerminalHandle, SSHTerminalProps>(
       const clipboardAddon = new ClipboardAddon(undefined, clipboardProvider);
       const unicode11Addon = new Unicode11Addon();
       const searchAddon = new SearchAddon();
-      const webLinksAddon = new WebLinksAddon((event, uri) => {
+      const webLinksAddon = new MultiLineWebLinksAddon((event, uri) => {
         const url =
           uri.startsWith("http://") || uri.startsWith("https://")
             ? uri

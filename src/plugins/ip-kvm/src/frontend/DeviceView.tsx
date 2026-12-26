@@ -23,10 +23,11 @@ import type {
 } from "../shared/types";
 import { errorMessage, type KvmApi } from "./api";
 import { statusTone } from "./format";
+import { GpioPanel } from "./Gpio";
 import { JetScreen } from "./JetScreen";
 import { Screen } from "./Screen";
 
-type Section = "screen" | "power" | "media" | "info";
+type Section = "screen" | "power" | "media" | "gpio" | "info";
 
 const iconButton =
   "inline-flex size-7 items-center justify-center border border-transparent text-muted-foreground hover:border-border hover:text-foreground disabled:opacity-40";
@@ -56,11 +57,13 @@ export function DeviceView({
   const canMedia = usePermission("media");
   const canConsole = usePermission("console");
   const canManage = usePermission("manage");
+  const canGpio = usePermission("gpio");
   const features = driver?.features;
   const hasScreen = !!features && (features.screen || features.browserScreen);
   const showScreen = hasScreen && canConsole;
   const showPower = canPower && (!!features?.power || !!device.options.mac);
   const showMedia = !!features?.media && canMedia;
+  const showGpio = !!features?.gpio && canGpio;
   const [section, setSection] = useState<Section>(
     showScreen ? "screen" : "info",
   );
@@ -75,6 +78,7 @@ export function DeviceView({
     ...(showScreen ? [{ id: "screen", label: t("view.screen") }] : []),
     ...(showPower ? [{ id: "power", label: t("view.power") }] : []),
     ...(showMedia ? [{ id: "media", label: t("view.media") }] : []),
+    ...(showGpio ? [{ id: "gpio", label: t("view.gpio") }] : []),
     { id: "info", label: t("view.info") },
   ];
 
@@ -182,6 +186,7 @@ export function DeviceView({
             deviceId={device.id}
             isVisible={isVisible}
             canPaste={!!features?.paste}
+            canGpio={showGpio}
             api={api}
           />
         ))}
@@ -305,6 +310,16 @@ export function DeviceView({
           )}
         </div>
       )}
+
+      {section === "gpio" &&
+        (device.status === "down" ? (
+          <EmptyState
+            icon={MonitorSmartphone}
+            title={device.lastError ?? t("status.down")}
+          />
+        ) : (
+          <GpioPanel api={api} deviceId={device.id} active={isVisible} />
+        ))}
 
       {section === "info" && (
         <div className="grid gap-3 border-b border-border p-3 md:grid-cols-2">

@@ -536,7 +536,7 @@ export class UptimeEngine {
     if (step.transition === "down") {
       await repo.openIncident(row.id, now, step.state.message);
       entry.state = { ...entry.state, lastAlertAt: now };
-      await alerts.down(row, users, step.state.message);
+      await alerts.down(row, users, step.state.message, now);
       await this.emit("uptime.monitor-down", payload, hostOption);
     } else if (step.transition === "up") {
       const downMs = now - (previous.since ?? now);

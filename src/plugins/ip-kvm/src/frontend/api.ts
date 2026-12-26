@@ -3,6 +3,7 @@ import type {
   Device,
   DeviceInput,
   DriverInfo,
+  GpioState,
   MediaState,
   PowerAction,
   PeerCertificate,
@@ -69,6 +70,12 @@ export function createApi(api: PluginApiClient) {
     eject: (id: number) => data(api.post(`${at(id)}/media/eject`)),
     fetchImage: (id: number, url: string, name: string) =>
       data(api.post(`${at(id)}/media/fetch`, { url, name })),
+    gpio: (id: number) =>
+      data(api.get<{ gpio: GpioState }>(`${at(id)}/gpio`)).then((r) => r.gpio),
+    gpioSwitch: (id: number, channel: string, state: boolean) =>
+      data(api.post(`${at(id)}/gpio/switch`, { channel, state })),
+    gpioPulse: (id: number, channel: string) =>
+      data(api.post(`${at(id)}/gpio/pulse`, { channel })),
   };
 }
 

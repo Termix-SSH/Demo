@@ -1,4 +1,10 @@
-import type { MediaState, PowerAction, Reading } from "../../shared/types.js";
+import type {
+  GpioState,
+  MediaState,
+  PowerAction,
+  Reading,
+} from "../../shared/types.js";
+import { parseGpio } from "./gpio.js";
 import { baseUrl, describeStatus, json, send, socketUrl } from "./http.js";
 import { firstFrame, openMjpeg } from "./mjpeg.js";
 import {
@@ -186,6 +192,35 @@ async function screen(
     ca: target.ca,
     pin: target.options.pin,
   });
+  // Listen before waiting for the video. kvmd only starts the streamer once
+  // the socket is up, so the socket opens long before the first frame: an
+  // "open" missed here left every key and click queued and never sent.
+  let open = false;
+  let ready = false;
+  let failure: string | null = null;
+  const queue: Buffer[] = [];
+  const write = (frame: Buffer) => {
+    if (open) socket.send(frame);
+    else if (queue.length < 200) queue.push(frame);
+  };
+  const lost = (reason: string) => {
+    open = false;
+    if (ready) handlers.onClose(reason);
+    else failure ??= reason;
+  };
+  socket.on("open", (() => {
+    open = true;
+    for (const frame of queue.splice(0)) socket.send(frame);
+  }) as never);
+  socket.on("close", (() => lost("The KVM closed the connection")) as never);
+  socket.on("error", (() => lost("The KVM connection failed")) as never);
+  const closeSocket = () => {
+    try {
+      socket.close();
+    } catch {
+      // already closed
+    }
+  };
   let stream: { close: () => void };
   try {
     stream =
@@ -200,27 +235,15 @@ async function screen(
             handlers.onClose,
           );
   } catch (error) {
-    try {
-      socket.close();
-    } catch {
-      // already closed
-    }
+    closeSocket();
     throw error;
   }
-  let open = false;
-  const queue: Buffer[] = [];
-  const write = (frame: Buffer) => {
-    if (open) socket.send(frame);
-    else if (queue.length < 200) queue.push(frame);
-  };
-  socket.on("open", (() => {
-    open = true;
-    for (const frame of queue.splice(0)) socket.send(frame);
-  }) as never);
-  socket.on("close", (() =>
-    handlers.onClose("The KVM closed the connection")) as never);
-  socket.on("error", (() =>
-    handlers.onClose("The KVM connection failed")) as never);
+  if (failure) {
+    stream.close();
+    closeSocket();
+    throw new DriverError(failure);
+  }
+  ready = true;
   return {
     input(event) {
       switch (event.t) {
@@ -246,14 +269,52 @@ async function screen(
       }
     },
     close() {
+      ready = false;
       stream.close();
-      try {
-        socket.close();
-      } catch {
-        // already closed
-      }
+      closeSocket();
     },
   };
+}
+
+// A pulse waits for the button to be let go, which can take a few seconds.
+const GPIO_TIMEOUT_MS = 30_000;
+
+async function gpioRead(target: Target, io: DriverIo): Promise<GpioState> {
+  return parseGpio(await call(target, io, "/api/gpio"));
+}
+
+/** kvmd says why it refused a GPIO action in result.error_msg. */
+async function kvmdError(response: Response): Promise<string | undefined> {
+  try {
+    const message = str(obj(obj(await response.json()).result).error_msg);
+    return message ? message.slice(0, 300) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function gpioAction(target: Target, io: DriverIo, path: string) {
+  const response = await send(target, io, `${baseUrl(target)}${path}`, {
+    method: "POST",
+    headers: headers(target),
+    timeoutMs: GPIO_TIMEOUT_MS,
+  });
+  if (response.ok) {
+    await response.body?.cancel().catch(() => {});
+    return;
+  }
+  if (response.status === 409) {
+    throw new DriverError(
+      "The GPIO channel is busy. Try again in a moment.",
+      409,
+    );
+  }
+  const detail =
+    response.status === 400 ? await kvmdError(response) : undefined;
+  throw new DriverError(
+    detail ?? describeStatus(response.status),
+    response.status,
+  );
 }
 
 async function mediaList(target: Target, io: DriverIo): Promise<MediaState> {
@@ -293,6 +354,7 @@ const pikvmDriver: Driver = {
       media: true,
       paste: true,
       snapshot: true,
+      gpio: true,
     },
     powerActions: ["on", "graceful-shutdown", "off", "reset"],
   },
@@ -341,6 +403,24 @@ const pikvmDriver: Driver = {
         io,
         `/api/msd/write_remote?url=${encodeURIComponent(url)}&image=${encodeURIComponent(name)}`,
         { method: "POST", timeoutMs: 10 * 60_000, lenient: true },
+      );
+    },
+  },
+  gpio: {
+    read: gpioRead,
+    async switch(target, io, channel, state) {
+      await gpioAction(
+        target,
+        io,
+        `/api/gpio/switch?channel=${encodeURIComponent(channel)}&state=${state ? 1 : 0}&wait=1`,
+      );
+    },
+    async pulse(target, io, channel) {
+      // delay=0 uses the delay set for the channel on the KVM
+      await gpioAction(
+        target,
+        io,
+        `/api/gpio/pulse?channel=${encodeURIComponent(channel)}&delay=0&wait=1`,
       );
     },
   },

@@ -23,6 +23,8 @@ export interface DriverFeatures {
   media: boolean;
   paste: boolean;
   snapshot: boolean;
+  // GPIO channels, like the ports of a multiport KVM switch (PiKVM)
+  gpio: boolean;
 }
 
 export interface DriverInfo {
@@ -76,6 +78,59 @@ export interface MediaState {
   cdrom: boolean;
   // The device can fetch an image from a web address
   fromUrl: boolean;
+}
+
+/** LED colors PiKVM allows for a GPIO input. */
+export const GPIO_COLORS = [
+  "green",
+  "yellow",
+  "red",
+  "blue",
+  "cyan",
+  "magenta",
+  "pink",
+  "white",
+] as const;
+
+export type GpioColor = (typeof GPIO_COLORS)[number];
+
+/** One cell of the GPIO menu, as the KVM lays it out. */
+export type GpioCell =
+  | { type: "label"; text: string }
+  | { type: "input"; channel: string; color: GpioColor }
+  | {
+      type: "output";
+      channel: string;
+      text: string;
+      // Ask before acting
+      confirm: boolean;
+      // Close the menu after acting
+      hide: boolean;
+    };
+
+export interface GpioInput {
+  online: boolean;
+  state: boolean;
+}
+
+export interface GpioOutput {
+  online: boolean;
+  state: boolean;
+  busy: boolean;
+  // Can be turned on and off
+  switch: boolean;
+  // Can be pressed for a moment
+  pulse: boolean;
+}
+
+/** The GPIO menu of a KVM with the current state of every channel. */
+export interface GpioState {
+  // The menu title, like "KVM Switcher". Empty when the KVM sets none.
+  title: GpioCell[];
+  // null is a separator line
+  rows: Array<GpioCell[] | null>;
+  inputs: Record<string, GpioInput>;
+  outputs: Record<string, GpioOutput>;
 }
 
 export interface Device {

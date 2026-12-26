@@ -2,6 +2,7 @@ import type { PluginFetch } from "@termix-ssh/plugin-sdk/backend";
 import type {
   DeviceOptions,
   DriverInfo,
+  GpioState,
   InputEvent,
   MediaState,
   PowerAction,
@@ -99,6 +100,19 @@ export interface Driver {
       url: string,
       name: string,
     ) => Promise<void>;
+  };
+  /** GPIO channels, like the inputs of a multiport KVM switch. */
+  gpio?: {
+    read: (target: Target, io: DriverIo) => Promise<GpioState>;
+    /** Turn an output on or off. */
+    switch: (
+      target: Target,
+      io: DriverIo,
+      channel: string,
+      state: boolean,
+    ) => Promise<void>;
+    /** Press an output for its configured time. */
+    pulse: (target: Target, io: DriverIo, channel: string) => Promise<void>;
   };
 }
 

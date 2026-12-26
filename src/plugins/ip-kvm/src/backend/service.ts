@@ -17,6 +17,7 @@ import type {
   DeviceInput,
   DeviceOptions,
   DeviceStatus,
+  GpioState,
   MediaState,
   PowerAction,
   Reading,
@@ -30,6 +31,7 @@ import {
   type ScreenSession,
   type Target,
 } from "./drivers/index.js";
+import { GPIO_CHANNEL } from "./drivers/gpio.js";
 import { relaySession, type RelayAnswer } from "./drivers/jetkvm.js";
 
 const PERSIST_EVERY_MS = 5 * 60_000;
@@ -109,6 +111,10 @@ export interface Service {
   mediaMount: (id: number, imageId: string, cdrom: boolean) => Promise<void>;
   mediaEject: (id: number) => Promise<void>;
   mediaFromUrl: (id: number, url: string, name: string) => Promise<void>;
+  /** The GPIO menu of the KVM with the state of every channel. */
+  gpio: (id: number) => Promise<GpioState>;
+  gpioSwitch: (id: number, channel: string, state: boolean) => Promise<void>;
+  gpioPulse: (id: number, channel: string) => Promise<void>;
   hydrate: () => Promise<void>;
 }
 
@@ -688,6 +694,23 @@ export function createService(
         throw new ServiceError("This device type cannot fetch images", 400);
       }
       await driver.media!.fromUrl(target, io, url, name);
+    },
+
+    async gpio(id) {
+      const { driver, target } = await need(id, "gpio");
+      return driver.gpio!.read(target, io);
+    },
+
+    async gpioSwitch(id, channel, state) {
+      if (!GPIO_CHANNEL.test(channel)) throw new ServiceError("Bad channel");
+      const { driver, target } = await need(id, "gpio");
+      await driver.gpio!.switch(target, io, channel, state);
+    },
+
+    async gpioPulse(id, channel) {
+      if (!GPIO_CHANNEL.test(channel)) throw new ServiceError("Bad channel");
+      const { driver, target } = await need(id, "gpio");
+      await driver.gpio!.pulse(target, io, channel);
     },
   };
 }

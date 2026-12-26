@@ -3,7 +3,12 @@ import type { CertInfo } from "../shared/types.js";
 import type { MonitorRow } from "./repository.js";
 
 export interface AlertSender {
-  down: (monitor: MonitorRow, users: string[], cause: string) => Promise<void>;
+  down: (
+    monitor: MonitorRow,
+    users: string[],
+    cause: string,
+    incidentAt?: number,
+  ) => Promise<void>;
   reminder: (
     monitor: MonitorRow,
     users: string[],
@@ -48,14 +53,14 @@ export function createAlerts(
   });
 
   return {
-    down: (monitor, users, cause) =>
+    down: (monitor, users, cause, incidentAt = Date.now()) =>
       send(users, {
         title: `${monitor.name} is down`,
         body: cause,
         severity: "critical",
         category: "uptime.down",
         link: { tab: "uptime" },
-        dedupeKey: `uptime:${monitor.key}:down`,
+        dedupeKey: `uptime:${monitor.key}:down:${incidentAt}`,
         context: context(monitor, cause),
       }),
     reminder: (monitor, users, cause, sinceMs) =>

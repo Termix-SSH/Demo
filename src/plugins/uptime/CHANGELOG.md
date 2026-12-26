@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+### Fixed
+
+- Every new outage sends its down alert, also when the alert of an earlier outage is still unread
+
 ## 1.0.2
 
 ### Fixed

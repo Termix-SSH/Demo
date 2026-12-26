@@ -6,6 +6,7 @@ import type { InputEvent } from "../shared/types";
 import { errorMessage, type KvmApi } from "./api";
 import { BUTTONS, keyName, pointerPosition, shortcutEvents } from "./input";
 import { useFullscreen } from "./fullscreen";
+import { GpioMenu } from "./Gpio";
 import { Toolbar } from "./Toolbar";
 
 const MOVE_GAP_MS = 16;
@@ -15,11 +16,14 @@ export function Screen({
   deviceId,
   isVisible,
   canPaste,
+  canGpio = false,
   api,
 }: {
   deviceId: number;
   isVisible: boolean;
   canPaste: boolean;
+  // Show the KVM's GPIO menu, like the ports of a KVM switch
+  canGpio?: boolean;
   api: KvmApi;
 }) {
   const { t } = useTranslation();
@@ -167,6 +171,11 @@ export function Screen({
         fullscreen={fullscreen}
         onFullscreen={toggleFullscreen}
         onReconnect={() => setAttempt((value) => value + 1)}
+        extra={
+          canGpio ? (
+            <GpioMenu api={api} deviceId={deviceId} active={isVisible} />
+          ) : undefined
+        }
       />
       <div
         ref={wrap}
