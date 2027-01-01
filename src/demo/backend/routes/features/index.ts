@@ -12,3 +12,5 @@ import "./summaries";
 import "./extras";
 import "./recordings";
 import "./proxmox";
+import "./workspaces";
+import "./upkeep";

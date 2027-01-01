@@ -156,6 +156,7 @@ export const DEMO_HOSTS = [
       { name: "Owner", value: "Data team" },
     ],
     name: "db-primary",
+    careful: true,
     username: "postgres",
     ip: "10.0.12.40",
     folder: "Production",

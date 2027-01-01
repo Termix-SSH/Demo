@@ -7,6 +7,7 @@ import { serverTunnelName } from "@/types/tunnels/tunnel-naming";
 
 const P = "/plugin-api/tunnels";
 
+post(`${P}/web-target`, () => ({ scheme: null }));
 const x11Apps = collection("x11-apps", () => [] as X11App[]);
 get(`${P}/x11/apps`, () => ({ configured: true, apps: x11Apps.all() }));
 post(`${P}/x11/apps`, (req) => {

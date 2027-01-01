@@ -5,7 +5,18 @@ const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 const ahead = (hours: number) =>
   new Date(now + hours * 3_600_000).toISOString();
 
-export const DEMO_USERS = [
+interface DemoUser {
+  id: string;
+  username: string;
+  is_admin: boolean;
+  is_external: boolean;
+  totp_enabled: boolean;
+  second_factor_enabled: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export const DEMO_USERS: DemoUser[] = [
   {
     id: DEMO_USER_ID,
     username: "demo",
@@ -111,7 +122,19 @@ export const DEMO_SESSIONS = [
   },
 ];
 
-export const DEMO_API_KEYS = [
+interface DemoApiKey {
+  id: number;
+  name: string;
+  userId: string;
+  username: string;
+  tokenPrefix: string;
+  createdAt: string;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  isActive: boolean;
+}
+
+export const DEMO_API_KEYS: DemoApiKey[] = [
   {
     id: 1,
     name: "CI deploys",

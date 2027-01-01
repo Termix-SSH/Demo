@@ -5,7 +5,7 @@
  */
 
 const PREFIX = "termix-demo-db:";
-const SCHEMA = "7";
+const SCHEMA = "8";
 const SCHEMA_KEY = "termix-demo-schema";
 
 try {

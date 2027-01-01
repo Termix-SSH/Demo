@@ -294,6 +294,19 @@ del("/users/delete-account", () => {
 });
 post("/users/admin/reset-password", () => ({ success: true }));
 
+// No one in the demo has a picture from a login provider.
+get("/users/pictures", () => ({
+  userId: DEMO_USER_ID,
+  shown: null,
+  pictures: {},
+}));
+const signInMessage = value("sign-in-message", () => "");
+get("/users/sign-in-message", () => ({ message: signInMessage.get() }));
+patch("/users/sign-in-message", (req) => {
+  const { message } = (req.body ?? {}) as { message?: string };
+  return { message: signInMessage.set(String(message ?? "").trim()) };
+});
+
 get("/users/password-rules", () => passwordRules.get());
 patch("/users/password-rules", (req) => {
   passwordRules.set({ ...passwordRules.get(), ...(req.body as object) });

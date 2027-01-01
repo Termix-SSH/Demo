@@ -168,3 +168,5 @@ get("/plugin-api/classic-layout/interface-defaults", () => ({
   everyone: null,
   roles: {},
 }));
+
+post("/plugin-api/wake-on-lan/host/:id/wake", () => ({ success: true }));

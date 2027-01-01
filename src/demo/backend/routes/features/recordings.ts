@@ -1,7 +1,7 @@
 import { del, get, HttpError, post, put } from "../../router";
 import { collection } from "../../store";
 import { rawFetch } from "../../fetch";
-import type { Recording } from "@/types/session-recording/api";
+import type { Recording, RecordingNote } from "@/types/session-recording/api";
 
 const P = "/plugin-api/session-recording";
 
@@ -136,6 +136,49 @@ get(`${P}/:id/search`, (req) => {
 get(`${P}/:id/access`, () => ({
   access: [{ id: 1, username: "admin", action: "viewed", at: ago(2) }],
 }));
+const notes = collection<RecordingNote & { recordingId: number }>(
+  "recording-notes",
+  () => [
+    {
+      id: 1,
+      recordingId: 1,
+      at: 6000,
+      username: "ana",
+      text: "Config test passed before the reload",
+      mine: false,
+    },
+  ],
+);
+const noteText = (body: unknown) => {
+  const text = String((body as { text?: unknown })?.text ?? "").trim();
+  if (!text) throw new HttpError(400, { error: "A note needs some text" });
+  return text;
+};
+get(`${P}/:id/notes`, (req) => ({
+  notes: notes
+    .all()
+    .filter((note) => note.recordingId === find(req.params.id).id)
+    .sort((a, b) => a.at - b.at),
+}));
+post(`${P}/:id/notes`, (req) => {
+  notes.insert({
+    id: notes.nextId(),
+    recordingId: find(req.params.id).id,
+    at: Number((req.body as { at?: number }).at) || 0,
+    username: "demo",
+    text: noteText(req.body),
+    mine: true,
+  });
+  return { success: true };
+});
+put(`${P}/:id/notes/:noteId`, (req) => {
+  notes.patch(req.params.noteId, { text: noteText(req.body) });
+  return { success: true };
+});
+del(`${P}/:id/notes/:noteId`, (req) => {
+  notes.remove(req.params.noteId);
+  return { success: true };
+});
 post(`${P}/:id/verify`, (req) => {
   find(req.params.id);
   return { status: "ok" };

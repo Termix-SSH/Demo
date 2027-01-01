@@ -1,5 +1,7 @@
 import "./auth";
 import "./hosts";
+import "./host-templates";
+import "./host-check";
 import "./credentials";
 import "./host-tools";
 import "./login-change";

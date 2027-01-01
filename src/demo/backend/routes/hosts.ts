@@ -14,6 +14,7 @@ import {
   DEMO_OFFLINE_HOSTS,
   DEMO_USER_ID,
 } from "../../fixtures/hosts";
+import { templateSetup } from "./host-templates";
 import { DEMO_CREDENTIALS } from "../../fixtures/credentials";
 import {
   defaultHostSidebarPreferences,
@@ -144,6 +145,7 @@ post("/host/db/host", (req) => {
       enableSsh: true,
       connectionType: "ssh",
       jumpHosts: [],
+      ...templateSetup(body.templateId),
       ...body,
       id: hosts.nextId(),
       userId: DEMO_USER_ID,

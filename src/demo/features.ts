@@ -1,9 +1,10 @@
 import type { ResourceKey } from "i18next";
 import type { FrontendModule } from "@/app-api";
 import type { PluginSummary } from "@/api/plugins-api";
-import { importFeatureFrontend } from "@/features";
+import "@/features";
 import { featureStrings } from "@/i18n/i18n";
 import { configurePluginLoader } from "@/plugin-host/loader";
+import { importFeatureFrontend } from "@/registry/feature-frontends";
 import { DEMO_PLUGIN_ID } from "./backend/routes/plugins";
 import demoStrings from "./demo-plugin/locales/en.json";
 

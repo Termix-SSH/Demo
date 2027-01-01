@@ -260,6 +260,7 @@ get(`${P}/meta`, () => ({
   emailAvailable: true,
   channelTypes: ["webhook", "ntfy", "discord", "email"],
 }));
+post(`${P}/mail/test`, () => ({ success: true }));
 get(`${P}/channels`, () =>
   channels.all().map(({ config: _c, ...rest }) => rest),
 );

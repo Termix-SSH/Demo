@@ -234,7 +234,10 @@ const openPages = async () => {
   await page.getByRole("button", { name: "Pages", exact: true }).click();
   await settle(page, 600);
 };
-const entries = () => page.locator('[role="menu"] [role="menuitem"]:visible');
+const entries = () =>
+  page
+    .getByRole("dialog", { name: "Pages", exact: true })
+    .locator("button:visible:not([aria-pressed])");
 await openPages();
 const pageNames = (await entries().allInnerTexts())
   .map((text) => text.trim())
@@ -303,6 +306,12 @@ console.log("hosts in the sidebar:", hostNames.join(" "));
 
 // One of each kind: full SSH, database, Proxmox, NAS, RDP, VNC, Telnet, off.
 const HOSTS = ["1", "3", "7", "8", "10", "11", "12", "15"];
+const SUBMENUS = ["More tools", "More"];
+const menuItem = (name: string) =>
+  page
+    .locator('[role="menu"]:visible')
+    .getByRole("menuitem", { name, exact: true })
+    .last();
 for (const id of HOSTS) {
   const row = () =>
     page.locator(`[role="treeitem"][data-host-id="${id}"]`).first();
@@ -310,13 +319,44 @@ for (const id of HOSTS) {
   if (!(await row().count())) continue;
   await row().click({ button: "right" });
   await settle(page, 600);
-  const entries = (
-    await page
-      .locator('[role="menu"] [role="menuitem"]:visible')
-      .allInnerTexts()
-  ).map((text) => text.split("\n")[0].trim());
+  const texts = async (from: Locator) =>
+    (await from.allInnerTexts()).map((text) => text.split("\n")[0].trim());
+  const entries = await texts(
+    page.locator('[role="menu"] [role="menuitem"]:visible'),
+  );
+  const subs: [string, string][] = [];
+  for (const parent of SUBMENUS.filter((name) => entries.includes(name))) {
+    // A second submenu opens late while the first one is still there.
+    await closeOverlays();
+    await row().click({ button: "right" });
+    await settle(page, 500);
+    await menuItem(parent).hover();
+    await settle(page, 500);
+    const last = page.locator('[role="menu"]:visible').last();
+    for (const name of await texts(last.locator('[role="menuitem"]'))) {
+      subs.push([parent, name]);
+    }
+  }
   await closeOverlays();
+  for (const [parent, name] of subs) {
+    if (/^copy/i.test(name)) continue;
+    await step(`Host ${id} ${parent} > ${name}`, async () => {
+      await openFolders();
+      await row().click({ button: "right" });
+      await menuItem(parent).hover();
+      await settle(page, 500);
+      await menuItem(name).click();
+      await settle(page, 2500);
+      const dialog = page
+        .locator('[role="dialog"]:visible, [role="alertdialog"]:visible')
+        .last();
+      if (await dialog.count())
+        await explore(`Host ${id} ${name}`, () => dialog);
+      else await explore(`Host ${id} ${name}`);
+    });
+  }
   for (const entry of entries) {
+    if (SUBMENUS.includes(entry)) continue;
     if (NOT_CLICKED.test(entry) || /^(copy|move|duplicate)/i.test(entry)) {
       continue;
     }
